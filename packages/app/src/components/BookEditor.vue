@@ -329,6 +329,40 @@ const { handlePageClick, handleCanvasClick } = usePageClick(editor)
     font-style: italic;
 }
 
+/* --- Tabelle (solo editor) --- */
+/* Nelle celle la barra del paragrafo attivo sta dentro la cella, il segnaposto è breve */
+.ProseMirror td p.is-node-focused::before,
+.ProseMirror th p.is-node-focused::before {
+    left: -5px;
+}
+.ProseMirror td p.is-empty.is-node-focused::after,
+.ProseMirror th p.is-empty.is-node-focused::after {
+    content: 'Scrivi qui...';
+}
+
+/* Celle senza bordo: una guida tratteggiata, che nel PDF non c'è */
+.tiptap table.book-table td[data-border-width="none"],
+.tiptap table.book-table th[data-border-width="none"] {
+    outline: 1px dashed #d4d4d4;
+    outline-offset: -1px;
+}
+
+/* Celle selezionate (più celle insieme): velo sopra lo sfondo scelto, senza cambiarlo */
+.tiptap table.book-table .selectedCell {
+    box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--t-accent, #3b82f6) 14%, transparent);
+}
+
+/* Contenitore della tabella creato dall'editor */
+.tiptap .tableWrapper {
+    overflow: visible;
+}
+
+/* Diagramma di cella selezionato */
+.tiptap .cell-diagram.ProseMirror-selectednode .board-wrapper {
+    outline: 2px solid var(--t-accent, #3b82f6);
+    outline-offset: 2px;
+}
+
 .pgn-insert-marker {
     margin: 8px 0;
     padding: 6px 10px;

@@ -142,7 +142,12 @@
                     @click="editor.chain().focus().indent().run()"><i class="fa-solid fa-indent"></i></button>
             </div>
 
-            <!-- 4. Scacchi: blocchi di mosse e riferimenti -->
+            <!-- 4. Tabella: testo e diagrammi in celle -->
+            <div class="tb-group">
+                <TableMenu :editor="editor" />
+            </div>
+
+            <!-- 5. Scacchi: blocchi di mosse e riferimenti -->
             <div class="tb-group">
                 <button @click="emit('insertTreeBlock')" :class="[btn, off]" data-tour="tree-block" v-tooltip="'Inserisci blocco mosse (partita o varianti)'">
                     <i class="fa-solid fa-chess-knight"></i>
@@ -222,6 +227,7 @@ import type { Editor } from '@tiptap/vue-3'
 import { useChessTreeStore } from '../stores/chessTreeStore'
 import { useChessBookStore } from '../stores/chessBookStore'
 import ToolbarMenu from './toolbar/ToolbarMenu.vue'
+import TableMenu from './toolbar/TableMenu.vue'
 import { vTooltip } from '../directives/tooltip'
 import { TOC_LEVELS } from '../extensions/CustomHeading'
 import { canSplitAt, findMergeableChild } from '../utils/treeOps'

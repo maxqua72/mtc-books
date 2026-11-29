@@ -13,6 +13,7 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { isContentSection } from '../utils/sectionOrder'
 import { describeBlocks, diagramReplacesEmptyParagraph } from '../utils/diagramRows'
 import { newDiagramNode } from '../utils/diagramDefaults'
+import { cellInsertPos } from '../utils/tables'
 
 type EditorRef = ShallowRef<Editor | undefined>
 
@@ -29,6 +30,7 @@ export type DiagramTarget =
   | { kind: 'before'; pos: number }                  // posizione iniziale di un albero con mosse: prima del blocco
   | { kind: 'split'; pos: number; treeId: string; nodeId: string }   // il blocco si divide dopo la mossa
   | { kind: 'after'; pos: number }                   // niente da stampare dopo la mossa: dopo il blocco
+  | { kind: 'cell'; pos: number }                    // cursore in una cella di tabella: diagramma di cella
 
 /** Calcola la destinazione del diagramma; null se non si può inserire (nessun editor) */
 export function resolveDiagramTarget(ed: Editor): DiagramTarget | null {
@@ -38,6 +40,9 @@ export function resolveDiagramTarget(ed: Editor): DiagramTarget | null {
 
   if (!tree || !block) {
     const { selection, doc } = ed.state
+    // Cursore in una cella: il diagramma resta nella cella (senza numero né didascalia)
+    const inCell = cellInsertPos(selection.$to)
+    if (inCell !== null) return { kind: 'cell', pos: inCell }
     if (selection instanceof NodeSelection || selection.$to.depth === 0) {
       return { kind: 'free', pos: selection.to }   // nodo selezionato (es. un diagramma): subito dopo
     }
@@ -253,6 +258,12 @@ export function useBlockInsertion(editor: EditorRef) {
       switch (target.kind) {
         case 'split':
           splitAndInsert(ed, target.treeId, target.nodeId, diagram)
+          return
+        case 'cell':
+          insertWithParagraph(ed, target.pos, [{
+            type: 'cellDiagram',
+            attrs: { fen: diagram.attrs.fen, flipped: diagram.attrs.flipped, shapes: diagram.attrs.shapes },
+          }])
           return
         case 'before':
           // Posizione iniziale di un albero con mosse: il diagramma precede il blocco

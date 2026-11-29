@@ -13,6 +13,7 @@
 | `Ctrl+Z` | Annulla |
 | `Ctrl+Y` | Ripristina |
 | `Ctrl`+clic | Apre un link o va al diagramma del riferimento |
+| `Tab` / `Maiusc+Tab` | In una tabella: cella successiva / precedente; nell'ultima cella aggiunge una riga |
 
 ## Mosse
 

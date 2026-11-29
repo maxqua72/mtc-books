@@ -24,6 +24,7 @@ export default defineConfig({
         items: [
           { text: 'Struttura e proprietà', link: '/struttura-libro' },
           { text: 'Scrivere il testo', link: '/scrittura' },
+          { text: 'Tabelle', link: '/tabelle' },
           { text: 'Copertina', link: '/copertina' },
         ],
       },

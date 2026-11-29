@@ -19,6 +19,8 @@ import { DiagramRef } from '../extensions/DiagramRef'
 import { Indent } from '../extensions/Indent'
 import { Figurines } from '../extensions/Figurines'
 import { FloatAwareHighlight } from '../extensions/FloatAwareHighlight'
+import { bookTableExtensions } from '../extensions/BookTable'
+import { CellDiagram } from '../extensions/CellDiagram'
 import { isTreeClipMarker } from '../utils/treeClipboard'
 import { treeIdsInDoc } from '../utils/editorDoc'
 import { pasteTreeFromClipboard } from './useBlockInsertion'
@@ -78,7 +80,9 @@ export function useBookEditor() {
       DiagramRef,
       PgnInsertMarker,
       Figurines,
-      FloatAwareHighlight
+      FloatAwareHighlight,
+      ...bookTableExtensions,
+      CellDiagram,
     ],
     editorProps: {
       attributes: {

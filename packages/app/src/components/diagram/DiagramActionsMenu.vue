@@ -24,15 +24,19 @@ import { vTooltip } from '../../directives/tooltip'
 
 type Align = 'left' | 'center' | 'right'
 
-const props = defineProps<{
-  sizeLevel: DiagramSizeLevel
-  align: Align
-  showAlign: boolean
+const props = withDefaults(defineProps<{
+  /** cell = diagramma in una cella di tabella: niente dimensione, allineamento, fila e didascalia */
+  variant?: 'full' | 'cell'
+  sizeLevel?: DiagramSizeLevel
+  align?: Align
+  showAlign?: boolean
   flipped: boolean
-  captionActive: boolean
+  captionActive?: boolean
   /** «Affianca al diagramma precedente»: none = non disponibile, done = già affiancati */
-  pairState: 'none' | 'available' | 'done'
-}>()
+  pairState?: 'none' | 'available' | 'done'
+  /** Chi ha il tratto (solo variant cell, per il pulsante «Cambia tratto») */
+  turn?: 'white' | 'black'
+}>(), { variant: 'full', sizeLevel: 'medium', align: 'center', showAlign: false, captionActive: false, pairState: 'none', turn: 'white' })
 
 const emit = defineEmits<{
   (e: 'size', level: DiagramSizeLevel): void
@@ -40,6 +44,7 @@ const emit = defineEmits<{
   (e: 'pair'): void
   (e: 'editCaption'): void
   (e: 'flip'): void
+  (e: 'turn'): void
   (e: 'loadOnBoard'): void
   (e: 'paragraph', where: 'before' | 'after'): void
   (e: 'remove'): void
@@ -69,8 +74,45 @@ const alignBtn = (value: Align, title: string, inner: string): MenuButton => ({
   icon: { kind: 'svg', size: 16, inner, linecap: 'round' },
 })
 
+const flipBtn = (): MenuButton => ({ id: 'flip', title: 'Inverti il diagramma (Nero in basso)', active: props.flipped,
+  run: () => emit('flip'), icon: { kind: 'fa', name: 'fa-arrows-rotate' } })
+const loadBtn = (): MenuButton => ({ id: 'load', title: 'Carica la posizione sulla scacchiera', run: () => emit('loadOnBoard'),
+  icon: { kind: 'fa', name: 'fa-chess-board' } })
+const paragraphRow = (): MenuButton[] => [
+  { id: 'p-before', title: 'Inserisci un paragrafo sopra', run: () => emit('paragraph', 'before'),
+    icon: { kind: 'text', text: '¶↑' } },
+  { id: 'p-after', title: 'Inserisci un paragrafo sotto', run: () => emit('paragraph', 'after'),
+    icon: { kind: 'text', text: '¶↓' } },
+  {
+    id: 'remove', title: 'Elimina diagramma', danger: true, run: () => emit('remove'),
+    icon: {
+      kind: 'svg', size: 16,
+      inner: '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />',
+    },
+  },
+]
+
+// Diagramma di cella: tratto, inversione, scacchiera; paragrafi ed eliminazione
+const cellGroups = (): MenuButton[][] => [
+  [
+    {
+      id: 'turn', run: () => emit('turn'),
+      title: props.turn === 'white' ? 'Cambia tratto: mossa al Nero' : 'Cambia tratto: mossa al Bianco',
+      icon: {
+        kind: 'svg', size: 14,
+        inner: props.turn === 'white'
+          ? '<circle cx="12" cy="12" r="8" fill="currentColor" />'
+          : '<circle cx="12" cy="12" r="8" />',
+      },
+    },
+    flipBtn(),
+    loadBtn(),
+  ],
+  paragraphRow(),
+]
+
 // Un array per riga della barra: i separatori si disegnano tra un gruppo e l'altro
-const groups = computed<MenuButton[][]>(() => [
+const groups = computed<MenuButton[][]>(() => props.variant === 'cell' ? cellGroups() : [
   // Riga 1: dimensione
   [
     sizeBtn('small', 'Dimensione piccola', 14, '<rect x="6" y="6" width="12" height="12" rx="1" />'),
@@ -104,25 +146,11 @@ const groups = computed<MenuButton[][]>(() => [
         inner: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>',
       },
     },
-    { id: 'flip', title: 'Inverti il diagramma (Nero in basso)', active: props.flipped, run: () => emit('flip'),
-      icon: { kind: 'fa', name: 'fa-arrows-rotate' } },
-    { id: 'load', title: 'Carica la posizione sulla scacchiera', run: () => emit('loadOnBoard'),
-      icon: { kind: 'fa', name: 'fa-chess-board' } },
+    flipBtn(),
+    loadBtn(),
   ],
   // Riga 4: paragrafi attorno al blocco, eliminazione
-  [
-    { id: 'p-before', title: 'Inserisci un paragrafo sopra', run: () => emit('paragraph', 'before'),
-      icon: { kind: 'text', text: '¶↑' } },
-    { id: 'p-after', title: 'Inserisci un paragrafo sotto', run: () => emit('paragraph', 'after'),
-      icon: { kind: 'text', text: '¶↓' } },
-    {
-      id: 'remove', title: 'Elimina diagramma', danger: true, run: () => emit('remove'),
-      icon: {
-        kind: 'svg', size: 16,
-        inner: '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />',
-      },
-    },
-  ],
+  paragraphRow(),
 ])
 </script>
 

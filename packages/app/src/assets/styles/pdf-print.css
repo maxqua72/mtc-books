@@ -499,3 +499,13 @@ body {
 }
 
 .tree-pgn-header .tph-opening { font-style: italic !important; }
+/* --- TABELLE (aspetto in book-typography.css) --- */
+/* La tabella può continuare nella pagina dopo, ma una riga non si spezza a metà (diagrammi tagliati) */
+table.book-table {
+  page-break-inside: auto !important;
+  break-inside: auto !important;
+}
+table.book-table tr {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+}

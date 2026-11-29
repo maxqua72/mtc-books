@@ -1,6 +1,6 @@
 // Lettura e scrittura del pacchetto .mtcbook (ZIP). Funzioni pure: non toccano lo store.
 import JSZip from 'jszip'
-import { BOOK_FORMAT_VERSION, BOOK_TOO_NEW_MESSAGE, isBookTooNew } from '@mtc/shared'
+import { BOOK_TOO_NEW_MESSAGE, formatVersionFor, isBookTooNew } from '@mtc/shared'
 import { sanitizeSectionIndex } from '../../utils/sanitize'
 import { COVER_EXT_BY_MIME, COVER_MIME_BY_EXT } from '../../utils/cover'
 import { normalizeMetadata, type BookMetadata, type SectionIndexItem } from './types'
@@ -60,7 +60,8 @@ export async function parseMtcBook(fileBuffer: ArrayBuffer | Blob): Promise<Book
 
 export async function buildMtcBook(pkg: BookPackage): Promise<Blob> {
   const zip = new JSZip()
-  zip.file('book.json', JSON.stringify({ ...pkg.metadata, formatVersion: BOOK_FORMAT_VERSION, sectionIndex: pkg.sectionIndex }, null, 2))
+  const formatVersion = formatVersionFor(pkg.sectionIndex.map(item => pkg.sections[item.id] ?? ''))
+  zip.file('book.json', JSON.stringify({ ...pkg.metadata, formatVersion, sectionIndex: pkg.sectionIndex }, null, 2))
 
   // Solo le sezioni presenti nell'indice
   const sectionsFolder = zip.folder('sections')

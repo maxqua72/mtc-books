@@ -9,6 +9,7 @@ Porta la scacchiera sulla posizione e clicca **Inserisci Diagramma** nella conso
 | Situazione | Dove finisce |
 |---|---|
 | Posizione libera | Dopo il paragrafo del cursore |
+| Posizione libera, con il cursore in una cella di tabella | Nella cella, come [diagramma di cella](./tabelle#diagrammi-nelle-celle), senza numero né didascalia |
 | Posizione iniziale di un albero con mosse | Prima del blocco |
 | Mossa con altro da stampare dopo | Il blocco viene diviso in quel punto |
 | Albero vuoto, o nulla da stampare dopo la mossa | Dopo il blocco |

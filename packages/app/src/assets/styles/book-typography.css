@@ -266,3 +266,106 @@
     line-height: 1;
     vertical-align: -3px;
 }
+/* --- Tabelle (BookTable): colonne di uguale larghezza su tutta la riga --- */
+.book-text-engine table.book-table,
+.tiptap table.book-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 0 0 var(--paragraph-spacing, 4.5mm) 0;
+}
+
+/* Bordo predefinito: senza !important, perché lo style della cella (bordo e sfondo scelti) deve vincere */
+.book-text-engine table.book-table td,
+.book-text-engine table.book-table th,
+.tiptap table.book-table td,
+.tiptap table.book-table th {
+    border: 0.5pt solid #000000;
+    padding: 1.5mm 2mm;
+    vertical-align: top;
+    text-align: left;
+    overflow-wrap: break-word;
+}
+
+.book-text-engine table.book-table th,
+.tiptap table.book-table th {
+    font-weight: bold;
+}
+
+/* Nelle celle i paragrafi sono più vicini; l'ultimo non aggiunge spazio */
+.book-text-engine table.book-table td p,
+.book-text-engine table.book-table th p,
+.tiptap table.book-table td p,
+.tiptap table.book-table th p {
+    margin-bottom: 1.5mm !important;
+}
+.book-text-engine table.book-table td > :last-child,
+.book-text-engine table.book-table th > :last-child,
+.tiptap table.book-table td > :last-child,
+.tiptap table.book-table th > :last-child {
+    margin-bottom: 0 !important;
+}
+
+/* --- Diagramma di cella (CellDiagram): senza numero né didascalia, largo quanto la cella.
+   La cella non può fare da contenitore per le unità cqi (è un elemento interno della tabella): lo fa il diagramma.
+   La scacchiera è larga 10 caratteri (8 case e i due bordi), il pallino del tratto a sinistra circa 0,8 caratteri
+   più 10 px; il lato di casa non supera i 6 mm, come la dimensione grande in A4. --- */
+.book-text-engine .cell-diagram,
+.tiptap .cell-diagram {
+    container-type: inline-size;
+    display: block !important;
+    width: 100%;
+    margin: 0 0 1.5mm 0 !important;
+    break-inside: avoid;
+}
+
+.book-text-engine .cell-diagram .diagram-card,
+.tiptap .cell-diagram .diagram-card {
+    --diagram-size: min(calc((100cqi - 14px) / 10.8), 6mm);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 0 0 0 calc(var(--diagram-size) * 0.8 + 10px) !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+}
+
+.book-text-engine .cell-diagram .board-wrapper,
+.tiptap .cell-diagram .board-wrapper {
+    position: relative !important;
+    display: inline-block !important;
+    user-select: none;
+}
+
+.book-text-engine .cell-diagram .chess-pure-text,
+.tiptap .cell-diagram .chess-pure-text {
+    font-family: 'Chess Merida', serif !important;
+    font-size: var(--diagram-size) !important;
+    line-height: 1 !important;
+    white-space: pre !important;
+    color: #000000 !important;
+    background: transparent !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    text-align: center;
+}
+
+.book-text-engine .cell-diagram .turn-indicator,
+.tiptap .cell-diagram .turn-indicator {
+    position: absolute !important;
+    top: calc(var(--diagram-size) * 1.1) !important;   /* all'altezza dell'ottava traversa */
+    right: 100% !important;
+    margin-right: 6px !important;
+    width: calc(var(--diagram-size) * 0.8) !important;
+    height: calc(var(--diagram-size) * 0.8) !important;
+    border-radius: 50% !important;
+    box-sizing: border-box !important;
+    border: 2px solid #000000 !important;
+}
+.book-text-engine .cell-diagram .turn-indicator.white,
+.tiptap .cell-diagram .turn-indicator.white { background-color: #ffffff !important; }
+.book-text-engine .cell-diagram .turn-indicator.black,
+.tiptap .cell-diagram .turn-indicator.black { background-color: #000000 !important; }

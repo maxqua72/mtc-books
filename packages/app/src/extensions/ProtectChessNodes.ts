@@ -2,7 +2,7 @@ import { Extension, type Editor } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state'
 import type { Node as PMNode } from '@tiptap/pm/model'
 
-const PROTECTED_NODES = ['chessDiagram', 'chessTreeBlock']
+const PROTECTED_NODES = ['chessDiagram', 'chessTreeBlock', 'cellDiagram']
 const isProtected = (node?: PMNode | null) => !!node && PROTECTED_NODES.includes(node.type.name)
 
 /** La selezione contiene interamente un nodo protetto (selezionato o dentro un intervallo) */

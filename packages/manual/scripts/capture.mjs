@@ -307,6 +307,38 @@ try {
     await resize(900)
   })
 
+  // In fondo al capitolo, dopo le altre schermate dell'editor: una tabella di esercizi con due diagrammi di cella
+  await step('tabella', async () => {
+    await page.locator('.ProseMirror > p').last().click()
+    await page.keyboard.press('Control+End')
+    await page.keyboard.press('Enter')
+    const more = page.getByRole('button', { name: 'Altri strumenti', exact: true })
+    if (await more.isVisible()) await more.click()
+    await page.getByRole('button', { name: 'Tabella', exact: true }).click()
+    await page.getByLabel('1 riga e 2 colonne').click()
+    const less = page.getByRole('button', { name: 'Mostra meno strumenti', exact: true })
+    if (await less.isVisible()) await less.click()
+    const table = page.locator('.ProseMirror table').last()
+    const cells = table.locator('td')
+    for (const [i, title] of [[0, 'Esercizio 1'], [1, 'Esercizio 2']]) {
+      await cells.nth(i).click()
+      await page.keyboard.type(title)
+      await page.keyboard.press('Enter')
+      await button('Inserisci Diagramma').click()
+      await settle()
+      await page.keyboard.type(i === 0 ? 'Il Bianco muove e vince.' : 'Il Nero muove e para la minaccia.')
+    }
+    // Secondo esercizio: mossa al Nero
+    const second = cells.nth(1).locator('.cell-diagram')
+    await second.locator('.board-wrapper').hover()
+    await second.getByRole('button', { name: /^Cambia tratto/ }).click()
+    await cells.nth(0).locator('p').first().click()
+    await page.mouse.move(5, 5)
+    await settle()
+    const box = await table.boundingBox()
+    await clip('tabella', { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 })
+  })
+
   // Prova del manuale nella finestra vera, con la CSP vera
   await step('manuale', async () => {
     const opened = app.waitForEvent('window')
