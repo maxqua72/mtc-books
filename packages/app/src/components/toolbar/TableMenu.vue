@@ -1,6 +1,6 @@
 <template>
   <!-- Menu «Tabella»: fuori da una tabella la inserisce, dentro la modifica (righe, colonne, stile delle celle) -->
-  <ToolbarMenu title="Tabella" :active="inTable" :disabled="!editor.isEditable" panel-class="w-64 py-1">
+  <ToolbarMenu title="Tabella" :active="inTable" :disabled="!canEdit" panel-class="w-64 py-1">
     <template #button><i class="fa-solid fa-table-cells"></i></template>
     <template #default="{ close }">
       <!-- Inserimento: griglia per scegliere righe e colonne -->
@@ -81,6 +81,8 @@ import { computed, ref } from 'vue'
 import type { ChainedCommands, Editor } from '@tiptap/vue-3'
 import { CellSelection, TableMap, selectedRect, selectionCell } from '@tiptap/pm/tables'
 import ToolbarMenu from './ToolbarMenu.vue'
+import { useChessBookStore } from '../../stores/chessBookStore'
+import { isContentSection } from '../../utils/sectionOrder'
 import { vTooltip } from '../../directives/tooltip'
 import { CELL_BACKGROUNDS, CELL_BORDER_COLORS, DEFAULT_BORDER_COLOR, type CellBorderWidth } from '../../utils/tables'
 
@@ -101,9 +103,14 @@ const swatchOn = 'ring-2 ring-neutral-800'
 
 const inTable = computed(() => props.editor.isActive('table'))
 
+// Dallo store, non da editor.isEditable: quello non è reattivo e il pulsante resterebbe disabilitato
+// dopo «Modifica attiva» o dopo il ritorno da una sezione di sola lettura (indice, legenda)
+const store = useChessBookStore()
+const canEdit = computed(() => !store.isLocked && isContentSection(store.activeSectionInfo?.type))
+
 const run = (fn: (c: ChainedCommands) => ChainedCommands) => fn(props.editor.chain().focus()).run()
 
-const insertTable = (rows: number, cols: number) =>
+const insertTable = (rows: number, cols: number) => canEdit.value &&
   run(c => c.insertTable({ rows, cols, withHeaderRow: false }))
 
 const STRUCTURE = [
