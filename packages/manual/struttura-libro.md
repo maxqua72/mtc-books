@@ -80,15 +80,20 @@ Clicca l'icona **Proprietà Libro** accanto al titolo, nella colonna sinistra.
 
 ![La finestra Proprietà del Libro](/screenshots/proprieta-libro.png)
 
-| Proprietà | Effetto |
-|---|---|
-| Titolo del Libro, Autore | Dati del libro |
-| Formato di Stampa | A4 (210 x 297 mm), Crown Quarto (189 x 246 mm), B-Format (129 x 198 mm) |
-| Rilegatura | Lascia 10 mm in più sul lato da rilegare: vedi [Rilegatura](#rilegatura) |
-| Spaziatura | Distanza in mm tra paragrafi, intorno ai diagrammi e intorno alle varianti, da 0 a 30 |
-| Diagrammi | **Nuovi diagrammi**: dimensione e allineamento dei diagrammi inseriti da ora in poi; quelli già nel libro non cambiano. **Stile dei diagrammi**: numerazione, tratto e coordinate di tutti i diagrammi del libro: vedi [Stile dei diagrammi](./diagrammi#stile-dei-diagrammi) |
-| Mostra numerazione automatica | Aggiunge i prefissi 1., 1.1 ai titoli nell'editor e nell'indice |
-| Layout a due colonne | Dispone il testo dei capitoli in due colonne affiancate: vedi [Layout a due colonne](#layout-a-due-colonne) |
+Le proprietà sono divise in tre schede.
+
+| Scheda | Proprietà | Effetto |
+|---|---|---|
+| **Generale** | Titolo del Libro, Autore | Dati del libro |
+| | Mostra numerazione automatica | Aggiunge i prefissi 1., 1.1 ai titoli nell'editor e nell'indice |
+| **Pagina** | Formato di Stampa | A4 (210 x 297 mm), Crown Quarto (189 x 246 mm), B-Format (129 x 198 mm) |
+| | Rilegatura | Lascia 10 mm in più sul lato da rilegare: vedi [Rilegatura](#rilegatura) |
+| | Spaziatura | Distanza in mm tra paragrafi, intorno ai diagrammi e intorno alle varianti, da 0 a 30 |
+| | Layout a due colonne | Dispone il testo dei capitoli in due colonne affiancate: vedi [Layout a due colonne](#layout-a-due-colonne) |
+| **Diagrammi** | Nuovi diagrammi | Dimensione e allineamento dei diagrammi inseriti da ora in poi; quelli già nel libro non cambiano |
+| | Stile dei diagrammi | Numerazione, tratto e coordinate di tutti i diagrammi del libro: vedi [Stile dei diagrammi](./diagrammi#stile-dei-diagrammi) |
+
+![La scheda Diagrammi delle proprietà del libro](/screenshots/proprieta-diagrammi.png)
 
 La spaziatura vale per tutto il libro, nell'editor e nel PDF. In sola lettura le proprietà non si possono cambiare.
 

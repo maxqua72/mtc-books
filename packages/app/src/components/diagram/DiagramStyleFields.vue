@@ -7,12 +7,19 @@
       <div class="grid grid-cols-2 gap-x-3 gap-y-2">
         <div v-for="f in group.fields" :key="f.key" :class="{ 'col-span-2': f.wide }">
           <label :for="`${uid}-${f.key}`" class="block text-[11px] text-neutral-500 mb-1">{{ f.label }}</label>
-          <input v-if="f.key === 'numberPrefix'" :id="`${uid}-${f.key}`" type="text" :maxlength="NUMBER_PREFIX_MAX"
-            :value="current.numberPrefix ?? ''" :placeholder="inherit === 'none' ? '' : parentStyle.numberPrefix"
-            @change="setPrefix(($event.target as HTMLInputElement).value)" :class="control" />
-          <p v-if="f.key === 'numberPrefix' && inherit !== 'none'" class="text-[11px] text-neutral-400 mt-0.5">
-            Vuoto: {{ inheritLabel.toLowerCase() }}.
-          </p>
+          <!-- Testo prima del numero: valori pronti, «Nessuno» o «Altro…» con un testo libero -->
+          <template v-if="f.key === 'numberPrefix'">
+            <select :id="`${uid}-${f.key}`" :value="prefixChoice" :class="control"
+              @change="choosePrefix(($event.target as HTMLSelectElement).value)">
+              <option v-if="inherit !== 'none'" :value="INHERIT">{{ inheritLabel }} ({{ prefixLabel(parentStyle.numberPrefix) }})</option>
+              <option v-for="w in PREFIX_PRESETS" :key="w" :value="w">{{ w }}</option>
+              <option :value="NONE">{{ STYLE_LABELS.numberPrefixNone }}</option>
+              <option :value="OTHER">Altro…</option>
+            </select>
+            <input v-if="prefixChoice === OTHER" type="text" :maxlength="NUMBER_PREFIX_MAX" :value="otherText"
+              aria-label="Testo prima del numero, personalizzato" placeholder="Es. Problema"
+              @change="setPrefix(($event.target as HTMLInputElement).value)" :class="[control, 'mt-1.5']" />
+          </template>
           <select v-else :id="`${uid}-${f.key}`" :value="selectValue(f.key)" :class="control"
             @change="setValue(f.key, ($event.target as HTMLSelectElement).value)">
             <option v-if="inherit !== 'none'" :value="INHERIT">{{ inheritLabel }} ({{ optionLabel(f, parentValue(f.key)) }})</option>
@@ -25,9 +32,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import {
-  NUMBER_PREFIX_MAX, STYLE_LABELS, cleanDiagramStyle, cleanPrefix,
+  NUMBER_PREFIX_MAX, PREFIX_PRESETS, STYLE_LABELS, cleanDiagramStyle, cleanPrefix,
   type BookDiagramStyle, type BookDiagramStyleOverrides,
 } from '../../utils/diagramStyle'
 
@@ -103,9 +110,34 @@ const setValue = (key: Key, raw: string) => {
   emitWith(key, raw === 'true' ? true : raw === 'false' ? false : raw)
 }
 
-// Nel libro il testo può essere vuoto (solo il numero); nel capitolo e nel diagramma vuoto = eredita
+// --- Testo prima del numero ---
+const NONE = '__none'
+const OTHER = '__other'
+const isPreset = (v: string) => (PREFIX_PRESETS as readonly string[]).includes(v)
+const prefixLabel = (v: string) => v === '' ? STYLE_LABELS.numberPrefixNone : v
+// «Altro…» scelto ma testo non ancora scritto: la tendina resta su «Altro…»
+const otherMode = ref(false)
+const prefixChoice = computed(() => {
+  const own = current.value.numberPrefix
+  const value = own ?? (props.inherit === 'none' ? props.parentStyle.numberPrefix : undefined)
+  if (otherMode.value) return OTHER
+  if (value === undefined) return INHERIT
+  if (value === '') return NONE
+  return isPreset(value) ? value : OTHER
+})
+const otherText = computed(() => {
+  const v = current.value.numberPrefix ?? ''
+  return isPreset(v) ? '' : v
+})
+const choosePrefix = (choice: string) => {
+  otherMode.value = choice === OTHER
+  if (choice === OTHER) return
+  if (choice === INHERIT) emitWith('numberPrefix', undefined)
+  else emitWith('numberPrefix', choice === NONE ? '' : choice)
+}
 const setPrefix = (raw: string) => {
   const value = cleanPrefix(raw)
-  emitWith('numberPrefix', value || props.inherit === 'none' ? value : undefined)
+  otherMode.value = !isPreset(value) && value !== ''
+  emitWith('numberPrefix', value)
 }
 </script>

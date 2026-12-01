@@ -190,7 +190,8 @@ const groups = computed<MenuButton[][]>(() => props.variant === 'cell' ? cellGro
   position: absolute;
   top: -10px;
   bottom: -10px;
-  left: -15px;
+  /* Copre anche lo spazio del numero o del tratto a destra (--menu-offset): passando sopra non si perde l'hover */
+  left: calc(-15px - var(--menu-offset, 0px));
   right: 0;
   background: transparent;
   z-index: -1;

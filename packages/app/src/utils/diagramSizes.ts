@@ -40,6 +40,12 @@ export const badgeReservePx = (sizePx: number, label: string): number => {
   return Math.ceil(sizePx * BADGE_EM_PER_CHAR * chars + BADGE_FIXED_PX)
 }
 
+// Segno del tratto: lato 0,8 della casa, a 10 px dalla scacchiera (book-typography.css), più un margine
+const TURN_EM = 0.8
+const TURN_GAP_PX = 14
+// A destra la linea della cornice sta a 0,95 della casa dalla fine del testo della scacchiera
+const RIGHT_BORDER_EM = 0.95
+
 /** Lati della scacchiera occupati da numero e segno del tratto */
 export const usedSides = (label: string, style: DiagramStyle): { left: boolean; right: boolean } => {
   const badge = label && style.numberPosition !== 'top' ? style.numberPosition : null
@@ -49,12 +55,20 @@ export const usedSides = (label: string, style: DiagramStyle): { left: boolean; 
 
 /**
  * Spazio (px) da riservare a sinistra e a destra della scacchiera per numero e segno del tratto.
- * Ogni lato occupato riserva quanto il badge (come prima di questa funzione, così i libri esistenti non cambiano).
+ * - lato con il numero: quanto il badge (a sinistra come prima di questa funzione: i libri esistenti non cambiano);
+ * - lato con il solo segno del tratto: il segno (0,8 della casa) e la sua distanza dalla scacchiera.
+ * A destra la cornice della scacchiera è disegnata all'inizio dell'ultimo carattere (0,95 della casa prima
+ * della fine del testo): quello spazio c'è già e si sottrae.
  */
 export const sideReservePx = (sizePx: number, label: string, style: DiagramStyle): { left: number; right: number } => {
-  const sides = usedSides(label, style)
-  const reserve = badgeReservePx(sizePx, label)
-  return { left: sides.left ? reserve : 0, right: sides.right ? reserve : 0 }
+  const badgeSide = label && style.numberPosition !== 'top' ? style.numberPosition : null
+  const turnSide = style.turnShow ? style.turnSide : null
+  const need = (side: 'left' | 'right') =>
+    badgeSide === side ? badgeReservePx(sizePx, label)
+      : turnSide === side ? Math.ceil(sizePx * TURN_EM + TURN_GAP_PX)
+        : 0
+  const right = need('right')
+  return { left: need('left'), right: right ? Math.max(0, right - Math.floor(sizePx * RIGHT_BORDER_EM)) : 0 }
 }
 
 /** Lato di casa massimo (px) con cui badge e scacchiera stanno in una colonna (`sides`: lati occupati, 1 o 2) */

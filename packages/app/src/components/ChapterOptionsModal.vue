@@ -1,11 +1,13 @@
 <template>
-  <BaseModal :is-open="isOpen" labelledby="chapter-options-title" width-class="max-w-lg" panel-class="max-h-[92vh] overflow-y-auto" @close="emit('close')">
+  <BaseModal :is-open="isOpen" labelledby="chapter-options-title" width-class="max-w-lg" panel-class="max-h-[92vh]" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
       <h3 id="chapter-options-title" class="text-lg font-semibold text-neutral-900">{{ isText ? 'Opzioni della sezione' : 'Opzioni del capitolo' }}</h3>
       <button @click="emit('close')" aria-label="Chiudi"
         class="text-neutral-400 hover:text-neutral-700 transition p-1 rounded-md hover:bg-neutral-100">✕</button>
     </div>
 
+    <!-- Il fieldset non fa da contenitore che scorre: lo fa il div -->
+    <div class="flex-1 min-h-0 overflow-y-auto">
     <fieldset v-if="item" :disabled="store.isLocked" class="px-6 py-5 space-y-4 border-0 m-0 min-w-0">
       <p v-if="store.isLocked" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
         Documento in sola lettura: abilita le modifiche dall'intestazione per cambiare queste opzioni.
@@ -43,6 +45,7 @@
           :show-numbering="!isText" @update:model-value="setStyle" />
       </div>
     </fieldset>
+    </div>
 
     <div class="border-t border-neutral-200 px-6 py-3 flex justify-end">
       <button @click="emit('close')"

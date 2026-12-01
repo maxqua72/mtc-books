@@ -32,6 +32,8 @@ export type DiagramStyleOverrides = Partial<DiagramStyle>
 export type BookDiagramStyleOverrides = Partial<BookDiagramStyle>
 
 export const NUMBER_PREFIX_MAX = 30
+/** Testi pronti prima del numero (il primo è il predefinito); se ne può scrivere un altro */
+export const PREFIX_PRESETS = ['Diagramma', 'Esercizio', 'Posizione'] as const
 
 /** Valori predefiniti: l'aspetto dei diagrammi prima di questa funzione */
 export const DEFAULT_DIAGRAM_STYLE: BookDiagramStyle = {
@@ -133,4 +135,5 @@ export const STYLE_LABELS = {
   turnSide: { left: 'A sinistra', right: 'A destra' },
   turnHeight: { top: 'In alto', bottom: 'In basso', mover: 'Dal lato di chi muove' },
   numberFormat: { chapter: 'Per capitolo (2.5)', continuous: 'Continuo nel libro (37)' },
+  numberPrefixNone: 'Nessuno (solo il numero)',
 } as const

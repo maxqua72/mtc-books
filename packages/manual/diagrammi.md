@@ -40,7 +40,7 @@ Le misure reali dipendono dal formato di pagina del libro. Con il [layout a due 
 
 Numero, segno del tratto e coordinate si scelgono una volta per tutto il libro e valgono per ogni diagramma, anche per quelli già inseriti. Si impostano su tre livelli; vince il più specifico:
 
-1. **Proprietà del libro** → **Diagrammi** → **Stile dei diagrammi**: lo stile di tutto il libro.
+1. **Proprietà del libro** → scheda **Diagrammi** → **Stile dei diagrammi**: lo stile di tutto il libro.
 2. **Opzioni del capitolo** → **Diagrammi**: lo stile di un capitolo. Le opzioni lasciate su **Come il libro** seguono il libro.
 3. **Stile del diagramma**, nella barra che compare passando sul diagramma: lo stile di quel solo diagramma. Le opzioni lasciate su **Come il capitolo** seguono il capitolo; **Ripristina** le riporta tutte così.
 
@@ -53,7 +53,7 @@ Ogni finestra mostra un'anteprima. Un libro nuovo ha l'aspetto predefinito: nume
 - **Numerato**: con **No** il diagramma non ha numero, non conta nella numerazione e non si può citare con un riferimento. Un riferimento già presente diventa `?` e l'esportazione del libro lo segnala.
 - **Posizione del numero**: **A sinistra** o **A destra** della scacchiera, oppure **In alto**, sopra la scacchiera.
 - **Aspetto del numero**, a sinistra o a destra: **Bianco su nero** oppure **Nero senza sfondo**.
-- **Testo prima del numero**, in alto: per esempio «Diagramma 2.5» o «Esercizio 12». Nel libro può restare vuoto, per avere solo il numero; nel capitolo e nel diagramma vuoto vuol dire «come il libro» o «come il capitolo».
+- **Testo prima del numero**, in alto: **Diagramma** («Diagramma 2.5»), **Esercizio**, **Posizione**, **Nessuno (solo il numero)** oppure **Altro…**, che permette di scrivere un testo proprio, fino a 30 caratteri (per esempio «Problema»).
 - **Formato del numero**, solo nelle proprietà del libro: **Per capitolo** (2.5, il quinto diagramma del capitolo 2) oppure **Continuo nel libro** (37, il trentasettesimo diagramma del libro).
 
 I numeri sono gli stessi nell'editor, nei riferimenti e nel PDF, anche esportando un solo capitolo. Nelle sezioni senza numero i diagrammi non hanno numero.

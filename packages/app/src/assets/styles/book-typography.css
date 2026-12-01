@@ -383,7 +383,11 @@
     line-height: 1.3 !important;
     text-align: center !important;
     color: #171717 !important;
-    margin: 0 0 1.5mm 0 !important;
+    /* La prima riga della scacchiera disegna la cornice in fondo alla sua casella: sopra resta vuota
+       circa 0,9 della dimensione del diagramma. Il margine negativo avvicina il numero alla cornice */
+    margin: 0 0 calc(1.5mm - var(--diagram-size, 20px) * 0.9) 0 !important;
+    position: relative;
+    z-index: 1;
     user-select: none;
 }
 
