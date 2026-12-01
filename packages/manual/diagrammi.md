@@ -69,7 +69,7 @@ Se numero e segno stanno sullo stesso lato, il segno va sotto il numero.
 
 ### Scacchiera
 
-- **Coordinate**: con **No** la cornice resta, senza lettere e numeri; la misura della scacchiera non cambia.
+- **Coordinate**: con **No** la cornice resta, senza lettere e numeri; la misura della scacchiera non cambia e la didascalia si avvicina, occupando lo spazio delle lettere.
 
 Lo stile non riguarda i [diagrammi nelle celle delle tabelle](./tabelle#diagrammi-nelle-celle).
 
@@ -77,7 +77,7 @@ Un libro in cui almeno un diagramma ha uno stile proprio si apre solo con questa
 
 ## Didascalia
 
-Clicca la didascalia per scriverla: mentre il cursore è dentro, ha bordo e sfondo. `Invio` conferma e porta il cursore nel testo dopo il diagramma; `Maiusc+Invio` va a capo. Cliccando altrove la didascalia torna normale. Anche una didascalia vuota si scrive cliccando sotto la scacchiera, dove il passaggio del mouse mostra un bordo leggero.
+Clicca la didascalia per scriverla: mentre il cursore è dentro, ha bordo e sfondo. `Invio` conferma e porta il cursore nel testo dopo il diagramma; `Maiusc+Invio` va a capo. Cliccando altrove la didascalia torna normale. Una didascalia vuota occupa solo una striscia sottile sotto la scacchiera: cliccala per scriverla (il passaggio del mouse mostra un bordo leggero), oppure usa **Modifica didascalia**. Nel PDF una didascalia vuota non occupa spazio.
 
 ## Riferimenti nel testo
 

@@ -410,6 +410,16 @@
     color: #000000 !important;
 }
 
+/* Senza coordinate l'ultima riga della scacchiera ha solo la linea della cornice, in alto nella sua casella:
+   lo spazio delle lettere sotto si recupera (margine negativo sul contenitore, che resta alto quanto la
+   scacchiera: frecce e segno del tratto non si spostano) */
+.chess-diagram-container.no-coords .board-wrapper {
+    /* a blocco (non inline-block): la riga di testo che conterrebbe la scacchiera annullerebbe il margine */
+    display: block !important;
+    width: fit-content !important;
+    margin: 0 auto calc(var(--diagram-size, 20px) * -0.8) auto !important;
+}
+
 /* Segno del tratto quadrato */
 .chess-diagram-container.turn-square .turn-indicator {
     border-radius: 0 !important;

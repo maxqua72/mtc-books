@@ -80,6 +80,10 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
     clone.querySelectorAll('.selectedCell, .ProseMirror-selectednode').forEach(el => {
       el.classList.remove('selectedCell', 'ProseMirror-selectednode')
     })
+    // Didascalie vuote dei diagrammi: nel PDF lascerebbero una riga bianca sotto la scacchiera
+    clone.querySelectorAll('.diagram-caption').forEach(el => {
+      if (!el.textContent?.trim() && !el.querySelector('img')) el.remove()
+    })
     // Riquadri commento vuoti (es. quello della mossa attiva): nel PDF forzerebbero un a-capo
     clone.querySelectorAll('.move-comment-box').forEach(el => {
       if (!el.textContent?.trim()) el.remove()

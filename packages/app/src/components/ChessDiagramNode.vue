@@ -32,7 +32,7 @@
            Invio conferma e porta il cursore fuori (ProtectChessNodes) -->
       <node-view-content
         class="diagram-caption"
-        :class="{ 'is-editing': captionActive }"
+        :class="{ 'is-editing': captionActive, 'caption-empty': captionEmpty }"
         placeholder="Diagramma X: inserisci didascalia..." />
     </div>
 
@@ -141,6 +141,9 @@ const loadOnBoard = () => {
 // Attiva quando il cursore dell'editor è dentro la didascalia (e l'editor ha il fuoco): non è uno stato
 // del documento, quindi non si salva e non entra nella cronologia di annulla
 const captionActive = ref(false)
+// Didascalia vuota e non in modifica: resta solo una striscia sottile su cui cliccare per scriverla
+// (nel PDF la didascalia vuota non c'è: la toglie usePdfExport)
+const captionEmpty = computed(() => props.node.content.size === 0 && !captionActive.value)
 const syncCaptionActive = () => {
   const ed = props.editor
   const pos = typeof props.getPos === 'function' ? props.getPos() : undefined
@@ -269,6 +272,15 @@ const editCaption = () => {
   cursor: text;
   user-select: text !important;
   -webkit-user-select: text !important;
+}
+
+/* Didascalia vuota: niente riga bianca sotto la scacchiera, solo una striscia sottile cliccabile */
+.chess-diagram-container .diagram-caption.caption-empty {
+  height: 6px;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
 }
 
 /* Al passaggio del mouse solo un bordo leggero: si capisce che è cliccabile */

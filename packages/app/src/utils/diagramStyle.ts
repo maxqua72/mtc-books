@@ -124,6 +124,7 @@ export function diagramStyleClasses(style: DiagramStyle, turn: 'white' | 'black'
     `turn-${style.turnSide}`,
     ...(style.turnShape === 'square' ? ['turn-square'] : []),
     turnAtTop(style.turnHeight, turn, flipped) ? (sameSide ? 'turn-under-number' : 'turn-top') : 'turn-bottom',
+    ...(style.coordinates ? [] : ['no-coords']),
   ]
 }
 
