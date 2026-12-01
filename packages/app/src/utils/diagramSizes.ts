@@ -1,4 +1,5 @@
 import { MM_TO_PX } from './pageFormats'
+import type { DiagramStyle } from './diagramStyle'
 
 export type DiagramSizeLevel = 'small' | 'medium' | 'large'
 
@@ -39,17 +40,34 @@ export const badgeReservePx = (sizePx: number, label: string): number => {
   return Math.ceil(sizePx * BADGE_EM_PER_CHAR * chars + BADGE_FIXED_PX)
 }
 
-/** Lato di casa massimo (px) con cui badge e scacchiera stanno in una colonna */
-const columnFitPx = (columnWidthMm: number): number =>
-  (columnWidthMm * MM_TO_PX - BADGE_FIXED_PDF_PX) / (BOARD_CHARS + BADGE_EM_PER_CHAR * BADGE_CHARS_WORST_CASE)
+/** Lati della scacchiera occupati da numero e segno del tratto */
+export const usedSides = (label: string, style: DiagramStyle): { left: boolean; right: boolean } => {
+  const badge = label && style.numberPosition !== 'top' ? style.numberPosition : null
+  const turn = style.turnShow ? style.turnSide : null
+  return { left: badge === 'left' || turn === 'left', right: badge === 'right' || turn === 'right' }
+}
+
+/**
+ * Spazio (px) da riservare a sinistra e a destra della scacchiera per numero e segno del tratto.
+ * Ogni lato occupato riserva quanto il badge (come prima di questa funzione, così i libri esistenti non cambiano).
+ */
+export const sideReservePx = (sizePx: number, label: string, style: DiagramStyle): { left: number; right: number } => {
+  const sides = usedSides(label, style)
+  const reserve = badgeReservePx(sizePx, label)
+  return { left: sides.left ? reserve : 0, right: sides.right ? reserve : 0 }
+}
+
+/** Lato di casa massimo (px) con cui badge e scacchiera stanno in una colonna (`sides`: lati occupati, 1 o 2) */
+const columnFitPx = (columnWidthMm: number, sides = 1): number =>
+  (columnWidthMm * MM_TO_PX - BADGE_FIXED_PDF_PX * sides) / (BOARD_CHARS + BADGE_EM_PER_CHAR * BADGE_CHARS_WORST_CASE * sides)
 
 // Dimensione del font (px) che dà la scacchiera della misura voluta.
 // Con columnWidthMm la misura si adatta alla colonna, senza mai superare quella del formato.
-export const diagramFontPx = (level: DiagramSizeLevel, pageFormat?: string, columnWidthMm?: number): number => {
+export const diagramFontPx = (level: DiagramSizeLevel, pageFormat?: string, columnWidthMm?: number, sides = 1): number => {
   const table = PLAYING_AREA_MM[pageFormat || 'a4'] ?? PLAYING_AREA_MM.a4
   const squarePx = (table[level] / 8) * MM_TO_PX
   const fitted = columnWidthMm === undefined
     ? squarePx
-    : Math.min(squarePx, columnFitPx(columnWidthMm) * COLUMN_LEVEL_FACTOR[level])
+    : Math.min(squarePx, columnFitPx(columnWidthMm, Math.max(1, sides)) * COLUMN_LEVEL_FACTOR[level])
   return Math.round((fitted / MERIDA_ADVANCE_EM) * 100) / 100
 }

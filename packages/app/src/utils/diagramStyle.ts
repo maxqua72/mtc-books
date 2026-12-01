@@ -1,0 +1,136 @@
+// Stile dei diagrammi del testo (chessDiagram): numerazione, segno del tratto, coordinate.
+// Si risolve a cascata: diagramma → capitolo (o sezione senza numero) → libro. Vedi docs/requisiti-stile-diagrammi.md
+// I diagrammi di cella delle tabelle (cellDiagram) non lo usano.
+
+export type NumberPosition = 'left' | 'top' | 'right'
+export type NumberLook = 'inverse' | 'plain'
+export type TurnShape = 'circle' | 'square'
+export type TurnSide = 'left' | 'right'
+export type TurnHeight = 'top' | 'bottom' | 'mover'
+export type NumberFormat = 'chapter' | 'continuous'
+
+/** Opzioni che valgono a ogni livello (libro, capitolo, diagramma) */
+export interface DiagramStyle {
+  numbered: boolean
+  numberPosition: NumberPosition
+  numberLook: NumberLook
+  numberPrefix: string
+  turnShow: boolean
+  turnShape: TurnShape
+  turnSide: TurnSide
+  turnHeight: TurnHeight
+  coordinates: boolean
+}
+
+/** Stile del libro: in più il formato del numero, che si sceglie solo per tutto il libro */
+export interface BookDiagramStyle extends DiagramStyle {
+  numberFormat: NumberFormat
+}
+
+/** Valori impostati a un livello: le opzioni assenti si ereditano dal livello sopra */
+export type DiagramStyleOverrides = Partial<DiagramStyle>
+export type BookDiagramStyleOverrides = Partial<BookDiagramStyle>
+
+export const NUMBER_PREFIX_MAX = 30
+
+/** Valori predefiniti: l'aspetto dei diagrammi prima di questa funzione */
+export const DEFAULT_DIAGRAM_STYLE: BookDiagramStyle = {
+  numbered: true,
+  numberPosition: 'left',
+  numberLook: 'inverse',
+  numberPrefix: 'Diagramma',
+  turnShow: true,
+  turnShape: 'circle',
+  turnSide: 'left',
+  turnHeight: 'top',
+  coordinates: true,
+  numberFormat: 'chapter',
+}
+
+const CHOICES: Record<string, readonly string[]> = {
+  numberPosition: ['left', 'top', 'right'],
+  numberLook: ['inverse', 'plain'],
+  turnShape: ['circle', 'square'],
+  turnSide: ['left', 'right'],
+  turnHeight: ['top', 'bottom', 'mover'],
+  numberFormat: ['chapter', 'continuous'],
+}
+const BOOLEANS = ['numbered', 'turnShow', 'coordinates']
+
+/** Testo prima del numero: una riga di testo semplice, al massimo 30 caratteri */
+export const cleanPrefix = (value: string): string =>
+  value.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, NUMBER_PREFIX_MAX)
+
+/**
+ * Valori validi letti dal file o dall'HTML: le opzioni sconosciute o con valori non ammessi vengono scartate.
+ * `withFormat`: accetta anche il formato del numero (solo per il libro). Restituisce un oggetto vuoto se non c'è niente.
+ */
+export function cleanDiagramStyle(raw: unknown, withFormat = false): BookDiagramStyleOverrides {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const src = raw as Record<string, unknown>
+  const out: Record<string, unknown> = {}
+  for (const key of BOOLEANS) if (typeof src[key] === 'boolean') out[key] = src[key]
+  for (const [key, values] of Object.entries(CHOICES)) {
+    if (key === 'numberFormat' && !withFormat) continue
+    if (typeof src[key] === 'string' && values.includes(src[key] as string)) out[key] = src[key]
+  }
+  if (typeof src.numberPrefix === 'string') out.numberPrefix = cleanPrefix(src.numberPrefix)
+  return out as BookDiagramStyleOverrides
+}
+
+/** Stile di un diagramma dall'attributo data-diagram-style (JSON); null se assente, non valido o vuoto */
+export function parseStyleAttr(value: string | null | undefined): DiagramStyleOverrides | null {
+  if (!value) return null
+  try {
+    const style = cleanDiagramStyle(JSON.parse(value))
+    return isEmptyStyle(style) ? null : style
+  } catch {
+    return null
+  }
+}
+
+/** Oggetto senza chiavi, oppure null: serve a salvare «niente impostato» come assenza */
+export const isEmptyStyle = (style: object | null | undefined): boolean => !style || Object.keys(style).length === 0
+
+/** Stile effettivo di un diagramma: il primo valore impostato fra diagramma, capitolo e libro */
+export function resolveDiagramStyle(
+  book: BookDiagramStyleOverrides | null | undefined,
+  chapter?: DiagramStyleOverrides | null,
+  diagram?: DiagramStyleOverrides | null,
+): BookDiagramStyle {
+  const { numberFormat: _ignoredChapter, ...chapterStyle } = (chapter ?? {}) as BookDiagramStyleOverrides
+  const { numberFormat: _ignoredDiagram, ...diagramStyle } = (diagram ?? {}) as BookDiagramStyleOverrides
+  return { ...DEFAULT_DIAGRAM_STYLE, ...(book ?? {}), ...chapterStyle, ...diagramStyle }
+}
+
+/**
+ * Il segno del tratto va in alto? Con «dal lato di chi muove» segue l'orientamento della scacchiera:
+ * di solito il Nero è in alto; con il diagramma invertito il Nero è in basso.
+ */
+export const turnAtTop = (height: TurnHeight, turn: 'white' | 'black', flipped: boolean): boolean => {
+  if (height === 'top') return true
+  if (height === 'bottom') return false
+  return (turn === 'black') !== flipped
+}
+
+/** Classi del contenitore del diagramma (book-typography.css): uguali nell'editor e nel PDF */
+export function diagramStyleClasses(style: DiagramStyle, turn: 'white' | 'black', flipped: boolean): string[] {
+  const sameSide = style.numbered && style.numberPosition === style.turnSide
+  return [
+    `num-${style.numberPosition}`,
+    ...(style.numberLook === 'plain' ? ['num-plain'] : []),
+    `turn-${style.turnSide}`,
+    ...(style.turnShape === 'square' ? ['turn-square'] : []),
+    turnAtTop(style.turnHeight, turn, flipped) ? (sameSide ? 'turn-under-number' : 'turn-top') : 'turn-bottom',
+  ]
+}
+
+/** Etichette dell'interfaccia, condivise da libro, capitolo e diagramma */
+export const STYLE_LABELS = {
+  numberPosition: { left: 'A sinistra', top: 'In alto', right: 'A destra' },
+  numberLook: { inverse: 'Bianco su nero', plain: 'Nero senza sfondo' },
+  turnShape: { circle: 'Tondo', square: 'Quadrato' },
+  turnSide: { left: 'A sinistra', right: 'A destra' },
+  turnHeight: { top: 'In alto', bottom: 'In basso', mover: 'Dal lato di chi muove' },
+  numberFormat: { chapter: 'Per capitolo (2.5)', continuous: 'Continuo nel libro (37)' },
+} as const

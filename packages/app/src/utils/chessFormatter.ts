@@ -1,6 +1,10 @@
 import { isValidFen } from './sanitize'
 
-export function fenToBoardString(fen: string, flipped = false): string {
+/**
+ * Scacchiera come testo nel font Chess Merida. `coordinates: false`: cornice senza numeri delle traverse
+ * e lettere delle colonne (stessi glifi della cornice in alto e a destra), la misura non cambia.
+ */
+export function fenToBoardString(fen: string, flipped = false, { coordinates = true }: { coordinates?: boolean } = {}): string {
   if (!isValidFen(fen)) return ''
 
   // Font Chess Merida: ogni pezzo ha un glifo per la casa chiara e uno per la scura
@@ -37,7 +41,7 @@ export function fenToBoardString(fen: string, flipped = false): string {
 
   let output = '1222222223\n'
   ranks.forEach((cells, rowIndex) => {
-    let rowText = String.fromCharCode(leftBorderCodes[rowIndex])
+    let rowText = coordinates ? String.fromCharCode(leftBorderCodes[rowIndex]) : '4'
     cells.forEach((cell, colIndex) => {
       const dark = isDarkSquare(rowIndex, colIndex)
       rowText += cell ? (dark ? keymap[cell].dark : keymap[cell].light) : (dark ? '+' : ' ')
@@ -45,6 +49,6 @@ export function fenToBoardString(fen: string, flipped = false): string {
     output += rowText + '5\n'
   })
 
-  output += `7${bottomCoords}9`
+  output += coordinates ? `7${bottomCoords}9` : '7888888889'
   return output
 }

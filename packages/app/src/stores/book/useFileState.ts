@@ -49,7 +49,7 @@ export function useFileState({ metadata, sectionIndex, zippedSectionsCache }: Fi
           })
         body = { html, trees, cover: p.cover ?? null }
       } catch { body = null }
-      return [item.id, item.type, item.title, item.syncTitle !== false, body]
+      return [item.id, item.type, item.title, item.syncTitle !== false, item.diagramStyle ?? null, body]
     })
     return JSON.stringify([meta, sections])
   }

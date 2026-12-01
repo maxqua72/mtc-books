@@ -5,12 +5,13 @@
 export const BOOK_FORMAT_VERSION = 2
 
 /**
- * Versione da scrivere nel file: 2 solo se un capitolo contiene una tabella (introdotte con la versione 2),
- * così i libri senza tabelle restano apribili anche con le versioni precedenti dell'app.
+ * Versione da scrivere nel file: 2 solo se un capitolo usa contenuti introdotti con la versione 2
+ * (tabelle, stile proprio di un diagramma), che una versione precedente perderebbe salvando.
+ * Così gli altri libri restano apribili anche con le versioni precedenti dell'app.
  * `sections`: JSON grezzo delle sezioni, con l'HTML del capitolo dentro.
  */
 export function formatVersionFor(sections: string[]): number {
-  return sections.some(json => json.includes('<table')) ? 2 : 1
+  return sections.some(json => json.includes('<table') || json.includes('data-diagram-style')) ? 2 : 1
 }
 
 /** I file scritti prima dell'introduzione del campo valgono come versione 1 */

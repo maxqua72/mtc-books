@@ -369,3 +369,64 @@
 .tiptap .cell-diagram .turn-indicator.white { background-color: #ffffff !important; }
 .book-text-engine .cell-diagram .turn-indicator.black,
 .tiptap .cell-diagram .turn-indicator.black { background-color: #000000 !important; }
+
+/* --- Stile dei diagrammi del testo (utils/diagramStyle.ts): classi sul contenitore, uguali nell'editor e nel PDF.
+   Senza prefisso .tiptap/.book-text-engine: valgono anche nell'anteprima delle impostazioni.
+   L'aspetto predefinito (numero a sinistra bianco su nero, pallino a sinistra sotto il numero) resta quello
+   delle regole di ChessDiagramNode.vue e pdf-print.css: qui solo le varianti. --- */
+
+/* Numero sopra la scacchiera (es. «Diagramma 1.2») */
+.chess-diagram-container .diagram-number-title {
+    font-family: Lora, Georgia, Cambria, serif !important;
+    font-size: 10.5pt !important;
+    font-weight: bold !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
+    color: #171717 !important;
+    margin: 0 0 1.5mm 0 !important;
+    user-select: none;
+}
+
+/* Numero a destra della scacchiera. Il glifo della cornice destra disegna la linea all'inizio della sua casella
+   (larga un carattere): si parte dalla linea, non dalla fine del testo */
+.chess-diagram-container.num-right .diagram-number-badge {
+    right: auto !important;
+    left: calc(100% - var(--diagram-size, 20px) * 0.95) !important;
+    margin-right: 0 !important;
+    margin-left: 10px !important;
+    text-align: left !important;
+}
+
+/* Numero nero senza sfondo (il foglio è bianco) */
+.chess-diagram-container.num-plain .diagram-number-badge {
+    background-color: transparent !important;
+    color: #000000 !important;
+}
+.chess-diagram-container.num-plain .diagram-number-badge .badge-text {
+    color: #000000 !important;
+}
+
+/* Segno del tratto quadrato */
+.chess-diagram-container.turn-square .turn-indicator {
+    border-radius: 0 !important;
+}
+
+/* Segno del tratto a destra (dalla linea della cornice, come il numero) */
+.chess-diagram-container.turn-right .turn-indicator {
+    right: auto !important;
+    left: calc(100% - var(--diagram-size, 20px) * 0.95) !important;
+    margin-right: 0 !important;
+    margin-left: 10px !important;
+}
+
+/* In alto senza numero sullo stesso lato: all'altezza dell'ottava traversa (la riga 0 è la cornice) */
+.chess-diagram-container.turn-top .turn-indicator {
+    top: calc(var(--diagram-size, 20px) * 1.1) !important;
+    bottom: auto !important;
+}
+
+/* In basso: all'altezza della traversa più bassa (l'ultima riga è la cornice con le lettere) */
+.chess-diagram-container.turn-bottom .turn-indicator {
+    top: auto !important;
+    bottom: calc(var(--diagram-size, 20px) * 1.1) !important;
+}

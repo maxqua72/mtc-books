@@ -7,6 +7,7 @@ import { cleanShapes, type BoardShape } from '../utils/shapes'
 import { STANDARD_FEN } from '../utils/fen'
 import { newUuid } from '../utils/ids'
 import ChessDiagramNode from '../components/ChessDiagramNode.vue'
+import { cleanDiagramStyle, isEmptyStyle, parseStyleAttr } from '../utils/diagramStyle'
 import { useChessBookStore } from '../stores/chessBookStore'
 
 declare module '@tiptap/core' {
@@ -77,6 +78,15 @@ export const ChessDiagram = Node.create({
           Array.isArray(attributes.shapes) && attributes.shapes.length
             ? { 'data-shapes': JSON.stringify(attributes.shapes) }
             : {},
+      },
+      // Stile proprio del diagramma (numerazione, tratto, coordinate): null = come il capitolo
+      styleOverrides: {
+        default: null,
+        parseHTML: element => parseStyleAttr(element.getAttribute('data-diagram-style')),
+        renderHTML: attributes => {
+          const style = cleanDiagramStyle(attributes.styleOverrides)
+          return isEmptyStyle(style) ? {} : { 'data-diagram-style': JSON.stringify(style) }
+        },
       },
       // Niente attributo per la didascalia «modificabile»: è attiva quando il cursore è dentro (ChessDiagramNode).
       // L'attributo captioneditable dei libri salvati in precedenza viene ignorato all'apertura

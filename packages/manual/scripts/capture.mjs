@@ -168,6 +168,21 @@ try {
     await clip('diagramma', { x: box.x - 70, y: box.y - 16, width: box.width + 220, height: box.height + 32 })
   })
 
+  // Finestra «Stile del diagramma» del diagramma appena inserito
+  await step('stile-diagramma', async () => {
+    const diagram = page.locator('.chess-diagram-container').first()
+    await diagram.locator('.board-wrapper').hover()
+    await diagram.getByRole('button', { name: /^Stile del diagramma/ }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.waitFor()
+    await dialog.getByLabel('Posizione del numero').selectOption('top')
+    await settle()
+    await shot('stile-diagramma', dialog)
+    await dialog.getByRole('button', { name: 'Ripristina' }).click()
+    await dialog.getByRole('button', { name: 'Chiudi', exact: true }).last().click()
+    await settle()
+  })
+
   await step('area-lavoro', async () => {
     await tab('FEN') // l'importazione PGN aperta mostra un segnaposto nel documento
     await moves().nth(BXB5).click()

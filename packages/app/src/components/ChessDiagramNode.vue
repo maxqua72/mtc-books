@@ -1,23 +1,27 @@
 <template>
-  <node-view-wrapper class="chess-diagram-container avoid-break" :data-align="align" :style="containerStyle">
+  <node-view-wrapper class="chess-diagram-container avoid-break" :class="styleClasses" :data-align="align" :style="containerStyle">
     <div class="diagram-card" :style="{ '--diagram-size': currentSizePx + 'px' }">
 
-      <div class="board-wrapper" contenteditable="false" style="position: relative">
+      <!-- Numero sopra la scacchiera (es. «Diagramma 1.2»): testo, come il badge, uguale nell'editor e nel PDF -->
+      <div v-if="numberTitle" class="diagram-number-title" contenteditable="false">{{ numberTitle }}</div>
 
-        <!-- Etichetta numero diagramma (es. 1.1, 1.2) -->
-        <div v-if="diagramNumber" class="diagram-number-badge" title="Numero diagramma">
-          <div class="badge-text">{{ diagramNumber }}</div>
+      <div class="board-wrapper" contenteditable="false" style="position: relative"
+        :style="{ '--menu-offset': sideReserve.right + 'px' }">
+
+        <!-- Etichetta numero diagramma (es. 1.1, 1.2) a sinistra o a destra della scacchiera -->
+        <div v-if="badgeNumber" class="diagram-number-badge" title="Numero diagramma">
+          <div class="badge-text">{{ badgeNumber }}</div>
         </div>
 
         <!-- Indicatore del tratto -->
-        <div class="turn-indicator" :class="activeColor"
+        <div v-if="style.turnShow" class="turn-indicator" :class="activeColor"
           :title="activeColor === 'white' ? 'Mossa al Bianco' : 'Mossa al Nero'"></div>
 
         <DiagramActionsMenu v-if="!store.isLocked" :size-level="sizeLevel" :align="align" :flipped="flipped"
           :show-align="!layout.twoColumns.value"
           :caption-active="captionActive" :pair-state="pairState" @size="setSizeLevel" @align="setAlign" @pair="pairWithPrevious"
           @edit-caption="editCaption" @flip="toggleFlip" @load-on-board="loadOnBoard"
-          @paragraph="insertParagraph" @remove="deleteNode" />
+          @paragraph="insertParagraph" @remove="deleteNode" @style="styleOpen = true" />
 
         <pre class="chess-pure-text">{{ boardString }}</pre>
 
@@ -31,6 +35,11 @@
         :class="{ 'is-editing': captionActive }"
         placeholder="Diagramma X: inserisci didascalia..." />
     </div>
+
+    <DiagramStyleModal v-if="styleOpen" :is-open="styleOpen" :model-value="node.attrs.styleOverrides"
+      :parent-style="parentStyle" :fen="node.attrs.fen" :flipped="flipped" :label="diagramNumber || '1.1'"
+      :size-px="currentSizePx" :show-numbering="isChapter" :disabled="store.isLocked"
+      @update:model-value="setStyle" @close="styleOpen = false" />
   </node-view-wrapper>
 </template>
 
@@ -40,7 +49,9 @@ import { nodeViewProps, NodeViewWrapper, NodeViewContent } from '@tiptap/vue-3'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { useChessTreeStore } from '../stores/chessTreeStore'
 import { usePageLayout } from '../composables/usePageLayout'
-import { badgeReservePx, normalizeSizeLevel, diagramFontPx, type DiagramSizeLevel } from '../utils/diagramSizes'
+import { sideReservePx, usedSides, normalizeSizeLevel, diagramFontPx, type DiagramSizeLevel } from '../utils/diagramSizes'
+import { diagramStyleClasses, isEmptyStyle, resolveDiagramStyle, type DiagramStyleOverrides } from '../utils/diagramStyle'
+import DiagramStyleModal from './diagram/DiagramStyleModal.vue'
 import { isLegalFen } from '../utils/fen'
 import { fenToBoardString } from '../utils/chessFormatter'
 import { useInsertParagraph } from '../composables/useInsertParagraph'
@@ -60,9 +71,19 @@ const layout = usePageLayout()
 const flipped = computed(() => !!props.node.attrs.flipped)
 const toggleFlip = () => props.updateAttributes({ flipped: !flipped.value })
 
+// --- Stile (numerazione, tratto, coordinate): diagramma → capitolo → libro ---
+const chapterStyle = computed(() => store.activeSectionInfo?.diagramStyle ?? null)
+const parentStyle = computed(() => resolveDiagramStyle(store.metadata.diagramStyle, chapterStyle.value))
+const style = computed(() => resolveDiagramStyle(store.metadata.diagramStyle, chapterStyle.value, props.node.attrs.styleOverrides))
+const isChapter = computed(() => store.activeSectionInfo?.type === 'chapter')
+const styleOpen = ref(false)
+// Annullabile con Ctrl+Z come le altre modifiche al diagramma; vuoto = come il capitolo
+const setStyle = (value: DiagramStyleOverrides | null) =>
+  props.updateAttributes({ styleOverrides: isEmptyStyle(value) ? null : value })
+
 const sizeLevel = computed<DiagramSizeLevel>(() => normalizeSizeLevel(props.node.attrs.size))
 const currentSizePx = computed(() => diagramFontPx(sizeLevel.value, store.metadata.pageFormat,
-  layout.twoColumns.value ? layout.columnWidthMm.value : undefined))
+  layout.twoColumns.value ? layout.columnWidthMm.value : undefined, sidesUsed.value))
 // 'medium' è il valore predefinito: si salva come null
 const setSizeLevel = (level: DiagramSizeLevel) => props.updateAttributes({ size: level === 'medium' ? null : level })
 
@@ -75,19 +96,33 @@ const align = computed<'left' | 'center' | 'right'>(() => {
 const setAlign = (value: 'left' | 'center' | 'right') => props.updateAttributes({ align: value })
 
 // A chi spetta la mossa: secondo campo del FEN ('b' = Nero, altrimenti Bianco)
-const activeColor = computed(() => props.node.attrs.fen.trim().split(/\s+/)[1] === 'b' ? 'black' : 'white')
+const activeColor = computed<'white' | 'black'>(() => props.node.attrs.fen.trim().split(/\s+/)[1] === 'b' ? 'black' : 'white')
 
-const boardString = computed(() => fenToBoardString(props.node.attrs.fen, flipped.value))
+const boardString = computed(() =>
+  fenToBoardString(props.node.attrs.fen, flipped.value, { coordinates: style.value.coordinates }))
 
+// Il numero viene dall'indice del libro (nessun numero = diagramma non numerato o sezione senza numero)
 const diagramNumber = computed(() => store.diagramLabels.get(props.node.attrs.id)?.label ?? '')
+const badgeNumber = computed(() => style.value.numberPosition !== 'top' ? diagramNumber.value : '')
+const numberTitle = computed(() => style.value.numberPosition === 'top' && diagramNumber.value
+  ? `${style.value.numberPrefix} ${diagramNumber.value}`.trim() : '')
 
-// Spazio a sinistra della scacchiera per badge e pallino (che sono position:absolute).
+const styleClasses = computed(() => diagramStyleClasses(style.value, activeColor.value, flipped.value))
+
+// Spazio ai lati della scacchiera per numero e segno del tratto (che sono position:absolute).
 // Serve con il diagramma a margine: il box float deve includerli,
-// altrimenti escono dal foglio (sinistra) o finiscono sotto il testo (destra).
+// altrimenti escono dal foglio o finiscono sotto il testo.
 // Serve anche a due colonne: altrimenti invaderebbero il margine o la colonna accanto.
+const sideReserve = computed(() => sideReservePx(currentSizePx.value, badgeNumber.value, style.value))
+// Dallo stile, non dalla misura: la misura dipende da quanti lati sono occupati
+const sidesUsed = computed(() => {
+  const sides = usedSides(badgeNumber.value, style.value)
+  return (sides.left ? 1 : 0) + (sides.right ? 1 : 0)
+})
 const containerStyle = computed(() => {
   if (align.value === 'center' && !layout.twoColumns.value) return {}
-  return { paddingLeft: badgeReservePx(currentSizePx.value, diagramNumber.value) + 'px' }
+  const { left, right } = sideReserve.value
+  return { ...(left ? { paddingLeft: left + 'px' } : {}), ...(right ? { paddingRight: right + 'px' } : {}) }
 })
 
 // Porta posizione e orientamento del diagramma sulla scacchiera, in modalità libera (nessun albero collegato)
@@ -168,7 +203,9 @@ const editCaption = () => {
 }
 </script>
 
-<style scoped>
+<style>
+/* Non scoped: le stesse regole servono all'anteprima dello stile (DiagramPreview.vue).
+   Ogni selettore parte da .chess-diagram-container, quindi non tocca i diagrammi di cella. */
 .chess-diagram-container {
   margin: 2rem 0;
   margin-top: var(--diagram-spacing, 5mm) !important;
@@ -179,7 +216,7 @@ const editCaption = () => {
   justify-content: center;
 }
 
-.diagram-card {
+.chess-diagram-container .diagram-card {
   position: relative;
   background-color: transparent;
   padding: 0.5rem 0;
@@ -188,7 +225,7 @@ const editCaption = () => {
   box-shadow: none;
 }
 
-.board-wrapper {
+.chess-diagram-container .board-wrapper {
   position: relative;
   /* Base per il posizionamento del menu */
   display: inline-block;
@@ -199,7 +236,7 @@ const editCaption = () => {
 }
 
 /* LA SCACCHIERA DI PURO TESTO CON LE COORDINATE DENTRO */
-.chess-pure-text {
+.chess-diagram-container .chess-pure-text {
   font-family: 'Chess Merida', serif !important;
   font-size: var(--diagram-size) !important;
   line-height: var(--diagram-size) !important;
@@ -216,7 +253,7 @@ const editCaption = () => {
   padding-bottom: 4px !important;
 }
 
-.diagram-caption {
+.chess-diagram-container .diagram-caption {
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 0.75rem;
   text-align: center;
@@ -235,18 +272,18 @@ const editCaption = () => {
 }
 
 /* Al passaggio del mouse solo un bordo leggero: si capisce che è cliccabile */
-.diagram-caption:hover {
+.chess-diagram-container .diagram-caption:hover {
   border-color: color-mix(in srgb, var(--t-accent), #ffffff 80%);
 }
 
 /* Attiva (cursore dentro): bordo e sfondo */
-.diagram-caption.is-editing {
+.chess-diagram-container .diagram-caption.is-editing {
   background-color: color-mix(in srgb, var(--t-accent-wash) 70%, transparent);
   border-color: color-mix(in srgb, var(--t-accent), #ffffff 80%);
 }
 
 /* ETICHETTA NUMERO DIAGRAMMA IN ALTO A SINISTRA */
-.diagram-number-badge {
+.chess-diagram-container .diagram-number-badge {
   position: absolute;
   top: calc(var(--diagram-size) * 1.07);
 
@@ -267,7 +304,7 @@ const editCaption = () => {
 }
 
 /* POSIZIONAMENTO DELL'INDICATORE DEL TRATTO */
-.turn-indicator {
+.chess-diagram-container .turn-indicator {
   position: absolute;
   /* Allinea verticalmente con il numero '8' della scacchiera */
   top: calc(var(--diagram-size) * 2.8);
@@ -285,13 +322,13 @@ const editCaption = () => {
 }
 
 /* Mossa al Bianco: Cerchio vuoto con bordo nero nitido */
-.turn-indicator.white {
+.chess-diagram-container .turn-indicator.white {
   background-color: #ffffff;
   border: 2px solid #000000;
 }
 
 /* Mossa al Nero: Cerchio pieno nero */
-.turn-indicator.black {
+.chess-diagram-container .turn-indicator.black {
   background-color: #000000;
   border: 2px solid #000000;
 }

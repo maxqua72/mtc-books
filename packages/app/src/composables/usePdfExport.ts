@@ -80,8 +80,6 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
     clone.querySelectorAll('.selectedCell, .ProseMirror-selectednode').forEach(el => {
       el.classList.remove('selectedCell', 'ProseMirror-selectednode')
     })
-    // Il numero del diagramma lo genera il CSS (::before): il testo del badge andrebbe in doppio
-    clone.querySelectorAll('.badge-text').forEach(el => { el.textContent = '' })
     // Riquadri commento vuoti (es. quello della mossa attiva): nel PDF forzerebbero un a-capo
     clone.querySelectorAll('.move-comment-box').forEach(el => {
       if (!el.textContent?.trim()) el.remove()

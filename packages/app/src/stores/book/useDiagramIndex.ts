@@ -1,35 +1,23 @@
 // Numerazione dei diagrammi e riferimenti incrociati
 import { computed, type Ref } from 'vue'
 import { scanChapter, type ScanSources } from './sectionScan'
-import type { SectionIndexItem } from './types'
+import type { BookMetadata, SectionIndexItem } from './types'
+import { numberDiagrams, type ChapterDiagrams } from '../../utils/diagramNumbering'
 
-export interface DiagramLabel { label: string; caption: string; sectionId: string }
+export type { DiagramLabel } from '../../utils/diagramNumbering'
 
-export function useDiagramIndex(sectionIndex: Ref<SectionIndexItem[]>, src: ScanSources) {
+export function useDiagramIndex(sectionIndex: Ref<SectionIndexItem[]>, src: ScanSources, metadata: Ref<BookMetadata>) {
   const diagramData = computed(() => {
-    const labels = new Map<string, DiagramLabel>()
+    const chapters: ChapterDiagrams[] = []
     const refTargets: string[] = []
-    let chapterNumber = 0
 
     for (const section of sectionIndex.value) {
-      if (section.type !== 'chapter') continue
-      chapterNumber++ // stessa regola del PDF: contano solo i capitoli
-
+      if (section.type !== 'chapter') continue // stessa regola del PDF: contano solo i capitoli
       const scan = scanChapter(section.id, src)
-
-      // Il progressivo conta TUTTI i diagrammi (anche quelli senza ID): coincide col contatore CSS del PDF
-      scan.diagrams.forEach((d, i) => {
-        if (d.id) {
-          labels.set(d.id, {
-            label: `${chapterNumber}.${i + 1}`,
-            caption: d.caption,
-            sectionId: section.id
-          })
-        }
-      })
+      chapters.push({ sectionId: section.id, style: section.diagramStyle, diagrams: scan.diagrams })
       refTargets.push(...scan.refTargets)
     }
-    return { labels, refTargets }
+    return { labels: numberDiagrams(chapters, metadata.value.diagramStyle), refTargets }
   })
 
   const diagramLabels = computed(() => diagramData.value.labels)

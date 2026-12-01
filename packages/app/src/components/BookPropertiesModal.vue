@@ -1,5 +1,5 @@
 <template>
-  <BaseModal :is-open="isOpen" panel-class="p-6" overlay-class="bg-black/50 backdrop-blur-sm" @close="close">
+  <BaseModal :is-open="isOpen" panel-class="p-6 max-h-[92vh] overflow-y-auto" overlay-class="bg-black/50 backdrop-blur-sm" @close="close">
       
       <!-- Intestazione -->
       <div class="flex items-center justify-between border-b border-neutral-100 pb-3 mb-4">
@@ -71,9 +71,10 @@
           <p class="text-xs text-neutral-400 mt-1">Valgono per tutto il libro, nell'editor e nel PDF.</p>
         </div>
 
-        <!-- Nuovi diagrammi -->
+        <!-- Diagrammi: dimensione e allineamento dei nuovi, stile di tutti -->
         <div>
-          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Nuovi diagrammi</label>
+          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Diagrammi</label>
+          <p class="text-[11px] font-semibold text-neutral-500 mb-1.5">Nuovi diagrammi</p>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="diagram-default-size" class="block text-[11px] text-neutral-500 mb-1">Dimensione</label>
@@ -95,6 +96,18 @@
             </div>
           </div>
           <p class="text-xs text-neutral-400 mt-1">Valgono per i diagrammi inseriti da ora in poi: quelli già nel libro non cambiano.</p>
+
+          <details class="mt-3 group" :open="styleOpen" @toggle="styleOpen = ($event.target as HTMLDetailsElement).open">
+            <summary class="cursor-pointer select-none text-sm font-medium text-neutral-800 py-1">
+              Stile dei diagrammi
+              <span class="block text-xs font-normal text-neutral-400">Numerazione, tratto e coordinate di tutti i diagrammi del libro: un capitolo o un singolo diagramma possono cambiarli.</span>
+            </summary>
+            <div class="mt-2 space-y-3">
+              <DiagramPreview :diagram-style="bookStyle" :label="bookStyle.numberFormat === 'continuous' ? '12' : '1.2'" />
+              <DiagramStyleFields :model-value="store.metadata.diagramStyle" inherit="none"
+                :parent-style="DEFAULT_DIAGRAM_STYLE" show-format @update:model-value="setBookStyle" />
+            </div>
+          </details>
         </div>
 
         <!-- Opzioni Booleane -->
@@ -137,11 +150,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { twoColumnsAvailable } from '../utils/twoColumns'
 import { BINDING_MM, normalizeBinding, type Binding } from '../utils/binding'
 import BaseModal from './BaseModal.vue'
+import DiagramStyleFields from './diagram/DiagramStyleFields.vue'
+import DiagramPreview from './diagram/DiagramPreview.vue'
+import { DEFAULT_DIAGRAM_STYLE, isEmptyStyle, resolveDiagramStyle, type BookDiagramStyleOverrides } from '../utils/diagramStyle'
 
 defineProps<{
   isOpen: boolean
@@ -150,6 +166,16 @@ defineProps<{
 const emit = defineEmits(['close'])
 
 const store = useChessBookStore()
+
+// Stile dei diagrammi: si salvano solo le opzioni diverse dal predefinito (i libri esistenti non cambiano)
+const styleOpen = ref(false)
+const bookStyle = computed(() => resolveDiagramStyle(store.metadata.diagramStyle))
+const setBookStyle = (value: BookDiagramStyleOverrides) => {
+  const changed = Object.fromEntries(Object.entries(value)
+    .filter(([k, v]) => DEFAULT_DIAGRAM_STYLE[k as keyof typeof DEFAULT_DIAGRAM_STYLE] !== v))
+  if (isEmptyStyle(changed)) delete store.metadata.diagramStyle
+  else store.metadata.diagramStyle = changed
+}
 
 const columnsAvailable = computed(() => twoColumnsAvailable(store.metadata.pageFormat))
 

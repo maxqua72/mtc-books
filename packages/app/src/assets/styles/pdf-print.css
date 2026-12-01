@@ -108,9 +108,8 @@ body {
   break-inside: avoid !important;
 }
 
-.chess-diagram-container {
-  counter-increment: diagram-count;
-}
+/* Il numero del diagramma è testo nel DOM (indice del libro, useDiagramIndex.ts): nessun contatore CSS,
+   così editor, riferimenti e PDF hanno sempre lo stesso numero, anche senza numero o a numerazione continua */
 
 
 
@@ -172,9 +171,6 @@ body {
   border: none !important;
 }
 
-.diagram-number-badge .badge-text::before {
-  content: counter(chapter-count) "." counter(diagram-count);
-}
 
 /* Indicatore del tratto (Pallino Bianco/Nero) */
 .turn-indicator {
@@ -276,7 +272,8 @@ body {
   content: none !important;
 }
 /* Nelle sezioni senza numero i diagrammi non hanno numero: il pallino del tratto resta */
-.is-structural-page .diagram-number-badge {
+.is-structural-page .diagram-number-badge,
+.is-structural-page .diagram-number-title {
   display: none !important;
 }
 

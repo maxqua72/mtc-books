@@ -5,6 +5,7 @@ import type { SectionIndexItem } from '../stores/chessBookStore'
 import { STANDARD_FEN, isLegalFen, normalizeFen } from './fen'
 import { cleanShapes } from './shapes'
 import { newId } from './ids'
+import { cleanDiagramStyle, isEmptyStyle } from './diagramStyle'
 
 const SAFE_ID = /^[\w.-]{1,80}$/
 const SECTION_TYPES = new Set(['cover', 'index', 'chapter', 'text', 'symbols', 'games', 'players', 'backcover'])
@@ -205,6 +206,13 @@ export function sanitizeTrees(raw: unknown): ChessTree[] {
 // ---------------------------------------------------------------------------
 // Indice delle sezioni: gli id finiscono in attributi HTML (export PDF)
 // ---------------------------------------------------------------------------
+/** Stile dei diagrammi di capitoli e sezioni di testo (il formato del numero vale solo per il libro) */
+const sectionDiagramStyle = (type: unknown, raw: unknown) => {
+  if (type !== 'chapter' && type !== 'text') return {}
+  const style = cleanDiagramStyle(raw)
+  return isEmptyStyle(style) ? {} : { diagramStyle: style }
+}
+
 export function sanitizeSectionIndex(raw: unknown): SectionIndexItem[] {
   if (!Array.isArray(raw)) return []
   const seen = new Set<string>()
@@ -212,7 +220,7 @@ export function sanitizeSectionIndex(raw: unknown): SectionIndexItem[] {
 
   for (const item of raw.slice(0, 1000)) {
     if (!item || typeof item !== 'object') continue
-    const { id, type, title, syncTitle } = item as Record<string, unknown>
+    const { id, type, title, syncTitle, diagramStyle } = item as Record<string, unknown>
     if (typeof id !== 'string' || !SAFE_ID.test(id) || seen.has(id)) continue
     if (!SECTION_TYPES.has(type as string)) continue
     seen.add(id)
@@ -220,6 +228,7 @@ export function sanitizeSectionIndex(raw: unknown): SectionIndexItem[] {
       id, type: type as SectionIndexItem['type'],
       title: (typeof title === 'string' ? title : '').slice(0, 200) || 'Senza titolo',
       ...((type === 'chapter' || type === 'text') && syncTitle === false ? { syncTitle: false } : {}),
+      ...sectionDiagramStyle(type, diagramStyle),
     })
   }
   return out

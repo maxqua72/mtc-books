@@ -64,6 +64,7 @@ Il pulsante **Opzioni del capitolo** compare passando sulla voce; per le sezioni
 
 - **Nome uguale al primo titolo**: il nome nell'elenco segue il primo **Titolo 1** della sezione.
 - **Nome del capitolo** (o **Nome della sezione**): modificabile quando il collegamento è disattivato.
+- **Diagrammi**: lo stile dei diagrammi di questo capitolo, per esempio il numero in alto con il testo «Esercizio» in un capitolo di esercizi. Ogni opzione parte da **Come il libro**; vedi [Stile dei diagrammi](./diagrammi#stile-dei-diagrammi). Nelle sezioni senza numero mancano le opzioni della numerazione, perché lì i diagrammi non hanno numero.
 
 Se rinomini dall'elenco una sezione collegata, l'app chiede conferma e disattiva il collegamento.
 
@@ -85,7 +86,7 @@ Clicca l'icona **Proprietà Libro** accanto al titolo, nella colonna sinistra.
 | Formato di Stampa | A4 (210 x 297 mm), Crown Quarto (189 x 246 mm), B-Format (129 x 198 mm) |
 | Rilegatura | Lascia 10 mm in più sul lato da rilegare: vedi [Rilegatura](#rilegatura) |
 | Spaziatura | Distanza in mm tra paragrafi, intorno ai diagrammi e intorno alle varianti, da 0 a 30 |
-| Nuovi diagrammi | Dimensione e allineamento dei diagrammi inseriti da ora in poi; quelli già nel libro non cambiano |
+| Diagrammi | **Nuovi diagrammi**: dimensione e allineamento dei diagrammi inseriti da ora in poi; quelli già nel libro non cambiano. **Stile dei diagrammi**: numerazione, tratto e coordinate di tutti i diagrammi del libro: vedi [Stile dei diagrammi](./diagrammi#stile-dei-diagrammi) |
 | Mostra numerazione automatica | Aggiunge i prefissi 1., 1.1 ai titoli nell'editor e nell'indice |
 | Layout a due colonne | Dispone il testo dei capitoli in due colonne affiancate: vedi [Layout a due colonne](#layout-a-due-colonne) |
 

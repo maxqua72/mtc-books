@@ -1,5 +1,6 @@
 import { newUuid } from '../../utils/ids'
 import { normalizeBinding, type Binding } from '../../utils/binding'
+import { cleanDiagramStyle, isEmptyStyle, type BookDiagramStyleOverrides, type DiagramStyleOverrides } from '../../utils/diagramStyle'
 // Tipi e valori predefiniti del libro
 // text: sezione senza numero (prefazione, introduzione, bibliografia...), prima o dopo i capitoli.
 // symbols, games, players: sezioni senza numero generate dall'app (legenda, indice delle partite, dei giocatori).
@@ -13,6 +14,7 @@ export interface SectionIndexItem {
   type: SectionType
   title: string
   syncTitle?: boolean   // capitoli e sezioni di testo: false = il nome non segue il primo titolo (assente = segue)
+  diagramStyle?: DiagramStyleOverrides   // capitoli e sezioni di testo: stile dei diagrammi (assente = come il libro)
 }
 
 export interface BookMetadata {
@@ -39,6 +41,8 @@ export interface BookMetadata {
   // Nuovi diagrammi (facoltativi: assenti = media e al centro; le versioni precedenti li ignorano)
   diagramDefaultSize?: 'small' | 'large'
   diagramDefaultAlign?: 'left' | 'right'
+  // Stile dei diagrammi del libro: solo le opzioni diverse dal predefinito (vedi utils/diagramStyle.ts)
+  diagramStyle?: BookDiagramStyleOverrides
 }
 
 export const defaultMetadata = (): BookMetadata => ({
@@ -100,5 +104,9 @@ export function normalizeMetadata(raw: any): BookMetadata {
       ? { diagramDefaultSize: raw.diagramDefaultSize } : {}),
     ...(raw.diagramDefaultAlign === 'left' || raw.diagramDefaultAlign === 'right'
       ? { diagramDefaultAlign: raw.diagramDefaultAlign } : {}),
+    ...diagramStyleField(cleanDiagramStyle(raw.diagramStyle, true)),
   }
 }
+
+/** Campo `diagramStyle` da aggiungere solo se contiene qualcosa */
+const diagramStyleField = (style: BookDiagramStyleOverrides) => (isEmptyStyle(style) ? {} : { diagramStyle: style })

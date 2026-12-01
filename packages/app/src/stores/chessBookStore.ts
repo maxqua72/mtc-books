@@ -60,7 +60,7 @@ export const useChessBookStore = defineStore('chessBook', () => {
         activeSectionId, activeSectionHtml, zippedSectionsCache,
         activeTrees: computed(() => useChessTreeStore().trees),
     }
-    const { diagramLabels, diagramList, unresolvedDiagramRefs } = useDiagramIndex(sectionIndex, scanSources)
+    const { diagramLabels, diagramList, unresolvedDiagramRefs } = useDiagramIndex(sectionIndex, scanSources, metadata)
     const generatedTocHtml = useGeneratedToc(sectionIndex, scanSources, metadata)
     const { bookTrees, generatedHtml } = useGeneratedSections(sectionIndex, scanSources)
 

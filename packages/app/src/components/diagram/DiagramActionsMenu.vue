@@ -45,6 +45,7 @@ const emit = defineEmits<{
   (e: 'editCaption'): void
   (e: 'flip'): void
   (e: 'turn'): void
+  (e: 'style'): void
   (e: 'loadOnBoard'): void
   (e: 'paragraph', where: 'before' | 'after'): void
   (e: 'remove'): void
@@ -149,6 +150,11 @@ const groups = computed<MenuButton[][]>(() => props.variant === 'cell' ? cellGro
     flipBtn(),
     loadBtn(),
   ],
+  // Riga 3b: stile (numerazione, tratto, coordinate)
+  [
+    { id: 'style', title: 'Stile del diagramma: numero, tratto, coordinate', run: () => emit('style'),
+      icon: { kind: 'fa', name: 'fa-sliders' } },
+  ],
   // Riga 4: paragrafi attorno al blocco, eliminazione
   paragraphRow(),
 ])
@@ -160,7 +166,8 @@ const groups = computed<MenuButton[][]>(() => props.variant === 'cell' ? cellGro
   position: absolute;
   /* Allinea il menu alla prima linea nera della scacchiera */
   top: 4px;
-  left: calc(100% + 6px);
+  /* --menu-offset: spazio occupato a destra da numero o segno del tratto */
+  left: calc(100% + 6px + var(--menu-offset, 0px));
   display: grid;
   grid-template-columns: repeat(3, 28px);
   gap: 2px;

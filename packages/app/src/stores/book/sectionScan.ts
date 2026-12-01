@@ -3,9 +3,11 @@
 import type { Ref } from 'vue'
 import { extractTreeIds } from '../../utils/html'
 import type { ChessTree } from '../chessTreeStore'
+import { parseStyleAttr } from '../../utils/diagramStyle'
+import type { DiagramStyleOverrides } from '../../utils/diagramStyle'
 
 export interface SectionScan {
-  diagrams: { id: string | null; caption: string }[]
+  diagrams: { id: string | null; caption: string; style: DiagramStyleOverrides | null }[]
   refTargets: string[]
   headings: { level: string; text: string }[]
   trees: ChessTree[]   // alberi presenti nel testo, nell'ordine in cui compaiono (per legenda e indici delle partite)
@@ -63,7 +65,8 @@ const scanSection = (sectionId: string, source: string, isJson: boolean): Sectio
     trees: treeIds.map(id => byId.get(id)).filter((t): t is ChessTree => !!t),
     diagrams: Array.from(doc.querySelectorAll('[data-type="chess-diagram"]')).map(el => ({
       id: el.getAttribute('data-id'),
-      caption: el.querySelector('.diagram-caption')?.textContent?.trim() ?? ''
+      caption: el.querySelector('.diagram-caption')?.textContent?.trim() ?? '',
+      style: parseStyleAttr(el.getAttribute('data-diagram-style')),
     })),
     refTargets: [
       ...Array.from(doc.querySelectorAll('[data-type="diagram-ref"]'))
