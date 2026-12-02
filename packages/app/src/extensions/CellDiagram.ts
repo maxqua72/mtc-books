@@ -30,6 +30,17 @@ export const CellDiagram = Node.create({
         parseHTML: element => element.getAttribute('data-flipped') === 'true',
         renderHTML: attributes => (attributes.flipped ? { 'data-flipped': 'true' } : {}),
       },
+      // Segno di chi muove (il colore lo dà il FEN): null = come lo stile del capitolo o del libro
+      turnShow: {
+        default: null,
+        parseHTML: element => {
+          const v = element.getAttribute('data-turn')
+          return v === 'show' ? true : v === 'hide' ? false : null
+        },
+        renderHTML: attributes =>
+          attributes.turnShow === true ? { 'data-turn': 'show' }
+            : attributes.turnShow === false ? { 'data-turn': 'hide' } : {},
+      },
       shapes: {
         default: null,
         parseHTML: element => {
@@ -65,7 +76,7 @@ export const CellDiagram = Node.create({
         [
           'div',
           { class: 'board-wrapper' },
-          ['div', { class: `turn-indicator ${turnClass}` }],
+          ...(node.attrs.turnShow === false ? [] : [['div', { class: `turn-indicator ${turnClass}` }]]),
           ['pre', { class: 'chess-pure-text' }, fenToBoardString(fen, !!node.attrs.flipped)],
         ],
       ],

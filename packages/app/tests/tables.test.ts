@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Schema, type Node as PMNode } from '@tiptap/pm/model'
 import { tableNodes } from '@tiptap/pm/tables'
 import { formatVersionFor } from '@mtc/shared'
-import { cellBorderCss, cellInsertPos, cleanBorderWidth, cleanColor, toggleTurn } from '../src/utils/tables'
+import { cellBorderCss, cellInsertPos, cleanBorderWidth, cleanColor } from '../src/utils/tables'
 
 // Schema minimo: paragrafi, tabelle e diagrammi di cella, come nell'editor
 const schema = new Schema({
@@ -37,11 +37,6 @@ const posOf = (d: PMNode, needle: string | null): number => {
   })
   return found
 }
-
-test('tratto: Bianco e Nero si scambiano e l\'en passant si toglie', () => {
-  assert.equal(toggleTurn('8/8/8/8/4Pp2/8/8/K6k b - e3 0 1'), '8/8/8/8/4Pp2/8/8/K6k w - - 0 1')
-  assert.equal(toggleTurn('8/8/8/8/8/8/8/K6k w - - 0 1'), '8/8/8/8/8/8/8/K6k b - - 0 1')
-})
 
 test('stile: colori e spessori validi, il resto scartato', () => {
   assert.equal(cleanColor('#ABCDEF'), '#abcdef')

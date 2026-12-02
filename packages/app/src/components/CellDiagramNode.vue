@@ -1,13 +1,13 @@
 <template>
   <!-- Diagramma di cella: senza numero né didascalia, largo quanto la cella (book-typography.css) -->
-  <node-view-wrapper class="cell-diagram" data-type="cell-diagram">
+  <node-view-wrapper class="cell-diagram" :class="turnClasses" data-type="cell-diagram">
     <div class="diagram-card">
       <div class="board-wrapper" contenteditable="false">
-        <div class="turn-indicator" :class="activeColor"
+        <div v-if="turnShown" class="turn-indicator" :class="activeColor"
           :title="activeColor === 'white' ? 'Mossa al Bianco' : 'Mossa al Nero'"></div>
 
-        <DiagramActionsMenu v-if="!store.isLocked" variant="cell" :flipped="flipped" :turn="activeColor"
-          @flip="toggleFlip" @turn="changeTurn" @load-on-board="loadOnBoard"
+        <DiagramActionsMenu v-if="!store.isLocked" variant="cell" :flipped="flipped" :turn-shown="turnShown"
+          @flip="toggleFlip" @turn="toggleTurnShown" @load-on-board="loadOnBoard"
           @paragraph="insertParagraph" @remove="deleteNode" />
 
         <pre class="chess-pure-text">{{ boardString }}</pre>
@@ -24,9 +24,8 @@ import { nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { useChessTreeStore } from '../stores/chessTreeStore'
 import { isLegalFen } from '../utils/fen'
-import { isValidFen } from '../utils/sanitize'
 import { fenToBoardString } from '../utils/chessFormatter'
-import { toggleTurn } from '../utils/tables'
+import { resolveDiagramStyle, turnAtTop } from '../utils/diagramStyle'
 import { useInsertParagraph } from '../composables/useInsertParagraph'
 import DiagramActionsMenu from './diagram/DiagramActionsMenu.vue'
 import ShapesOverlay from './diagram/ShapesOverlay.vue'
@@ -43,10 +42,20 @@ const toggleFlip = () => props.updateAttributes({ flipped: !flipped.value })
 const activeColor = computed<'white' | 'black'>(() =>
   String(props.node.attrs.fen).trim().split(/\s+/)[1] === 'b' ? 'black' : 'white')
 
-const changeTurn = () => {
-  const fen = toggleTurn(String(props.node.attrs.fen))
-  if (isValidFen(fen)) props.updateAttributes({ fen })
+// Il colore del segno viene dal FEN; il diagramma sceglie solo se mostrarlo.
+// Forma e posizione sono quelle dello stile dei diagrammi del capitolo o del libro (senza numero: qui non c'è)
+const style = computed(() => resolveDiagramStyle(store.metadata.diagramStyle, store.activeSectionInfo?.diagramStyle))
+const turnShown = computed(() => props.node.attrs.turnShow ?? style.value.turnShow)
+// Valore uguale a quello ereditato: non si salva (segue lo stile se cambia)
+const toggleTurnShown = () => {
+  const next = !turnShown.value
+  props.updateAttributes({ turnShow: next === style.value.turnShow ? null : next })
 }
+const turnClasses = computed(() => !turnShown.value ? ['turn-hidden'] : [
+  `turn-${style.value.turnSide}`,
+  ...(style.value.turnShape === 'square' ? ['turn-square'] : []),
+  turnAtTop(style.value.turnHeight, activeColor.value, flipped.value) ? 'turn-top' : 'turn-bottom',
+])
 
 const boardString = computed(() => fenToBoardString(props.node.attrs.fen, flipped.value))
 

@@ -452,3 +452,30 @@
     top: auto !important;
     bottom: calc(var(--diagram-size, 20px) * 1.1) !important;
 }
+
+/* Diagramma di cella: forma e posizione del segno del tratto vengono dallo stile dei diagrammi del capitolo
+   o del libro (classi messe da CellDiagramNode.vue); il segno può anche essere nascosto */
+.book-text-engine .cell-diagram.turn-hidden .diagram-card,
+.tiptap .cell-diagram.turn-hidden .diagram-card,
+.book-text-engine .cell-diagram.turn-right .diagram-card,
+.tiptap .cell-diagram.turn-right .diagram-card {
+    /* Niente segno a sinistra: la scacchiera prende tutta la cella. A destra il segno sta quasi tutto
+       nella casella vuota del glifo della cornice (0,95 della casa): bastano pochi px */
+    --diagram-size: min(calc((100cqi - 8px) / 10), 6mm);
+    padding: 0 !important;
+}
+.book-text-engine .cell-diagram.turn-right .turn-indicator,
+.tiptap .cell-diagram.turn-right .turn-indicator {
+    right: auto !important;
+    left: calc(100% - var(--diagram-size) * 0.95 + 6px) !important;
+    margin-right: 0 !important;
+}
+.book-text-engine .cell-diagram.turn-bottom .turn-indicator,
+.tiptap .cell-diagram.turn-bottom .turn-indicator {
+    top: auto !important;
+    bottom: calc(var(--diagram-size) * 1.1) !important;
+}
+.book-text-engine .cell-diagram.turn-square .turn-indicator,
+.tiptap .cell-diagram.turn-square .turn-indicator {
+    border-radius: 0 !important;
+}

@@ -50,17 +50,6 @@ export const cellBorderCss = (width: CellBorderWidth | null, color: string | nul
   return `border: ${w} solid ${color ?? DEFAULT_BORDER_COLOR};`
 }
 
-// --- Diagrammi di cella ---
-
-/** Cambia chi ha il tratto: scambia Bianco e Nero e toglie l'en passant, che non varrebbe più */
-export const toggleTurn = (fen: string): string => {
-  const parts = fen.trim().split(/\s+/)
-  if (parts.length < 2) return fen
-  parts[1] = parts[1] === 'b' ? 'w' : 'b'
-  if (parts.length >= 4) parts[3] = '-'
-  return parts.join(' ')
-}
-
 // --- Inserimento nella cella ---
 
 const CELL_ROLES = ['cell', 'header_cell']

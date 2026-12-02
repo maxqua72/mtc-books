@@ -34,9 +34,9 @@ const props = withDefaults(defineProps<{
   captionActive?: boolean
   /** «Affianca al diagramma precedente»: none = non disponibile, done = già affiancati */
   pairState?: 'none' | 'available' | 'done'
-  /** Chi ha il tratto (solo variant cell, per il pulsante «Cambia tratto») */
-  turn?: 'white' | 'black'
-}>(), { variant: 'full', sizeLevel: 'medium', align: 'center', showAlign: false, captionActive: false, pairState: 'none', turn: 'white' })
+  /** Segno di chi muove visibile (solo variant cell, per l'interruttore «Mostra chi muove») */
+  turnShown?: boolean
+}>(), { variant: 'full', sizeLevel: 'medium', align: 'center', showAlign: false, captionActive: false, pairState: 'none', turnShown: true })
 
 const emit = defineEmits<{
   (e: 'size', level: DiagramSizeLevel): void
@@ -97,14 +97,9 @@ const paragraphRow = (): MenuButton[] => [
 const cellGroups = (): MenuButton[][] => [
   [
     {
-      id: 'turn', run: () => emit('turn'),
-      title: props.turn === 'white' ? 'Cambia tratto: mossa al Nero' : 'Cambia tratto: mossa al Bianco',
-      icon: {
-        kind: 'svg', size: 14,
-        inner: props.turn === 'white'
-          ? '<circle cx="12" cy="12" r="8" fill="currentColor" />'
-          : '<circle cx="12" cy="12" r="8" />',
-      },
+      id: 'turn', run: () => emit('turn'), active: props.turnShown,
+      title: props.turnShown ? 'Mostra chi muove: sì (clic per nasconderlo)' : 'Mostra chi muove: no (clic per mostrarlo)',
+      icon: { kind: 'svg', size: 14, inner: '<circle cx="12" cy="12" r="8" />' },
     },
     flipBtn(),
     loadBtn(),
