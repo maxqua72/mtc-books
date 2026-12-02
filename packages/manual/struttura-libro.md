@@ -29,7 +29,7 @@ Prefazione, introduzione, ringraziamenti, conclusioni, bibliografia: sono sezion
 | Elemento | Nella sezione senza numero |
 |---|---|
 | Titoli | Senza numero. Nell'indice compare solo il **Titolo 1**, senza numero |
-| Diagrammi | Senza numero; resta il pallino del tratto |
+| Diagrammi | Senza numero; resta il segno del tratto |
 | Capitoli | La numerazione dei capitoli non cambia |
 
 Trascinando una sezione senza numero puoi:
@@ -64,7 +64,7 @@ Il pulsante **Opzioni del capitolo** compare passando sulla voce; per le sezioni
 
 - **Nome uguale al primo titolo**: il nome nell'elenco segue il primo **Titolo 1** della sezione.
 - **Nome del capitolo** (o **Nome della sezione**): modificabile quando il collegamento è disattivato.
-- **Diagrammi**: lo stile dei diagrammi di questo capitolo, per esempio il numero in alto con il testo «Esercizio» in un capitolo di esercizi. Ogni opzione parte da **Come il libro**; vedi [Stile dei diagrammi](./diagrammi#stile-dei-diagrammi). Nelle sezioni senza numero mancano le opzioni della numerazione, perché lì i diagrammi non hanno numero.
+- **Diagrammi**: lo stile dei diagrammi di questo capitolo, per esempio il numero in alto con il testo «Esercizio» in un capitolo di esercizi. Ogni opzione parte dal valore del libro, indicato con «(come il libro)» in grigio; vedi [Stile dei diagrammi](./diagrammi#stile-dei-diagrammi). Nelle sezioni senza numero mancano le opzioni della numerazione, perché lì i diagrammi non hanno numero.
 
 Se rinomini dall'elenco una sezione collegata, l'app chiede conferma e disattiva il collegamento.
 

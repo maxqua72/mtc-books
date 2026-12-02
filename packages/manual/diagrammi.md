@@ -41,8 +41,8 @@ Le misure reali dipendono dal formato di pagina del libro. Con il [layout a due 
 Numero, segno del tratto e coordinate si scelgono una volta per tutto il libro e valgono per ogni diagramma, anche per quelli già inseriti. Si impostano su tre livelli; vince il più specifico:
 
 1. **Proprietà del libro** → scheda **Diagrammi** → **Stile dei diagrammi**: lo stile di tutto il libro.
-2. **Opzioni del capitolo** → **Diagrammi**: lo stile di un capitolo. Le opzioni lasciate su **Come il libro** seguono il libro.
-3. **Stile del diagramma**, nella barra che compare passando sul diagramma: lo stile di quel solo diagramma. Le opzioni lasciate su **Come il capitolo** seguono il capitolo; **Ripristina** le riporta tutte così.
+2. **Opzioni del capitolo** → **Diagrammi**: lo stile di un capitolo. Un'opzione che segue il libro mostra il suo valore seguito da «(come il libro)» in grigio.
+3. **Stile del diagramma**, nella barra che compare passando sul diagramma: lo stile di quel solo diagramma. Un'opzione che segue il capitolo mostra il valore seguito da «(come il capitolo)»; per tornare a seguirlo scegli la voce con «(come il capitolo)», oppure **Ripristina** per tutte le opzioni.
 
 ![La finestra Stile del diagramma con il numero in alto](/screenshots/stile-diagramma.png)
 

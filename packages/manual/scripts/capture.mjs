@@ -345,12 +345,8 @@ try {
       await page.keyboard.press('Enter')
       await button('Inserisci Diagramma').click()
       await settle()
-      await page.keyboard.type(i === 0 ? 'Il Bianco muove e vince.' : 'Il Nero muove e para la minaccia.')
+      await page.keyboard.type(i === 0 ? 'Trova la mossa migliore.' : 'Come continua il Bianco?')
     }
-    // Secondo esercizio: mossa al Nero
-    const second = cells.nth(1).locator('.cell-diagram')
-    await second.locator('.board-wrapper').hover()
-    await second.getByRole('button', { name: /^Cambia tratto/ }).click()
     await cells.nth(0).locator('p').first().click()
     await page.mouse.move(5, 5)
     await settle()

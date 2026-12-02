@@ -40,7 +40,7 @@ Nell'interfaccia un valore non impostato si presenta come «Come il capitolo» (
 | **Numerato** | Sì / No | Sì | sempre |
 | **Posizione del numero** | A sinistra / In alto / A destra | A sinistra | Numerato = Sì |
 | **Aspetto del numero** | Bianco su nero / Nero senza sfondo | Bianco su nero | Posizione = A sinistra o A destra |
-| **Testo prima del numero** | testo libero, anche vuoto, massimo 30 caratteri | «Diagramma» | Posizione = In alto |
+| **Testo prima del numero** | Diagramma / Esercizio / Posizione / Nessuno (solo il numero) / Altro… (testo libero, massimo 30 caratteri) | Diagramma | Posizione = In alto |
 | **Formato del numero** | Per capitolo (`2.5`) / Continuo nel libro (`37`) | Per capitolo | Numerato = Sì; si imposta **solo nel libro** |
 
 **RF-5. Numero a sinistra o a destra.** Il numero sta accanto alla scacchiera, all'altezza dell'ottava traversa (come oggi a sinistra), con il font attuale del badge.
@@ -81,11 +81,13 @@ Nell'interfaccia un valore non impostato si presenta come «Come il capitolo» (
 |---|---|---|
 | **Coordinate** | Sì / No | Sì |
 
-**RF-12. Senza coordinate.** La cornice della scacchiera resta, senza i numeri delle traverse e le lettere delle colonne. La misura delle case non cambia.
+**RF-12. Senza coordinate.** La cornice della scacchiera resta, senza i numeri delle traverse e le lettere delle colonne. La misura delle case non cambia; lo spazio della riga delle lettere si recupera, quindi la didascalia (o il testo) segue subito la cornice.
 
 ### 3.4 Didascalia
 
 Nessuna opzione: la didascalia è sempre sotto la scacchiera, come oggi.
+
+**RF-12b. Didascalia vuota.** Nel PDF non occupa spazio. Nell'editor resta una striscia sottile sotto la scacchiera, su cui si clicca per scriverla (oltre a **Modifica didascalia**).
 
 ## 4. Requisiti funzionali: impaginazione
 
@@ -96,18 +98,22 @@ Nessuna opzione: la didascalia è sempre sotto la scacchiera, come oggi.
 
 **RF-14. Spazio ai lati.** Numero e segno del tratto sono fuori dalla scacchiera. Nei diagrammi a margine (a sinistra o a destra con il testo accanto) e nel layout a due colonne lo spazio che occupano va riservato dal lato in cui si trovano, sinistro e/o destro. Non devono uscire dal foglio, entrare nella colonna accanto o finire sotto il testo. Oggi questo calcolo esiste solo per il lato sinistro (`badgeReservePx` in `utils/diagramSizes.ts`) e va esteso.
 
-**RF-15. Fila di diagrammi.** Due diagrammi affiancati (**Affianca al diagramma precedente**) restano allineati anche con numero e segno del tratto su lati diversi.
+**RF-15. Fila di diagrammi.** Due diagrammi affiancati (**Affianca al diagramma precedente**) restano allineati, e nella stessa fila, anche con numero e segno del tratto su lati diversi: il lato con il solo segno del tratto riserva solo lo spazio del segno.
+
+**RF-15b. Numero in alto nei diagrammi a margine.** Il titolo (es. «Diagramma 1.8») si allinea al testo accanto e fa parte del diagramma: a un salto di pagina va con la scacchiera nella pagina successiva, senza restare in fondo alla precedente.
 
 ## 5. Requisiti funzionali: interfaccia
 
-**RF-16. Libro.** Nelle **Proprietà del libro** la sezione «Nuovi diagrammi» diventa «Diagrammi» e contiene:
+**RF-16. Libro.** Le **Proprietà del libro** sono divise in schede (**Generale**, **Pagina**, **Diagrammi**), con intestazione e **Salva e Chiudi** fissi e solo il contenuto che scorre. La scheda **Diagrammi** contiene:
 - **Dimensione** e **Allineamento** dei nuovi diagrammi (come ora, con la nota «valgono per i diagrammi inseriti da ora in poi»);
 - tutte le opzioni del §3, raggruppate in Numerazione, Tratto e Scacchiera;
 - un'**anteprima** dal vivo di un diagramma con le opzioni scelte.
 
-**RF-17. Capitolo.** In **Opzioni del capitolo** (e **Opzioni della sezione** per le sezioni senza numero) c'è una sezione «Diagrammi» con le opzioni del §3, escluso **Formato del numero**. Ogni opzione ha in più il valore «Come il libro», predefinito. C'è anche un'anteprima.
+**RF-17. Capitolo.** In **Opzioni del capitolo** (e **Opzioni della sezione** per le sezioni senza numero) c'è una sezione «Diagrammi» con le opzioni del §3, escluso **Formato del numero**. Ogni opzione ha in più la voce che segue il libro, predefinita. C'è anche un'anteprima.
 
 **RF-18. Singolo diagramma.** Nella barra che compare passando sul diagramma c'è un nuovo pulsante **Stile del diagramma**. Apre un pannello con le opzioni del §3 (escluso il formato), ognuna con «Come il capitolo», predefinito, e un pulsante **Ripristina** che toglie tutti i valori propri del diagramma.
+
+**RF-18b. Valore ereditato.** Un'opzione che segue il livello sopra mostra, a tendina chiusa, il valore in evidenza seguito da «(come il capitolo)» o «(come il libro)» in grigio; a tendina aperta la voce è «valore (come il capitolo)».
 
 **RF-19. Opzioni dipendenti.** Le opzioni che in quel momento non contano (colonna «Quando conta» del §3) si nascondono. Per esempio, con **Numerato** = No spariscono le altre opzioni della numerazione; con **Posizione** = In alto sparisce **Aspetto** e compare **Testo prima del numero**. Il valore resta salvato e torna valido quando l'opzione ricompare.
 
@@ -120,7 +126,7 @@ Nessuna opzione: la didascalia è sempre sotto la scacchiera, come oggi.
 **RT-1. Dati.**
 - Libro: `metadata.diagramStyle?`, oggetto parziale con le sole opzioni diverse dal predefinito.
 - Capitolo e sezione: `SectionIndexItem.diagramStyle?`, oggetto parziale, salvato in `book.json` e accettato da `sanitizeSectionIndex`.
-- Diagramma: un attributo del nodo `chessDiagram` per opzione, salvato come `data-*`; assente = eredita.
+- Diagramma: attributo `styleOverrides` del nodo `chessDiagram`, salvato come `data-diagram-style` (JSON con le sole opzioni impostate); assente = eredita.
 
 Tutti i valori letti dal file vanno validati: valori sconosciuti diventano «non impostato», e il testo prima del numero va troncato a 30 caratteri e reso sicuro come testo.
 
@@ -128,11 +134,7 @@ Tutti i valori letti dal file vanno validati: valori sconosciuti diventano «non
 
 **RT-3. Editor e PDF identici.** Il PDF parte dal DOM dell'editor (`captureEditorHtml` in `usePdfExport.ts`): la vista del diagramma (`ChessDiagramNode.vue`) applica lo stile risolto con classi e attributi, e il CSS condiviso (`book-typography.css`) e quello di stampa (`pdf-print.css`) li disegnano.
 
-**RT-4. Numerazione.** Il numero si calcola in due punti che devono dare sempre lo stesso risultato:
-- l'indice dell'app (`stores/book/useDiagramIndex.ts`), per editor e riferimenti: deve saltare i diagrammi senza numero e conoscere la numerazione continua;
-- il contatore CSS `diagram-count` del PDF: i diagrammi senza numero non lo incrementano.
-
-Con la numerazione continua il contatore non si azzera a ogni capitolo; nell'esportazione del singolo capitolo parte dal valore corretto, passato come variabile CSS, come oggi `--chapter-index`.
+**RT-4. Numerazione.** Il numero si calcola in un solo punto, l'indice dell'app (`numberDiagrams` in `utils/diagramNumbering.ts`, usato da `stores/book/useDiagramIndex.ts`), che salta i diagrammi senza numero e conosce la numerazione continua. Editor, riferimenti e PDF usano tutti quel numero: nel PDF è testo nel DOM dell'editor, non più un contatore CSS, quindi coincide anche nel PDF del singolo capitolo.
 
 **RT-5. Coordinate.** La scacchiera è testo nel font Chess Merida (`fenToBoardString` in `utils/chessFormatter.ts`). Senza coordinate si usano i glifi del bordo senza lettere e numeri.
 

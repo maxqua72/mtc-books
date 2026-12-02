@@ -56,6 +56,9 @@ try {
   for (const v of VERSIONS) {
     await page.getByRole('button', { name: /Proprietà Libro/ }).click()
     await settle(300)
+    // Rilegatura e due colonne stanno nella scheda «Pagina»
+    await page.getByRole('dialog').getByRole('tab', { name: 'Pagina' }).click()
+    await settle(150)
     await page.locator('#book-binding').selectOption(v.binding)
     if ((await columns.isChecked()) !== v.twoColumns) await page.getByText('Layout a due colonne').click()
     await page.getByRole('button', { name: 'Salva e Chiudi' }).click()
