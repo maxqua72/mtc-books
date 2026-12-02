@@ -176,8 +176,11 @@ try {
     const dialog = page.getByRole('dialog')
     await dialog.waitFor()
     await dialog.getByLabel('Posizione del numero').selectOption('top')
+    // Finestra alta: la finestra di stile mostra tutte le opzioni senza scorrere
+    await resize(1250)
     await settle()
     await shot('stile-diagramma', dialog)
+    await resize(900)
     await dialog.getByRole('button', { name: 'Ripristina' }).click()
     await dialog.getByRole('button', { name: 'Chiudi', exact: true }).last().click()
     await settle()
@@ -227,8 +230,11 @@ try {
     await shot('proprieta-libro')
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('tab', { name: 'Diagrammi' }).click()
+    // Finestra alta: la scheda mostra numerazione, tratto e coordinate senza scorrere
+    await resize(1400)
     await settle()
     await shot('proprieta-diagrammi', dialog)
+    await resize(900)
     await button('Salva e Chiudi').click()
     await settle()
   })
@@ -328,6 +334,9 @@ try {
 
   // In fondo al capitolo, dopo le altre schermate dell'editor: una tabella di esercizi con due diagrammi di cella
   await step('tabella', async () => {
+    // I diagrammi di cella prendono la posizione della mossa selezionata: dopo 11...Cbd7 muove il Bianco
+    await moves().nth(BXB5 + 1).click()
+    await settle()
     await page.locator('.ProseMirror > p').last().click()
     await page.keyboard.press('Control+End')
     await page.keyboard.press('Enter')
@@ -349,6 +358,8 @@ try {
     }
     await cells.nth(0).locator('p').first().click()
     await page.mouse.move(5, 5)
+    // Tabella al centro dell'editor: in fondo la coprirebbe la barra di scorrimento orizzontale
+    await table.evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await settle()
     const box = await table.boundingBox()
     await clip('tabella', { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 })

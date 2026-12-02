@@ -22,7 +22,7 @@ const label = computed(() => info.value?.label ?? '?')
 const title = computed(() =>
   info.value
     ? `Ctrl+clic per andare al diagramma ${info.value.label}${info.value.caption ? ' — ' + info.value.caption : ''}`
-    : 'Diagramma non trovato: il riferimento è orfano'
+    : 'Diagramma non trovato o senza numero: il riferimento è orfano'
 )
 
 // Clic semplice = seleziona il riferimento (si può cancellare con Backspace); Ctrl/Cmd+clic = vai al diagramma

@@ -12,7 +12,7 @@ export function refreshDiagramRefs(root: HTMLElement, labels: Labels) {
     el.classList.toggle('is-broken', !info)
     el.title = info
       ? `Ctrl+clic per andare al diagramma ${info.label}${info.caption ? ' — ' + info.caption : ''}`
-      : 'Diagramma non trovato: il riferimento è orfano'
+      : 'Diagramma non trovato o senza numero: il riferimento è orfano'
   })
 }
 

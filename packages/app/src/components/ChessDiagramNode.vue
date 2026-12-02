@@ -356,6 +356,12 @@ const editCaption = () => {
   position: relative;
   z-index: 1;
 }
+/* Nella fila di due diagrammi quello di destra viene dopo e starebbe sopra il menu di quello di sinistra:
+   il diagramma su cui passa il mouse, o che ha il cursore, sta davanti */
+.chess-diagram-container[data-align="left"]:is(:hover, :focus-within),
+.chess-diagram-container[data-align="right"]:is(:hover, :focus-within) {
+  z-index: 2;
+}
 .chess-diagram-container[data-align="left"] {
   float: left;
   margin-right: var(--diagram-side-gap, 6mm);

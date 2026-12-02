@@ -199,7 +199,7 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
 
     const orphans = store.unresolvedDiagramRefs.length
     if (orphans > 0 && !confirm(
-      `Ci sono ${orphans} riferimenti a diagrammi che non esistono più (compaiono come "?"). Esportare comunque?`
+      `Ci sono ${orphans} riferimenti a diagrammi che non esistono più o non sono numerati (compaiono come "?"). Esportare comunque?`
     )) return
 
     isAssembling.value = true

@@ -90,12 +90,17 @@ body {
   margin-top: 0 !important; 
 }
 
-.book-text-engine h3, .tiptap h3, .book-text-engine h4, .tiptap h4 { 
-  font-family: Lora,Georgia, serif !important; 
-  page-break-inside: avoid !important; 
-  break-inside: avoid !important; 
+.book-text-engine h3, .tiptap h3, .book-text-engine h4, .tiptap h4 {
+  font-family: Lora,Georgia, serif !important;
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
 }
 
+/* Un titolo non resta da solo in fondo alla pagina o alla colonna: va con quello che segue */
+.book-text-engine :is(h2, h3, h4), .tiptap :is(h2, h3, h4), .book-columns :is(h2, h3, h4) {
+  page-break-after: avoid;
+  break-after: avoid;
+}
 /* --- CHESS DIAGRAM STYLES --- */
 
 .chess-diagram-container { 
@@ -175,7 +180,8 @@ body {
 /* Indicatore del tratto (Pallino Bianco/Nero) */
 .turn-indicator {
   position: absolute !important;
-  top: calc(var(--diagram-size, 20px) * 2.5) !important;
+  /* Sotto il badge (alto 24 px): nei diagrammi piccoli 2,5 volte la casa non basterebbe a staccarlo */
+  top: max(calc(var(--diagram-size, 20px) * 2.5), calc(var(--diagram-size, 20px) * 1.07 + 24px + 1mm)) !important;
   right: 100% !important;
   margin-right: 10px !important;
   width: calc(var(--diagram-size, 20px) * 0.8);
@@ -421,13 +427,6 @@ body {
 /* Nei diagrammi più piccoli il pallino del tratto non si sovrappone al badge, alto 24 px */
 .book-columns .turn-indicator {
   top: calc(var(--diagram-size, 20px) * 1.07 + 24px + 1mm) !important;
-}
-
-/* Un titolo non resta da solo in fondo alla colonna */
-.book-columns h2,
-.book-columns h3,
-.book-columns h4 {
-  break-after: avoid;
 }
 
 .pgn-insert-marker,

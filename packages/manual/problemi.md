@@ -26,7 +26,7 @@ Il browser non riesce più a conservare la copia automatica. Usa subito **Salva 
 
 ## Un riferimento a un diagramma mostra «?»
 
-Il diagramma collegato è stato eliminato. Cancella il riferimento o inseriscine uno nuovo.
+Il diagramma collegato è stato eliminato, oppure nel suo **Stile del diagramma** (o nelle opzioni del capitolo) **Numerato** è su **No**. Rimetti **Numerato** su **Sì**, oppure cancella il riferimento o inseriscine uno nuovo.
 
 ## Il motore non parte o viene rifiutato
 
