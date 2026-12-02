@@ -1,7 +1,7 @@
 <template>
   <!-- Anteprima dello stile: stessa struttura e stesse classi di ChessDiagramNode, senza editor -->
   <div class="diagram-preview" :style="{ paddingLeft: reserve.left + 'px', paddingRight: reserve.right + 'px' }">
-    <div class="chess-diagram-container" :class="classes">
+    <div class="chess-diagram-container" :class="[classes, { 'has-number-title': !!title }]">
       <div class="diagram-card" :style="{ '--diagram-size': sizePx + 'px' }">
         <div v-if="title" class="diagram-number-title">{{ title }}</div>
         <div class="board-wrapper">

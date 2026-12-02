@@ -1,5 +1,5 @@
 <template>
-  <node-view-wrapper class="chess-diagram-container avoid-break" :class="styleClasses" :data-align="align" :style="containerStyle">
+  <node-view-wrapper class="chess-diagram-container avoid-break" :class="[styleClasses, { 'has-number-title': !!numberTitle }]" :data-align="align" :style="containerStyle">
     <div class="diagram-card" :style="{ '--diagram-size': currentSizePx + 'px' }">
 
       <!-- Numero sopra la scacchiera (es. «Diagramma 1.2»): testo, come il badge, uguale nell'editor e nel PDF -->

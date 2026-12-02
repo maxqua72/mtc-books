@@ -123,6 +123,14 @@
     margin-top: calc(0.23em - 0.9 * var(--diagram-size, 20px)) !important;
 }
 
+/* Con il numero in alto («Diagramma 1.8») è il titolo, che è testo, ad allinearsi al testo accanto.
+   Alzato come sopra uscirebbe dal riquadro del diagramma: nel PDF, se il diagramma passa alla pagina
+   dopo, il titolo resterebbe in fondo alla pagina prima, e nell'editor coprirebbe la riga sopra */
+.chess-diagram-container.has-number-title[data-align="left"] .diagram-card,
+.chess-diagram-container.has-number-title[data-align="right"] .diagram-card {
+    margin-top: 0 !important;
+}
+
 /* La didascalia segue la larghezza della scacchiera, non la allarga */
 .is-two-columns .tiptap .diagram-caption,
 .book-columns .diagram-caption {
