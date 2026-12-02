@@ -14,7 +14,7 @@ Non tutti i libri seguono questa convenzione. Nei libri di aperture, per esempio
 
 La funzione da realizzare è uno **stile dei diagrammi**. È un aspetto predefinito, definito per il libro, che un capitolo può modificare e un singolo diagramma può modificare a sua volta.
 
-Riguarda solo i diagrammi del testo (nodo `chessDiagram`). I diagrammi di cella delle tabelle (nodo `cellDiagram`) restano come sono: senza numero né didascalia, con il pallino a sinistra in alto.
+Riguarda i diagrammi del testo (nodo `chessDiagram`). I diagrammi di cella delle tabelle (nodo `cellDiagram`) restano senza numero né didascalia e prendono dallo stile solo il segno del tratto (RT-7).
 
 ## 2. Requisiti funzionali: cascata delle impostazioni
 
@@ -138,11 +138,11 @@ Con la numerazione continua il contatore non si azzera a ogni capitolo; nell'esp
 
 **RT-6. Compatibilità del file.** Le opzioni di libro e capitolo sono campi facoltativi: le versioni precedenti dell'app li ignorano. Gli attributi dei singoli diagrammi invece andrebbero persi salvando con una versione precedente. Per questo `formatVersionFor` (`packages/shared/src/book.ts`) scrive la versione 2 anche quando un diagramma ha stili propri. Le versioni precedenti chiedono allora di aggiornare l'app invece di perdere dati.
 
-**RT-7. Diagrammi di cella.** `cellDiagram` non legge lo stile dei diagrammi e non cambia.
+**RT-7. Diagrammi di cella.** `cellDiagram` prende dallo stile del capitolo o del libro **Mostra chi muove**, **Forma**, **Lato** e **Altezza** del segno del tratto; numerazione e coordinate non lo riguardano. Il colore del segno viene dal FEN: il diagramma non ha un comando per cambiare il tratto, ma l'interruttore **Mostra chi muove** (attributo `turnShow`, salvato come `data-turn` con valore `show` o `hide`; assente = come lo stile).
 
 ## 7. Fuori ambito
 
-- Diagrammi di cella delle tabelle.
+- Diagrammi di cella delle tabelle, salvo il segno del tratto (RT-7).
 - Posizione e stile della didascalia.
 - Segno del tratto triangolare.
 - Dimensione e allineamento ereditati (restano copiati all'inserimento, RF-4).

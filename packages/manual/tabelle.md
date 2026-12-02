@@ -34,7 +34,7 @@ Un diagramma di cella è diverso da quelli del testo:
 
 Passando sul diagramma compare la barra dei comandi:
 
-- **Cambia tratto**: passa la mossa al Nero o al Bianco. Il pallino a sinistra della scacchiera è vuoto con la mossa al Bianco, pieno con la mossa al Nero.
+- **Mostra chi muove**: mostra o nasconde il segno del tratto. Il colore viene dalla posizione: bianco se muove il Bianco, nero se muove il Nero. Forma (tonda o quadrata) e posizione del segno sono quelle dello [stile dei diagrammi](./diagrammi#stile-dei-diagrammi) del capitolo o del libro.
 - **Inverti il diagramma**: mette il Nero in basso.
 - **Carica la posizione sulla scacchiera**.
 - **Inserisci un paragrafo sopra** o **sotto**.

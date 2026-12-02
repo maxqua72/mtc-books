@@ -71,7 +71,7 @@ Se numero e segno stanno sullo stesso lato, il segno va sotto il numero.
 
 - **Coordinate**: con **No** la cornice resta, senza lettere e numeri; la misura della scacchiera non cambia e la didascalia si avvicina, occupando lo spazio delle lettere.
 
-Lo stile non riguarda i [diagrammi nelle celle delle tabelle](./tabelle#diagrammi-nelle-celle).
+I [diagrammi nelle celle delle tabelle](./tabelle#diagrammi-nelle-celle) non hanno numero né coordinate da scegliere: dallo stile prendono solo il segno del tratto (se mostrarlo, forma e posizione). Ogni diagramma di cella può mostrarlo o nasconderlo con **Mostra chi muove**.
 
 Un libro in cui almeno un diagramma ha uno stile proprio si apre solo con questa versione di MTC Books o con le successive, come i libri con tabelle.
 
