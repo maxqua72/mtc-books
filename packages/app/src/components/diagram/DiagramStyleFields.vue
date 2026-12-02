@@ -9,22 +9,31 @@
           <label :for="`${uid}-${f.key}`" class="block text-[11px] text-neutral-500 mb-1">{{ f.label }}</label>
           <!-- Testo prima del numero: valori pronti, «Nessuno» o «Altro…» con un testo libero -->
           <template v-if="f.key === 'numberPrefix'">
-            <select :id="`${uid}-${f.key}`" :value="prefixChoice" :class="control"
-              @change="choosePrefix(($event.target as HTMLSelectElement).value)">
-              <option v-if="inherit !== 'none'" :value="INHERIT">{{ inheritLabel }} ({{ prefixLabel(parentStyle.numberPrefix) }})</option>
-              <option v-for="w in PREFIX_PRESETS" :key="w" :value="w">{{ w }}</option>
-              <option :value="NONE">{{ STYLE_LABELS.numberPrefixNone }}</option>
-              <option :value="OTHER">Altro…</option>
-            </select>
+            <div class="relative">
+              <select :id="`${uid}-${f.key}`" :value="prefixChoice" :class="[control, { 'text-transparent': prefixChoice === INHERIT }]"
+                @change="choosePrefix(($event.target as HTMLSelectElement).value)">
+                <option v-if="inherit !== 'none'" :value="INHERIT" :class="optionClass">{{ prefixLabel(parentStyle.numberPrefix) }} ({{ inheritNote }})</option>
+                <option v-for="w in PREFIX_PRESETS" :key="w" :value="w" :class="optionClass">{{ w }}</option>
+                <option :value="NONE" :class="optionClass">{{ STYLE_LABELS.numberPrefixNone }}</option>
+                <option :value="OTHER" :class="optionClass">Altro…</option>
+              </select>
+              <InheritedValue v-if="prefixChoice === INHERIT" :value="prefixLabel(parentStyle.numberPrefix)" />
+              <SelectArrow />
+            </div>
             <input v-if="prefixChoice === OTHER" type="text" :maxlength="NUMBER_PREFIX_MAX" :value="otherText"
               aria-label="Testo prima del numero, personalizzato" placeholder="Es. Problema"
               @change="setPrefix(($event.target as HTMLInputElement).value)" :class="[control, 'mt-1.5']" />
           </template>
-          <select v-else :id="`${uid}-${f.key}`" :value="selectValue(f.key)" :class="control"
-            @change="setValue(f.key, ($event.target as HTMLSelectElement).value)">
-            <option v-if="inherit !== 'none'" :value="INHERIT">{{ inheritLabel }} ({{ optionLabel(f, parentValue(f.key)) }})</option>
-            <option v-for="o in f.options" :key="o.value" :value="o.value">{{ o.label }}</option>
-          </select>
+          <div v-else class="relative">
+            <select :id="`${uid}-${f.key}`" :value="selectValue(f.key)"
+              :class="[control, { 'text-transparent': selectValue(f.key) === INHERIT }]"
+              @change="setValue(f.key, ($event.target as HTMLSelectElement).value)">
+              <option v-if="inherit !== 'none'" :value="INHERIT" :class="optionClass">{{ optionLabel(f, parentValue(f.key)) }} ({{ inheritNote }})</option>
+              <option v-for="o in f.options" :key="o.value" :value="o.value" :class="optionClass">{{ o.label }}</option>
+            </select>
+            <InheritedValue v-if="selectValue(f.key) === INHERIT" :value="optionLabel(f, parentValue(f.key))" />
+            <SelectArrow />
+          </div>
         </div>
       </div>
     </div>
@@ -32,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, h, ref, useId } from 'vue'
 import {
   NUMBER_PREFIX_MAX, PREFIX_PRESETS, STYLE_LABELS, cleanDiagramStyle, cleanPrefix,
   type BookDiagramStyle, type BookDiagramStyleOverrides,
@@ -54,8 +63,30 @@ const emit = defineEmits<{ (e: 'update:modelValue', value: BookDiagramStyleOverr
 
 const uid = useId()
 const INHERIT = '__inherit'
-const control = 'w-full border border-neutral-200 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white disabled:opacity-60'
+const control = 'appearance-none pr-8 w-full border border-neutral-200 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white disabled:opacity-60'
 const inheritLabel = computed(() => props.inherit === 'chapter' ? 'Come il capitolo' : 'Come il libro')
+const inheritNote = computed(() => inheritLabel.value.toLowerCase())
+// Il testo della tendina è trasparente quando il valore è ereditato (lo mostra InheritedValue):
+// le voci dell'elenco aperto devono restare leggibili
+const optionClass = 'text-neutral-900'
+
+/**
+ * Valore ereditato nella tendina chiusa: il valore in evidenza, «(come il capitolo)» in grigio.
+ * Una <option> non può avere due colori: il testo sta sopra la tendina, che lascia passare i clic.
+ */
+const InheritedValue = (p: { value: string }) => h('span', {
+  class: ['absolute inset-y-0 left-0 right-8 flex items-center pl-[11px] text-sm pointer-events-none truncate',
+    props.disabled ? 'opacity-60' : ''],
+  'aria-hidden': 'true',
+}, [h('span', { class: 'text-neutral-900' }, p.value), h('span', { class: 'text-neutral-400 ml-1' }, `(${inheritNote.value})`)])
+InheritedValue.props = ['value']
+
+// Freccia della tendina disegnata (appearance-none): quella del browser sparirebbe con il testo trasparente
+const SelectArrow = () => h('i', {
+  class: ['fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-neutral-500 pointer-events-none',
+    props.disabled ? 'opacity-60' : ''],
+  'aria-hidden': 'true',
+})
 
 type Key = keyof BookDiagramStyle
 interface Field { key: Key; label: string; options: { value: string; label: string }[]; wide?: boolean }
