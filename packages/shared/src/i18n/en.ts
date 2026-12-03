@@ -859,6 +859,8 @@ export const enUi: Record<UiKey, string> = {
   'pdfProgress.final': 'Creating the PDF…',
   'pdfProgress.saving': 'Saving the file…',
   'pgnMarker.text': 'The PGN will be inserted here',
+  'webSave.reminder': 'Your work is saved only in this browser, which may delete it along with the browsing data. Save it to a file with “Save Work”.',
+  'webSave.later': 'Later',
   // @ui-fine
 }
 

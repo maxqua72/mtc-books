@@ -172,3 +172,35 @@ test('RF-5: una mossa non attraversa un nodo inline', () => {
   assert.equal(convert('cavallo ￼ Firenze tre'), 'cavallo ￼ f3')
   assert.equal(convert('cavallo Firenze￼ tre'), 'cavallo Firenze￼ tre')
 })
+
+// --- Inglese: alfabeto NATO, scelto quando il libro è in inglese ---
+const convertEn = (text: string) => applyDictatedMoves(text, findDictatedMoves(text, 'en'))
+
+test('EN: partita dettata in inglese', () => {
+  assert.equal(
+    convertEn('After one echo four echo five two knight to foxtrot three Black plays knight charlie six then bishop bravo five and castles kingside'),
+    'After 1. e4 e5 2. Nf3 Black plays Nc6 then Bb5 and O-O',
+  )
+})
+
+test('EN: catture, scacco, promozione, arrocco lungo', () => {
+  assert.equal(convertEn('echo takes delta five'), 'exd5')
+  assert.equal(convertEn('queen takes hotel seven checkmate'), 'Qxh7#')
+  assert.equal(convertEn('night golf five check'), 'Ng5+')
+  assert.equal(convertEn('pawn alpha eight promotes to queen'), 'a8=Q')
+  assert.equal(convertEn('queen side castles'), 'O-O-O')
+  assert.equal(convertEn('twenty-one rook delta one'), '21. Rd1')
+})
+
+test('EN: le parole italiane non valgono e viceversa', () => {
+  assert.equal(convertEn('cavallo Firenze tre'), 'cavallo Firenze tre')
+  assert.equal(convert('knight foxtrot three'), 'knight foxtrot three')
+})
+
+test('EN: testo normale invariato', () => {
+  for (const s of ['a golf course in 1990', 'the hotel is at five', 'constructor five', 'tostring to five']) assert.equal(convertEn(s), s)
+})
+
+test('le altre lingue usano il vocabolario inglese', () => {
+  assert.equal(applyDictatedMoves('knight foxtrot three', findDictatedMoves('knight foxtrot three', 'de')), 'Nf3')
+})

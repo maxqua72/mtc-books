@@ -57,6 +57,25 @@ In fondo ci sono i pulsanti **Applica** (applica le sole voci spuntate) e **Annu
 
 Una **casa** è sempre colonna + traversa, come due parole consecutive: «Empoli quattro» → `e4`, «Firenze 3» → `f3`.
 
+### 3.1.1 Libri in inglese
+
+Le parole seguono la **lingua del libro** (Proprietà del libro), non quella dell'interfaccia: chi scrive un libro in inglese detta in inglese. I libri in altre lingue (pacchetti lingua) usano le parole inglesi. Le parole di una lingua non valgono nell'altra.
+
+| Elemento | Parole riconosciute | Risultato |
+|---|---|---|
+| Colonne | alfabeto NATO: Alpha/Alfa, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel | a … h |
+| Traverse | `1`–`8` in cifre, oppure one … eight | 1 … 8 |
+| Pezzi | king · queen · rook · bishop · knight, night (trascrizione frequente) | K · Q · R · B · N |
+| Pedone | «pawn» facoltativo | — |
+| «to» | facoltativo fra il pezzo e la casa: «knight to foxtrot three» | — |
+| Cattura | takes, take, captures, x | x |
+| Scacco / matto | check · mate, checkmate, check mate | + · # |
+| Promozione | promotes, promotes to/into, promoting to, equals | = |
+| Arrocchi | castles/castle/castling + kingside, king side, short · queenside, queen side, long (anche nell'ordine inverso: «short castles») | O-O · O-O-O |
+| Numeri di mossa | cifre, one … ninety-nine (anche «twentyone») | `N.` |
+
+Valgono le stesse forme di §3.2 e gli stessi casi da non convertire di §3.3; le regole specifiche dell'italiano («EA Rocco», parole fuse) non hanno un equivalente inglese.
+
 ### 3.2 Forme da riconoscere
 
 **RR-1. Mossa di pedone.** casa → `e4`. «pedone Empoli quattro» → `e4`.
@@ -125,7 +144,7 @@ Alcuni falsi positivi sono inevitabili (per esempio «Firenze 3 volte»). È acc
 
 **RNF-3. Regole dei pacchetti.** Vanno rispettate le regole di dipendenza tra pacchetti (`pnpm check:boundaries`). Non servono nuove dipendenze npm.
 
-**RNF-4. Leggibilità delle regole.** Il vocabolario (città, numeri, pezzi, parole di cattura e promozione, varianti di arrocco) sta in tabelle costanti facili da estendere, separate dalla logica.
+**RNF-4. Leggibilità delle regole.** Il vocabolario (città, numeri, pezzi, parole di cattura e promozione, varianti di arrocco) sta in tabelle costanti facili da estendere, separate dalla logica: un oggetto `DictationVocabulary` per lingua (`IT_VOCABULARY`, `EN_VOCABULARY`), scelto con `dictationVocabulary(lingua del libro)`.
 
 ## 5. Test
 
@@ -152,6 +171,8 @@ I test automatici vanno in `packages/app/tests/dictatedMoves.test.ts` e usano lo
 - Restano invariati «Rocco gioca bene», «EA Sports», «ea rocco».
 
 **T-7. Re:** «re Bologna uno» → `Kb1`, «13 re Bologna uno» → `13. Kb1`, «re prende Genova due scacco» → `Kxg2+`; «il re è al sicuro» e «re e donna» restano invariati.
+
+**T-9. Inglese (§3.1.1):** «After one echo four echo five two knight to foxtrot three … and castles kingside» → `After 1. e4 e5 2. Nf3 … and O-O`; catture, scacco, promozione e arrocco lungo; le parole italiane non valgono in un libro inglese e viceversa.
 
 **T-8. Punto staccato (RR-10):** «Uno Empoli 4 Empoli 5 .» → `1. e4 e5.`; lo stesso con `,` `;` `:`; con `!` e `?` lo spazio resta; la punteggiatura che non segue una mossa convertita resta invariata.
 

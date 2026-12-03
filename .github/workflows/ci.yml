@@ -16,6 +16,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:boundaries
+      - run: pnpm check:i18n
       - run: pnpm typecheck
       - run: pnpm --filter @mtc/app build
       - run: pnpm --filter @mtc/server build

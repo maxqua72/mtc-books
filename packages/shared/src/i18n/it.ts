@@ -860,6 +860,8 @@ export const itUi = {
   'pdfProgress.final': 'Generazione del PDF…',
   'pdfProgress.saving': 'Salvataggio del file…',
   'pgnMarker.text': 'Il PGN verrà inserito qui',
+  'webSave.reminder': 'Il lavoro è salvato solo in questo browser, che può cancellarlo con i dati di navigazione. Salvalo su file con «Salva Lavoro».',
+  'webSave.later': 'Più tardi',
   // @ui-fine
 } as const satisfies Record<string, string>
 

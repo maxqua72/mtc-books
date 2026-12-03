@@ -85,6 +85,7 @@ Lo script è `packages/manual/scripts/libro-esempio.mjs`. Il libro serve anche c
 
 ```powershell
 pnpm check:boundaries   # regole di dipendenza tra i pacchetti
+pnpm check:i18n         # traduzioni: stesse chiavi in italiano e inglese, nessun testo fisso
 pnpm typecheck          # controllo dei tipi
 pnpm test               # test automatici
 pnpm build              # build di tutti i pacchetti

@@ -15,6 +15,7 @@
         "typecheck": "pnpm -r --if-present typecheck",
         "build": "pnpm -r --if-present build",
         "check:boundaries": "node scripts/check-boundaries.mjs",
+        "check:i18n": "node scripts/check-i18n.mjs",
         "dev:desktop": "pnpm --filter @mtc/desktop dev",
         "dist:desktop": "pnpm --filter @mtc/app build && pnpm --filter @mtc/desktop dist",
         "libro-esempio": "pnpm --filter @mtc/app build && pnpm --filter @mtc/desktop exec node scripts/copy-assets.mjs && pnpm --filter @mtc/desktop build && pnpm --filter @mtc/manual libro-esempio",

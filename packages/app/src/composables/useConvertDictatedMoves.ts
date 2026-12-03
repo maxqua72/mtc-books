@@ -3,7 +3,7 @@ import { ref, type ShallowRef } from 'vue'
 import type { Editor } from '@tiptap/vue-3'
 import type { Node as PMNode } from '@tiptap/pm/model'
 import { findDictatedMoves } from '../utils/dictatedMoves'
-import { t } from '../i18n'
+import { bookLanguage, t } from '../i18n'
 
 type EditorRef = ShallowRef<Editor | undefined>
 
@@ -54,7 +54,7 @@ function findItems(editor: Editor): DictatedMoveItem[] {
     const lo = Math.max(0, from - base)
     const hi = Math.min(text.length, to - base)
     if (hi <= lo) continue
-    for (const r of findDictatedMoves(text.slice(lo, hi))) {
+    for (const r of findDictatedMoves(text.slice(lo, hi), bookLanguage.value)) {
       const start = lo + r.start
       const end = lo + r.end
       const b = Math.max(0, start - CONTEXT)
