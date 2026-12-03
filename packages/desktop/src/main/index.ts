@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { handleAppProtocol } from './appProtocol.js'
 import { registerSchemes } from './schemes.js'
-import { registerFileIpc, openPath } from './files.js'
+import { registerFileIpc, openPath, isTrusted } from './files.js'
 import { registerPdfIpc } from './pdf/ipc.js'
 import { runEngineProbe, runRenderCli } from './cli.js'
 import { setupEngine } from './engine/ipc.js'
@@ -15,6 +15,7 @@ import { appOrigin, createMainWindow } from './window.js'
 import { DOWNLOAD_URL } from '@mtc/shared'
 import { setupUpdater, type Updater } from './updater.js'
 import { blockDictionaryDownload, setupSpellcheck } from './spellcheck.js'
+import { initMainLanguage, listenForLanguage, t } from './i18n.js'
 
 app.setName('MTC Books')
 registerSchemes()
@@ -36,8 +37,8 @@ function showAbout() {
         type: 'info',
         title: 'MTC Books',
         message: `MTC Books ${app.getVersion()}`,
-        detail: `Electron ${process.versions.electron}\nChromium ${process.versions.chrome}\nNode ${process.versions.node}\n\nCartella dei dati:\n${app.getPath('userData')}`,
-        buttons: ['OK'],
+        detail: `Electron ${process.versions.electron}\nChromium ${process.versions.chrome}\nNode ${process.versions.node}\n\n${t('desktop.about.dataFolder')}\n${app.getPath('userData')}`,
+        buttons: [t('common.ok')],
     })
 }
 
@@ -48,10 +49,10 @@ function buildMenu() {
         ...(app.isPackaged ? [] : [{ role: 'viewMenu' as const }]),
         { role: 'windowMenu' },
         {
-            label: 'Aiuto',
+            label: t('desktop.menu.help'),
             submenu: [
                 {
-                    label: 'Manuale utente',
+                    label: t('desktop.menu.manual'),
                     accelerator: 'F1',
                     click: () => {
                         const origin = appOrigin(useDist)
@@ -59,11 +60,11 @@ function buildMenu() {
                     },
                 },
                 { type: 'separator' },
-                { label: 'Verifica aggiornamenti…', click: () => updater?.checkNow() },
-                { label: 'Pagina di download e novità', click: () => void shell.openExternal(DOWNLOAD_URL) },
-                { label: 'Apri la cartella dei dati', click: () => void shell.openPath(app.getPath('userData')) },
+                { label: t('desktop.menu.checkUpdates'), click: () => updater?.checkNow() },
+                { label: t('desktop.menu.downloadPage'), click: () => void shell.openExternal(DOWNLOAD_URL) },
+                { label: t('desktop.menu.dataFolder'), click: () => void shell.openPath(app.getPath('userData')) },
                 { type: 'separator' },
-                { label: 'Informazioni su MTC Books…', click: showAbout },
+                { label: t('desktop.menu.about'), click: showAbout },
             ],
         },
     ]
@@ -116,8 +117,10 @@ if (renderIdx >= 0 || probeIdx >= 0) {
     app.whenReady().then(async () => {
         console.log(`[PDF] Chromium ${process.versions.chrome}`)
         if (useDist) handleAppProtocol()
+        initMainLanguage()
         buildMenu()
         registerFileIpc({ getWindow: () => mainWindow, allowedOrigin: appOrigin(useDist) })
+        listenForLanguage(isTrusted, buildMenu)
         registerPdfIpc()
         await setupSpellcheck(() => mainWindow)
         engineService = await setupEngine(() => mainWindow) // prima della finestra: la pagina lo chiama subito

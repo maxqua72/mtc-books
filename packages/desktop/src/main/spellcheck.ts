@@ -4,6 +4,7 @@ import path from 'node:path'
 import { IPC, type SpellcheckSnapshot, type SpellcheckStatus } from '@mtc/shared'
 import { isTrusted } from './files.js'
 import { SpellcheckStore } from './spellcheckStore.js'
+import { t } from './i18n.js'
 
 const MAX_SUGGESTIONS = 6
 
@@ -42,12 +43,12 @@ export async function setupSpellcheck(getWindow: () => BrowserWindow | null) {
   apply()
 
   ipcMain.handle(IPC.spellcheckGet, (event) => {
-    if (!isTrusted(event)) throw new Error('Richiesta non valida.')
+    if (!isTrusted(event)) throw new Error(t('common.invalidRequest'))
     return snapshot()
   })
 
   ipcMain.handle(IPC.spellcheckSet, async (event, next: unknown) => {
-    if (!isTrusted(event)) throw new Error('Richiesta non valida.')
+    if (!isTrusted(event)) throw new Error(t('common.invalidRequest'))
     await store.save(next)
     apply()
     return snapshot()
@@ -64,9 +65,9 @@ export function attachContextMenu(win: BrowserWindow) {
       for (const suggestion of params.dictionarySuggestions.slice(0, MAX_SUGGESTIONS)) {
         items.push({ label: suggestion, click: () => win.webContents.replaceMisspelling(suggestion) })
       }
-      if (!params.dictionarySuggestions.length) items.push({ label: 'Nessun suggerimento', enabled: false })
+      if (!params.dictionarySuggestions.length) items.push({ label: t('desktop.spell.noSuggestions'), enabled: false })
       items.push(
-        { label: `Aggiungi «${word}» al dizionario`, click: () => win.webContents.session.addWordToSpellCheckerDictionary(word) },
+        { label: t('desktop.spell.addWord', { word }), click: () => win.webContents.session.addWordToSpellCheckerDictionary(word) },
         { type: 'separator' },
       )
     }
@@ -76,7 +77,7 @@ export function attachContextMenu(win: BrowserWindow) {
         { label: 'Taglia', role: 'cut', enabled: params.editFlags.canCut },
         { label: 'Copia', role: 'copy', enabled: params.editFlags.canCopy },
         { label: 'Incolla', role: 'paste', enabled: params.editFlags.canPaste },
-        { label: 'Seleziona tutto', role: 'selectAll', enabled: params.editFlags.canSelectAll },
+        { label: t('desktop.spell.selectAll'), role: 'selectAll', enabled: params.editFlags.canSelectAll },
       )
     } else if (params.selectionText.trim()) {
       items.push({ label: 'Copia', role: 'copy' })

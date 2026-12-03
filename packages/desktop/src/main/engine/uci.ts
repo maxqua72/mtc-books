@@ -1,5 +1,6 @@
 // Protocollo UCI: lettura delle righe del motore (id, option, info, bestmove), comandi e conversioni di valori e punteggi
 import type { AnalysisScore, EngineOptionType, SearchMode } from '@mtc/shared'
+import { t } from '../i18nText.js'
 
 export interface ParsedOption {
   name: string
@@ -144,7 +145,7 @@ export class LineBuffer {
 
 // Un a capo dentro un valore spezzerebbe il comando in due: il secondo pezzo arriverebbe al motore come comando a sé
 const clean = (s: string): string => {
-  if (/[\r\n\0]/.test(s)) throw new Error('Carattere non valido nel comando.')
+  if (/[\r\n\0]/.test(s)) throw new Error(t('engine.err.badChar'))
   return s
 }
 
@@ -168,16 +169,16 @@ export function normalizeOptionValue(
   raw: string
 ): string {
   const value = String(raw)
-  if (/[\r\n\0]/.test(value)) throw new Error('Valore non valido.')
+  if (/[\r\n\0]/.test(value)) throw new Error(t('engine.err.badValue'))
   switch (opt.type) {
     case 'check': {
       const v = value.trim().toLowerCase()
       if (v === 'true' || v === 'false') return v
-      throw new Error(`«${opt.name}» accetta solo true o false.`)
+      throw new Error(t('engine.err.onlyBool', { name: opt.name }))
     }
     case 'spin': {
       const n = Number(value.trim())
-      if (!Number.isFinite(n)) throw new Error(`«${opt.name}» richiede un numero.`)
+      if (!Number.isFinite(n)) throw new Error(t('engine.err.needsNumber', { name: opt.name }))
       let r = Math.round(n)
       if (opt.min !== null) r = Math.max(opt.min, r)
       if (opt.max !== null) r = Math.min(opt.max, r)
@@ -185,14 +186,14 @@ export function normalizeOptionValue(
     }
     case 'combo': {
       const hit = opt.vars.find((v) => v.toLowerCase() === value.trim().toLowerCase())
-      if (!hit) throw new Error(`Valore non ammesso per «${opt.name}».`)
+      if (!hit) throw new Error(t('engine.err.notAllowed', { name: opt.name }))
       return hit
     }
     case 'string':
-      if (value.length > 1000) throw new Error('Valore troppo lungo.')
+      if (value.length > 1000) throw new Error(t('engine.err.tooLong'))
       return value
     default:
-      throw new Error(`«${opt.name}» è un pulsante: non ha un valore.`)
+      throw new Error(t('engine.err.isButton', { name: opt.name }))
   }
 }
 

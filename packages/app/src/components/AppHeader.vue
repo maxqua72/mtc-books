@@ -22,15 +22,15 @@
     <div class="flex items-center gap-2 shrink-0">
       <div class="flex items-center gap-0.5">
         <!-- Nella schermata iniziale c'è già «Crea un nuovo libro», che chiede titolo e autore -->
-        <button v-if="store.isBookLoaded" @click="handleNewBook" aria-label="Nuovo"
+        <button v-if="store.isBookLoaded" @click="handleNewBook" :aria-label="t('header.new')"
           class="hdr-cmd px-2 py-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition cursor-pointer">
-          <span class="hdr-cmd-text">Nuovo</span>
+          <span class="hdr-cmd-text">{{ t('header.new') }}</span>
           <i class="hdr-cmd-icon fa-solid fa-file-circle-plus" aria-hidden="true"></i>
         </button>
 
-        <button @click="handleOpenFile" aria-label="Apri..."
+        <button @click="handleOpenFile" :aria-label="t('header.open')"
           class="hdr-cmd px-2 py-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition cursor-pointer">
-          <span class="hdr-cmd-text">Apri...</span>
+          <span class="hdr-cmd-text">{{ t('header.open') }}</span>
           <i class="hdr-cmd-icon fa-solid fa-folder-open" aria-hidden="true"></i>
         </button>
       </div>
@@ -38,13 +38,13 @@
       <div class="flex items-center gap-0.5">
         <button @click="isSettingsOpen = true" data-tour="settings"
           class="w-8 h-8 flex items-center justify-center text-base text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition cursor-pointer"
-          v-tooltip="'Impostazioni: aspetto dell\'applicazione'">
+          v-tooltip="t('header.settings')">
           <i class="fa-solid fa-gear"></i>
         </button>
 
         <button @click="openManual"
           class="w-8 h-8 flex items-center justify-center text-base text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 rounded transition cursor-pointer"
-          v-tooltip="'Manuale utente'">
+          v-tooltip="t('header.manual')">
           <i class="fa-solid fa-circle-question"></i>
         </button>
       </div>
@@ -52,7 +52,7 @@
       <!-- Interruttore sola lettura / modifica -->
       <button v-if="store.isBookLoaded" @click="store.setLocked(!store.isLocked)" role="switch" data-tour="lock"
         :aria-checked="!store.isLocked"
-        v-tooltip.desc="store.isLocked ? 'Documento in sola lettura: clic per abilitare le modifiche' : 'Modifiche abilitate: clic per bloccare il documento'"
+        v-tooltip.desc="store.isLocked ? t('header.lockedHint') : t('header.editingHint')"
         class="flex items-center gap-2 px-3 py-1.5 rounded border text-xs font-semibold transition cursor-pointer select-none"
         :class="store.isLocked
           ? 'border-neutral-300 text-neutral-600 hover:bg-neutral-50'
@@ -62,7 +62,7 @@
           <span class="absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-transform"
             :class="store.isLocked ? '' : 'translate-x-3'"></span>
         </span>
-        <span class="hdr-switch-text">{{ store.isLocked ? 'Sola lettura' : 'Modifica attiva' }}</span>
+        <span class="hdr-switch-text">{{ store.isLocked ? t('header.readOnly') : t('header.editing') }}</span>
       </button>
 
       <!-- Senza libro l'esportazione non ha un editor e il salvataggio scriverebbe un file vuoto -->
@@ -90,6 +90,7 @@ import ExportSplitButton from './ExportSplitButton.vue'
 import SaveSplitButton from './SaveSplitButton.vue'
 import PdfDesktopNotice from './PdfDesktopNotice.vue'
 import { vTooltip } from '../directives/tooltip'
+import { t } from '../i18n'
 
 const appVersion = __APP_VERSION__
 const store = useChessBookStore()

@@ -7,6 +7,7 @@ import { resetRendererReady } from './files.js'
 import { openExternalSafe } from './externalLinks.js'
 import { closeManualWindow, isManualUrl, openManualWindow } from './manualWindow.js'
 import { attachContextMenu } from './spellcheck.js'
+import { t } from './i18n.js'
 
 const DEV_URL = process.env.MTC_DEV_URL || 'http://localhost:5174'
 const FLUSH_TIMEOUT_MS = 6000
@@ -89,7 +90,7 @@ export function createMainWindow(useDist: boolean): BrowserWindow {
             defaultId: 0,
             cancelId: 0,
             title: 'MTC Books',
-            message: 'Il salvataggio automatico non è ancora terminato. Uscire comunque?',
+            message: t('desktop.quitWhileSaving'),
         })
         if (choice === 1) event.preventDefault() // ignora il blocco e lascia chiudere
         else flushed = false                      // resta aperta: alla prossima chiusura si salva di nuovo
@@ -101,7 +102,7 @@ export function createMainWindow(useDist: boolean): BrowserWindow {
     })
     win.webContents.on('did-fail-load', (_e, code, description, _url, isMainFrame) => {
         if (isMainFrame && code !== -3) {
-            dialog.showErrorBox('Impossibile caricare l\'app', `${description}\nIn sviluppo, avvia prima: pnpm dev:app`)
+            dialog.showErrorBox(t('desktop.loadFailed'), `${description}\n${t('desktop.loadFailedDev')}`)
         }
     })
 

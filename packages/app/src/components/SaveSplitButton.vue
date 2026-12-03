@@ -5,10 +5,10 @@
       class="px-4 py-1.5 text-xs font-bold text-white shadow transition cursor-pointer flex items-center gap-1.5"
       :class="[colors, canSaveAs ? 'rounded-l border-r border-white/25' : 'rounded']">
       <span v-if="store.fileDirty" class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-      {{ current.label }}
+      {{ t(current.label) }}
     </button>
 
-    <button v-if="canSaveAs" @click="isOpen = !isOpen" v-tooltip="'Scegli come salvare'" aria-haspopup="true" :aria-expanded="isOpen"
+    <button v-if="canSaveAs" @click="isOpen = !isOpen" v-tooltip="t('save.choose')" aria-haspopup="true" :aria-expanded="isOpen"
       class="px-2 py-1.5 text-xs font-bold text-white rounded-r shadow transition cursor-pointer self-stretch flex items-center justify-center"
       :class="colors">
       <svg class="w-3 h-3 transition-transform duration-200" :class="{ 'rotate-180': isOpen }" fill="none"
@@ -22,8 +22,8 @@
       <button v-for="m in MODES" :key="m.id" @click="select(m.id)"
         class="w-full text-left px-4 py-2 text-xs text-neutral-700 hover:bg-neutral-50 flex items-center justify-between cursor-pointer">
         <div class="flex flex-col">
-          <span class="font-semibold text-neutral-900">{{ m.label }}</span>
-          <span class="text-[10px] text-neutral-400 font-normal">{{ m.hint }}</span>
+          <span class="font-semibold text-neutral-900">{{ t(m.label) }}</span>
+          <span class="text-[10px] text-neutral-400 font-normal">{{ t(m.hint) }}</span>
         </div>
         <svg v-if="mode === m.id" class="w-3 h-3 text-neutral-900 shrink-0 ml-2" fill="currentColor" viewBox="0 0 20 20">
           <path fill-rule="evenodd"
@@ -42,12 +42,13 @@ import { useBookFileActions } from '../composables/useBookFileActions'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { vClickOutside } from '../directives/clickOutside'
 import { vTooltip } from '../directives/tooltip'
+import { t, type UiKey } from '../i18n'
 
 type SaveMode = 'save' | 'save-as'
 
-const MODES: { id: SaveMode; label: string; hint: string }[] = [
-  { id: 'save', label: 'Salva Lavoro', hint: 'Sul file del libro' },
-  { id: 'save-as', label: 'Salva con nome…', hint: 'Scegli nome e cartella' },
+const MODES: { id: SaveMode; label: UiKey; hint: UiKey }[] = [
+  { id: 'save', label: 'save.work', hint: 'save.hint.file' },
+  { id: 'save-as', label: 'save.as', hint: 'save.hint.as' },
 ]
 
 const store = useChessBookStore()
@@ -62,10 +63,10 @@ const colors = computed(() => (store.fileDirty
   : 'bg-neutral-900 hover:bg-neutral-800'))
 
 const title = computed(() => {
-  if (mode.value === 'save-as') return 'Scegli nome e cartella del file'
+  if (mode.value === 'save-as') return t('save.title.as')
   return store.fileDirty
-    ? 'La copia su disco non è aggiornata rispetto al lavoro nel browser: clicca per salvare'
-    : 'La copia su disco è aggiornata'
+    ? t('save.title.dirty')
+    : t('save.title.clean')
 })
 
 const close = () => { isOpen.value = false }

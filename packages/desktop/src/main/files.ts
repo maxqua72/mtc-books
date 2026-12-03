@@ -5,6 +5,7 @@ import path from 'node:path'
 import { IPC, type OpenedFile, type ReopenLastResult, type SaveResult } from '@mtc/shared'
 import { message, writeAtomic } from './fsUtil.js'
 import { LastBookStore } from './lastBook.js'
+import { t } from './i18n.js'
 
 // I percorsi dei file restano nel processo principale: la pagina riceve solo nome e contenuto e chiede di salvare
 // «sul file corrente», così non può leggere o scrivere file che l'utente non ha scelto in un dialogo.
@@ -12,7 +13,7 @@ import { LastBookStore } from './lastBook.js'
 // Limite contro file anomali o dati sbagliati dalla pagina: un libro con immagini resta molto al di sotto
 const MAX_BYTES = 500 * 1024 * 1024
 const EXT = '.mtcbook'
-const FILTERS = [{ name: 'Libro MTC Books', extensions: ['mtcbook'] }]
+const filters = () => [{ name: t('desktop.files.filter'), extensions: ['mtcbook'] }]
 
 interface Deps {
   getWindow: () => BrowserWindow | null
@@ -57,9 +58,9 @@ const box = (win: BrowserWindow | null, options: Electron.MessageBoxOptions) =>
   win ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options)
 
 async function readBook(filePath: string): Promise<OpenedFile> {
-  if (path.extname(filePath).toLowerCase() !== EXT) throw new Error('Il file non è un .mtcbook.')
+  if (path.extname(filePath).toLowerCase() !== EXT) throw new Error(t('desktop.files.notMtcbook'))
   const info = await stat(filePath)
-  if (info.size > MAX_BYTES) throw new Error('Il file è troppo grande.')
+  if (info.size > MAX_BYTES) throw new Error(t('desktop.files.tooBig'))
   const buffer = await readFile(filePath)
   candidatePath = filePath
   candidateStamp = { mtimeMs: info.mtimeMs, size: info.size }
@@ -80,7 +81,7 @@ export async function openPath(filePath: string) {
       pending = file
     }
   } catch (e) {
-    dialog.showErrorBox('Impossibile aprire il file', message(e))
+    dialog.showErrorBox(t('desktop.files.openFailed'), message(e))
   } finally {
     externalOpens--
   }
@@ -97,13 +98,13 @@ export function registerFileIpc(d: Deps) {
   ipcMain.handle(IPC.filesOpen, async (event) => {
     if (!isTrusted(event)) return null
     const win = BrowserWindow.fromWebContents(event.sender)
-    const options = { title: 'Apri libro', properties: ['openFile' as const], filters: FILTERS }
+    const options = { title: t('desktop.files.openTitle'), properties: ['openFile' as const], filters: filters() }
     const res = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     if (res.canceled || !res.filePaths[0]) return null
     try {
       return await readBook(res.filePaths[0])
     } catch (e) {
-      dialog.showErrorBox('Impossibile aprire il file', message(e))
+      dialog.showErrorBox(t('desktop.files.openFailed'), message(e))
       return null
     }
   })
@@ -111,7 +112,7 @@ export function registerFileIpc(d: Deps) {
   ipcMain.handle(IPC.filesSave, async (event, data: unknown, suggestedName: unknown, mode: unknown): Promise<SaveResult> => {
     if (!isTrusted(event) || !(data instanceof Uint8Array) || typeof suggestedName !== 'string' ||
       data.byteLength > MAX_BYTES || (mode !== 'save' && mode !== 'auto' && mode !== 'save-as')) {
-      return { status: 'error', message: 'Richiesta non valida.' }
+      return { status: 'error', message: t('common.invalidRequest') }
     }
     const win = BrowserWindow.fromWebContents(event.sender)
 
@@ -126,10 +127,10 @@ export function registerFileIpc(d: Deps) {
         if (mode === 'auto') return { status: 'conflict' }
         const { response } = await box(win, {
           type: 'warning',
-          title: 'File modificato',
-          message: `Il file «${path.basename(target)}» è stato modificato da un altro programma dopo l’ultimo salvataggio di MTC Books.`,
-          detail: 'Sovrascrivendolo perderai quelle modifiche. In alternativa puoi salvare il libro con un altro nome.',
-          buttons: ['Annulla', 'Sovrascrivi', 'Salva con nome…'],
+          title: t('desktop.files.changedTitle'),
+          message: t('desktop.files.changedMessage', { name: path.basename(target) }),
+          detail: t('desktop.files.changedDetail'),
+          buttons: [t('common.cancel'), t('desktop.files.overwrite'), t('desktop.files.saveAsButton')],
           defaultId: 0,
           cancelId: 0,
           noLink: true,
@@ -141,15 +142,15 @@ export function registerFileIpc(d: Deps) {
 
     if (askWhere) {
       const options = {
-        title: mode === 'save-as' ? 'Salva con nome' : 'Salva libro',
+        title: mode === 'save-as' ? t('desktop.files.saveAsTitle') : t('desktop.files.saveTitle'),
         defaultPath: target ?? path.join(app.getPath('documents'), cleanName(suggestedName)),
-        filters: FILTERS,
+        filters: filters(),
       }
       const res = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
       if (res.canceled || !res.filePath) return { status: 'cancelled' }
       target = res.filePath.toLowerCase().endsWith(EXT) ? res.filePath : res.filePath + EXT
     }
-    if (!target) return { status: 'error', message: 'Percorso non disponibile.' }
+    if (!target) return { status: 'error', message: t('desktop.files.noPath') }
 
     try {
       // Una sola copia di sicurezza per sessione: la versione che c'era prima del primo salvataggio
@@ -164,7 +165,7 @@ export function registerFileIpc(d: Deps) {
       app.addRecentDocument(target)
       return { status: 'saved', name: path.basename(target) }
     } catch (e) {
-      if (mode !== 'auto') dialog.showErrorBox('Salvataggio non riuscito', message(e))
+      if (mode !== 'auto') dialog.showErrorBox(t('desktop.files.saveFailed'), message(e))
       return { status: 'error', message: message(e) }
     }
   })

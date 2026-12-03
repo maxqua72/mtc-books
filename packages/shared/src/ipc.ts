@@ -25,6 +25,7 @@ export const IPC = {
   spellcheckStatus: 'spellcheck:status',
   engineCall: 'engine:call',
   engineEvent: 'engine:event',
+  appSetLanguage: 'app:set-language',
 } as const
 
 export interface OpenedFile {
@@ -82,4 +83,6 @@ export interface DesktopBridge {
   }
   engine: EngineBridge
   spellcheck: SpellcheckBridge
+  /** Lingua dell'interfaccia, per le finestre di dialogo del processo principale (che conosce solo italiano e inglese) */
+  setLanguage(code: 'it' | 'en'): void
 }

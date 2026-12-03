@@ -8,6 +8,7 @@ import {
   LineBuffer, cmd, encodeValue, normalizeOptionValue, parseLine, toWhitePov, whiteToMove,
   type ParsedInfo, type ParsedOption,
 } from './uci.js'
+import { t } from '../i18nText.js'
 
 type Proc = ChildProcessByStdio<Writable, Readable, Readable>
 type Timer = ReturnType<typeof setTimeout>
@@ -151,7 +152,7 @@ export class EngineManager {
     try {
       child = spawn(spec.path, spec.args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: false })
     } catch (e) {
-      return this.breakDown('spawn-failed', `Impossibile avviare il programma: ${msg(e)}`, 'error')
+      return this.breakDown('spawn-failed', t('engine.err.spawn', { detail: msg(e) }), 'error')
     }
     this.proc = child
     this.lineBuf = new LineBuffer()
@@ -166,7 +167,7 @@ export class EngineManager {
       await this.handshake()
       this.applyStored(spec.options)
       await this.waitReady()
-      if (this.proc !== child) throw new EngineError('crashed', 'Il motore si è chiuso durante l’avvio.')
+      if (this.proc !== child) throw new EngineError('crashed', t('engine.err.closedDuringStart'))
       this.setStatus('ready')
       this.handlers.onOptions(this.getOptions())
     } catch (e) {
@@ -190,7 +191,7 @@ export class EngineManager {
     this.stopPing()
     if (job) this.handlers.onFinished({ id: job.req.id, bestMove: null, reason: 'stopped' })
     this.jobWaiters.splice(0).forEach((r) => r())
-    this.rejectAll(new EngineError('not-ready', 'Il motore è stato fermato.'))
+    this.rejectAll(new EngineError('not-ready', t('engine.err.stopped')))
 
     const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()))
     try {
@@ -215,8 +216,8 @@ export class EngineManager {
   private onProcessError(child: Proc, e: Error) {
     if (child === this.proc) this.proc = null // spawn fallito: 'exit' non arriverà
     const message = (e as NodeJS.ErrnoException).code === 'ENOENT'
-      ? 'Il file del motore non esiste più.'
-      : `Impossibile avviare il programma: ${e.message}`
+      ? t('engine.err.fileMissing')
+      : t('engine.err.spawn', { detail: e.message })
     this.rejectAll(new EngineError('spawn-failed', message))
   }
 
@@ -224,13 +225,13 @@ export class EngineManager {
     const wasCurrent = child === this.proc
     if (wasCurrent) this.proc = null
     if (!wasCurrent || this.expected.has(child)) return
-    const detail = signal ? `segnale ${signal}` : `codice ${code}`
+    const detail = signal ? t('engine.err.signal', { signal }) : t('engine.err.code', { code: String(code) })
     if (this.status === 'starting') {
       this.rejectAll(new EngineError('handshake-failed',
-        `Il programma si è chiuso subito (${detail}): probabilmente non è un motore UCI o mancano file necessari.`))
+        t('engine.err.exitedAtOnce', { detail })))
       return
     }
-    this.breakDown('crashed', `Il motore si è chiuso inaspettatamente (${detail}).`, 'crashed')
+    this.breakDown('crashed', t('engine.err.crashed', { detail }), 'crashed')
   }
 
   /** Guasto: ferma tutto, avvisa chi aspettava e porta lo stato a error/crashed */
@@ -266,7 +267,7 @@ export class EngineManager {
     return new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.uciok = null
-        reject(new EngineError('handshake-failed', 'Il programma non ha risposto a «uci»: non sembra un motore UCI.'))
+        reject(new EngineError('handshake-failed', t('engine.err.noUci')))
       }, this.t.handshakeMs)
       this.uciok = {
         resolve: () => { clearTimeout(timer); resolve() },
@@ -285,7 +286,7 @@ export class EngineManager {
       const timer = setTimeout(() => {
         const i = this.readyWaiters.indexOf(waiter)
         if (i >= 0) this.readyWaiters.splice(i, 1)
-        reject(new EngineError('timeout', 'Il motore non risponde.'))
+        reject(new EngineError('timeout', t('engine.err.noResponse')))
       }, ms)
       this.readyWaiters.push(waiter)
       this.send('isready')
@@ -358,13 +359,13 @@ export class EngineManager {
   // ---------------------------------------------------------------------------
   analyze(req: AnalysisRequest): void {
     if (this.status !== 'ready' && this.status !== 'analyzing') {
-      throw new EngineError('not-ready', 'Il motore non è pronto.')
+      throw new EngineError('not-ready', t('engine.err.notReady'))
     }
     if (!Number.isInteger(req.id) || req.id < 0 || typeof req.fen !== 'string' || req.fen.length > 200 ||
       /[\r\n\0]/.test(req.fen) || !['infinite', 'depth', 'time'].includes(req.mode) ||
       !Number.isFinite(req.depth) || req.depth < 1 || req.depth > 99 ||
       !Number.isFinite(req.timeMs) || req.timeMs < 50 || req.timeMs > 600_000) {
-      throw new EngineError('invalid-request', 'Richiesta di analisi non valida.')
+      throw new EngineError('invalid-request', t('engine.err.badAnalysis'))
     }
     this.wanted = { ...req, newGame: !!req.newGame }
     void this.pump()
@@ -424,7 +425,7 @@ export class EngineManager {
     job.stopRequested = true
     this.send('stop')
     job.stopTimer = setTimeout(
-      () => this.breakDown('timeout', 'Il motore non ha risposto al comando di arresto.', 'error'),
+      () => this.breakDown('timeout', t('engine.err.noStop'), 'error'),
       this.t.stopMs
     )
   }
@@ -490,7 +491,7 @@ export class EngineManager {
     this.stopPing()
     this.pingTimer = setInterval(() => {
       if (!this.job) return
-      this.waitReady(this.t.pingTimeoutMs).catch(() => this.breakDown('timeout', 'Il motore non risponde.', 'error'))
+      this.waitReady(this.t.pingTimeoutMs).catch(() => this.breakDown('timeout', t('engine.err.noResponse'), 'error'))
     }, this.t.pingEveryMs)
     this.pingTimer.unref?.()
   }
@@ -511,7 +512,7 @@ export class EngineManager {
   }
 
   private requireRunning() {
-    if (this.status !== 'ready' && this.status !== 'analyzing') throw new EngineError('not-ready', 'Il motore non è pronto.')
+    if (this.status !== 'ready' && this.status !== 'analyzing') throw new EngineError('not-ready', t('engine.err.notReady'))
   }
 
   private async whilePaused(fn: () => Promise<void>) {
@@ -530,7 +531,7 @@ export class EngineManager {
     return this.serial(async () => {
       this.requireRunning()
       const opt = this.find(name)
-      if (!opt || opt.type === 'button') throw new EngineError('invalid-option', `Opzione non disponibile: ${name}`)
+      if (!opt || opt.type === 'button') throw new EngineError('invalid-option', t('engine.err.optionMissing', { name }))
       let v: string
       try { v = normalizeOptionValue(opt, value) } catch (e) { throw new EngineError('invalid-option', msg(e)) }
       await this.whilePaused(async () => {
@@ -547,7 +548,7 @@ export class EngineManager {
     return this.serial(async () => {
       this.requireRunning()
       const opt = this.find(name)
-      if (!opt || opt.type !== 'button') throw new EngineError('invalid-option', `Pulsante non disponibile: ${name}`)
+      if (!opt || opt.type !== 'button') throw new EngineError('invalid-option', t('engine.err.buttonMissing', { name }))
       await this.whilePaused(async () => {
         this.send(cmd.setOption(opt.name))
         await this.waitReady()

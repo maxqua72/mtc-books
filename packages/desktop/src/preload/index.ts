@@ -70,6 +70,7 @@ const bridge: DesktopBridge = {
             return () => { ipcRenderer.removeListener(IPC.engineEvent, listener) }
         },
     },
+    setLanguage: (code) => ipcRenderer.send(IPC.appSetLanguage, code),
 }
 
 contextBridge.exposeInMainWorld('mtcDesktop', bridge)

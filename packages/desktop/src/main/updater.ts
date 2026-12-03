@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog } from 'electron'
 import { appendFile } from 'node:fs/promises'
 import path from 'node:path'
 import { autoUpdater, type UpdateInfo } from 'electron-updater'
+import { t } from './i18n.js'
 
 // Primo controllo poco dopo l'avvio, non subito: l'app deve prima aprire il libro. Poi ogni 6 ore per chi la tiene aperta a lungo
 const FIRST_CHECK_MS = 15_000
@@ -28,7 +29,7 @@ export function setupUpdater(getWindow: () => BrowserWindow | null, beforeInstal
   if (!app.isPackaged) {
     return {
       checkNow() {
-        void box({ type: 'info', title: 'MTC Books', message: 'Gli aggiornamenti funzionano solo nell\'applicazione installata.', buttons: ['OK'] })
+        void box({ type: 'info', title: 'MTC Books', message: t('desktop.update.devOnly'), buttons: [t('common.ok')] })
       },
     }
   }
@@ -52,10 +53,10 @@ export function setupUpdater(getWindow: () => BrowserWindow | null, beforeInstal
   async function askRestart(version: string) {
     const { response } = await box({
       type: 'question',
-      title: 'Aggiornamento pronto',
-      message: `La versione ${version} è stata scaricata.`,
-      detail: 'Riavvia per installarla: il libro aperto viene salvato prima. Con «Più tardi» l\'aggiornamento si installa alla prossima chiusura dell\'app.',
-      buttons: ['Riavvia e aggiorna', 'Più tardi'],
+      title: t('desktop.update.readyTitle'),
+      message: t('desktop.update.readyMessage', { version }),
+      detail: t('desktop.update.readyDetail'),
+      buttons: [t('desktop.update.restart'), t('desktop.update.later')],
       defaultId: 0,
       cancelId: 1,
       noLink: true,
@@ -69,13 +70,13 @@ export function setupUpdater(getWindow: () => BrowserWindow | null, beforeInstal
 
   autoUpdater.on('update-available', (info: UpdateInfo) => {
     if (manual) {
-      void box({ type: 'info', title: 'Aggiornamento disponibile', message: `È disponibile la versione ${info.version}.`, detail: 'Il download è in corso in background: ti avviserò al termine.', buttons: ['OK'] })
+      void box({ type: 'info', title: t('desktop.update.availableTitle'), message: t('desktop.update.availableMessage', { version: info.version }), detail: t('desktop.update.availableDetail'), buttons: [t('common.ok')] })
     }
   })
 
   autoUpdater.on('update-not-available', () => {
     checking = false
-    if (manual) void box({ type: 'info', title: 'MTC Books', message: `Hai già l'ultima versione (${app.getVersion()}).`, buttons: ['OK'] })
+    if (manual) void box({ type: 'info', title: 'MTC Books', message: t('desktop.update.upToDate', { version: app.getVersion() }), buttons: [t('common.ok')] })
     manual = false
   })
 
@@ -83,7 +84,7 @@ export function setupUpdater(getWindow: () => BrowserWindow | null, beforeInstal
     checking = false
     log('error', error)
     if (manual) {
-      void box({ type: 'error', title: 'Aggiornamenti', message: 'Impossibile verificare gli aggiornamenti.', detail: `${error.message}\n\nControlla la connessione e riprova più tardi.`, buttons: ['OK'] })
+      void box({ type: 'error', title: t('desktop.update.errorTitle'), message: t('desktop.update.errorMessage'), detail: `${error.message}\n\n${t('desktop.update.errorDetail')}`, buttons: [t('common.ok')] })
     }
     manual = false
   })
@@ -108,7 +109,7 @@ export function setupUpdater(getWindow: () => BrowserWindow | null, beforeInstal
     checkNow() {
       if (downloadedVersion) { void askRestart(downloadedVersion); return }
       if (checking) {
-        void box({ type: 'info', title: 'MTC Books', message: 'La verifica degli aggiornamenti è già in corso.', buttons: ['OK'] })
+        void box({ type: 'info', title: 'MTC Books', message: t('desktop.update.alreadyChecking'), buttons: [t('common.ok')] })
         return
       }
       manual = true

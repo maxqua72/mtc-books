@@ -2,6 +2,7 @@
 import { BrowserWindow } from 'electron'
 import type { PdfOptions, PdfPage, PdfRenderer } from '@mtc/pdf-core'
 import { RENDER_ORIGIN, dropDoc, dropPdf, getRenderSession, putDoc, putPdf } from './renderProtocol.js'
+import { t } from '../i18n.js'
 
 type PageName = Extract<NonNullable<Electron.PrintToPDFOptions['pageSize']>, string>
 
@@ -39,7 +40,7 @@ function toElectronOptions(o: PdfOptions): Electron.PrintToPDFOptions {
 
 /** Lanciata quando l'utente annulla: chi esporta la distingue da un errore vero e non mostra messaggi */
 export class PdfCancelled extends Error {
-  constructor() { super('Esportazione annullata.') }
+  constructor() { super(t('desktop.pdf.cancelled')) }
 }
 
 const active = new Set<BrowserWindow>()

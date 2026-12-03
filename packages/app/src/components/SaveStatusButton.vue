@@ -8,15 +8,15 @@
       class="status-btn flex items-center gap-2 min-w-0 max-w-full -ml-2 px-2 py-1 rounded-md transition cursor-pointer"
       :class="[`tone-${state.kind}`, open ? 'bg-neutral-100' : 'hover:bg-neutral-100']">
       <i :class="['status-icon', ICONS[state.kind]]" aria-hidden="true"></i>
-      <span class="status-label text-xs font-semibold whitespace-nowrap">{{ state.label }}</span>
+      <span class="status-label text-xs font-semibold whitespace-nowrap">{{ t(state.label) }}</span>
       <span v-if="fileName" class="status-file text-xs text-neutral-500 truncate min-w-0">{{ fileName }}</span>
       <i class="fa-solid fa-chevron-down text-[10px] text-neutral-400 shrink-0" aria-hidden="true"></i>
     </button>
 
-    <div v-if="open" role="dialog" aria-label="Stato del salvataggio" @keydown.esc.stop="close"
+    <div v-if="open" role="dialog" :aria-label="t('save.status.dialog')" @keydown.esc.stop="close"
       class="absolute left-0 top-full mt-2 w-[380px] max-w-[calc(100vw-2rem)] bg-white border border-neutral-200 rounded-xl shadow-xl p-4 z-50 text-sm text-neutral-800">
       <h3 class="flex items-center gap-2 font-semibold mb-3" :class="`tone-${state.kind}`">
-        <i :class="['status-icon', ICONS[state.kind]]" aria-hidden="true"></i> {{ state.label }}
+        <i :class="['status-icon', ICONS[state.kind]]" aria-hidden="true"></i> {{ t(state.label) }}
       </h3>
 
       <dl class="grid grid-cols-[130px_1fr] gap-x-3 gap-y-1.5 text-[13px] mb-3">
@@ -31,15 +31,15 @@
       <div class="flex flex-wrap gap-2">
         <button type="button" @click="run(handleSaveFile)"
           class="px-3 py-1.5 text-xs font-semibold rounded-md bg-neutral-900 text-white hover:bg-neutral-800 cursor-pointer">
-          Salva Lavoro
+          {{ t('save.work') }}
         </button>
         <button v-if="canSaveAs" type="button" @click="run(handleSaveAs)"
           class="px-3 py-1.5 text-xs font-semibold rounded-md border border-neutral-200 hover:bg-neutral-50 cursor-pointer">
-          Salva con nome…
+          {{ t('save.as') }}
         </button>
         <button v-if="canReveal" type="button" @click="reveal"
           class="px-3 py-1.5 text-xs font-semibold rounded-md border border-neutral-200 hover:bg-neutral-50 cursor-pointer">
-          <i class="fa-regular fa-folder-open" aria-hidden="true"></i> Mostra nella cartella
+          <i class="fa-regular fa-folder-open" aria-hidden="true"></i> {{ t('save.reveal') }}
         </button>
       </div>
     </div>
@@ -54,6 +54,7 @@ import { autosaveError, autosavePaused, useBookFileActions } from '../composable
 import { saveState, shortFileName, type SaveStateKind } from '../utils/saveState'
 import { vClickOutside } from '../directives/clickOutside'
 import { vTooltip } from '../directives/tooltip'
+import { t, uiLocale } from '../i18n'
 
 const store = useChessBookStore()
 const { handleSaveFile, handleSaveAs } = useBookFileActions()
@@ -79,7 +80,7 @@ const state = computed(() => saveState({
 }))
 
 const fileName = computed(() => currentFile.value ? shortFileName(currentFile.value.name) : '')
-const description = computed(() => `${state.value.label}${fileName.value ? ` (${fileName.value})` : ''}: clic per i dettagli`)
+const description = computed(() => t('save.status.details', { label: t(state.value.label), file: fileName.value ? ` (${fileName.value})` : '' }))
 
 // Desktop: il nome del file nel titolo della finestra, con • quando il file non contiene le ultime modifiche
 watchEffect(() => {
@@ -101,37 +102,37 @@ const canReveal = computed(() => !!platform.files.revealCurrentFile && !!current
 const reveal = () => { close(); platform.files.revealCurrentFile?.() }
 
 const time = (ms: number | null | undefined) =>
-  ms ? new Date(ms).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : null
+  ms ? new Date(ms).toLocaleTimeString(uiLocale.value, { hour: '2-digit', minute: '2-digit' }) : null
 
 const rows = computed<[string, string][]>(() => {
   const local = time(store.savedLocallyAt)
   const out: [string, string][] = []
   if (!desktop) {
-    out.push(['Copia nel browser', local ? `aggiornata alle ${local}` : 'aggiornata'])
-    out.push(['File .mtcbook', store.fileDirty ? 'da aggiornare' : 'aggiornato con l’ultimo «Salva Lavoro»'])
+    out.push([t('save.row.browserCopy'), local ? t('save.row.updatedAt', { time: local }) : t('save.row.updated')])
+    out.push([t('save.row.mtcbookFile'), store.fileDirty ? t('save.row.toUpdate') : t('save.row.updatedWithSave')])
     return out
   }
   const f = currentFile.value
   if (f) {
-    out.push(['File', f.name])
-    if (folder.value) out.push(['Cartella', folder.value])
-    out.push(['Salvato su file', time(f.savedAt) ? `alle ${time(f.savedAt)}` : 'non ancora in questa sessione'])
-    out.push(['Salvataggio automatico', autosavePaused.value ? 'sospeso'
-      : autosaveError.value ? 'l’ultimo tentativo non è riuscito'
-        : store.isLocked ? 'fermo: il libro è in sola lettura' : 'attivo, 30 secondi dopo l’ultima modifica'])
+    out.push([t('save.row.file'), f.name])
+    if (folder.value) out.push([t('save.row.folder'), folder.value])
+    out.push([t('save.row.savedToFile'), time(f.savedAt) ? t('save.row.at', { time: time(f.savedAt)! }) : t('save.row.notYet')])
+    out.push([t('save.row.autosave'), autosavePaused.value ? t('save.row.paused')
+      : autosaveError.value ? t('save.row.lastFailed')
+        : store.isLocked ? t('save.row.stoppedReadOnly') : t('save.row.active')])
   } else {
-    out.push(['File', 'nessuno: il libro è solo nella copia interna'])
+    out.push([t('save.row.file'), t('save.row.noFile')])
   }
-  out.push(['Copia interna', local ? `aggiornata alle ${local}` : 'aggiornata'])
+  out.push([t('save.row.internalCopy'), local ? t('save.row.updatedAt', { time: local }) : t('save.row.updated')])
   return out
 })
 
 const note = computed(() => {
   switch (state.value.kind) {
-    case 'paused': return 'Il file è stato modificato da un altro programma: il salvataggio automatico è sospeso. Con «Salva Lavoro» scegli se sovrascriverlo o salvarlo con un altro nome.'
-    case 'error': return 'L’ultimo salvataggio automatico non è riuscito: riprova con «Salva Lavoro».'
-    case 'no-file': return 'Scegli un file con «Salva Lavoro» per attivare il salvataggio automatico.'
-    case 'local': return desktop ? null : 'Il browser può cancellare la sua copia con i dati di navigazione: scarica il file con «Salva Lavoro».'
+    case 'paused': return t('save.note.paused')
+    case 'error': return t('save.note.error')
+    case 'no-file': return t('save.note.noFile')
+    case 'local': return desktop ? null : t('save.note.browser')
     default: return null
   }
 })

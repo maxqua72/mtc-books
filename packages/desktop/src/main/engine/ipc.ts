@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { IPC, type EngineEvent } from '@mtc/shared'
 import { isTrusted } from '../files.js'
 import { EngineService } from './service.js'
+import { t } from '../i18n.js'
 
 /** Crea il servizio del motore e registra i canali IPC: le chiamate arrivano solo dalla pagina dell'app, gli eventi vanno alla finestra principale */
 export async function setupEngine(getWindow: () => BrowserWindow | null): Promise<EngineService> {
@@ -15,10 +16,10 @@ export async function setupEngine(getWindow: () => BrowserWindow | null): Promis
     pickExecutable: async () => {
       const win = getWindow()
       const options: Electron.OpenDialogOptions = {
-        title: 'Scegli il motore UCI',
+        title: t('engine.pickTitle'),
         properties: ['openFile'],
         filters: process.platform === 'win32'
-          ? [{ name: 'Programmi', extensions: ['exe'] }, { name: 'Tutti i file', extensions: ['*'] }]
+          ? [{ name: t('engine.filterPrograms'), extensions: ['exe'] }, { name: t('engine.filterAll'), extensions: ['*'] }]
           : [],
       }
       const res = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
@@ -29,7 +30,7 @@ export async function setupEngine(getWindow: () => BrowserWindow | null): Promis
 
   ipcMain.handle(IPC.engineCall, async (event, method: unknown, args: unknown) => {
     if (!isTrusted(event) || typeof method !== 'string' || !Array.isArray(args)) {
-      return { ok: false, message: 'Richiesta non valida.' }
+      return { ok: false, message: t('common.invalidRequest') }
     }
     return service.call(method, args)
   })

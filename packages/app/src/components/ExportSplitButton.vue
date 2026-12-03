@@ -1,17 +1,17 @@
 <template>
   <!-- Web: il PDF si fa solo con l'app desktop. Un pulsante unico, senza la scelta capitolo/libro che non porterebbe
        a niente, con l'etichetta che lo dice prima del clic; il clic spiega come fare e porta allo scaricamento -->
-  <button v-if="!pdfAvailable" @click="showPdfDesktopNotice()" v-tooltip.desc="'Il PDF si crea con l’app desktop di MTC Books'"
+  <button v-if="!pdfAvailable" @click="showPdfDesktopNotice()" v-tooltip.desc="t('export.desktopOnly')"
     class="mr-2 px-3 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded shadow transition cursor-pointer active:bg-blue-800 inline-flex items-center gap-2">
-    Esporta PDF
-    <span class="px-1.5 py-px rounded bg-white/20 text-[10px] font-semibold uppercase tracking-wide">Desktop</span>
+    {{ t('export.pdf') }}
+    <span class="px-1.5 py-px rounded bg-white/20 text-[10px] font-semibold uppercase tracking-wide">{{ t('export.desktopBadge') }}</span>
   </button>
 
   <!-- Split button persistente: la voce del menu esporta subito e diventa l'azione del pulsante principale -->
   <div v-else class="relative inline-flex items-center" v-click-outside="close">
     <button @click="execute"
       class="px-4 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-l shadow transition cursor-pointer border-r border-blue-700 active:bg-blue-800">
-      {{ current.label }}
+      {{ t(current.label) }}
     </button>
 
     <button @click="isOpen = !isOpen"
@@ -28,8 +28,8 @@
       <button v-for="m in MODES" :key="m.id" @click="select(m.id)"
         class="w-full text-left px-4 py-2 text-xs text-neutral-700 hover:bg-neutral-50 flex items-center justify-between cursor-pointer">
         <div class="flex flex-col">
-          <span class="font-semibold text-blue-700">{{ m.label }}</span>
-          <span class="text-[10px] text-neutral-400 font-normal">{{ m.hint }}</span>
+          <span class="font-semibold text-blue-700">{{ t(m.label) }}</span>
+          <span class="text-[10px] text-neutral-400 font-normal">{{ t(m.hint) }}</span>
         </div>
         <svg v-if="mode === m.id" class="w-3 h-3 text-blue-600 shrink-0 ml-2" fill="currentColor" viewBox="0 0 20 20">
           <path fill-rule="evenodd"
@@ -48,14 +48,15 @@ import { vClickOutside } from '../directives/clickOutside'
 import { vTooltip } from '../directives/tooltip'
 import { capabilities } from '../platform'
 import { showPdfDesktopNotice } from '../platform/pdfNotice'
+import { t, type UiKey } from '../i18n'
 
 const pdfAvailable = capabilities.localPdf || capabilities.cloudPdf
 
 type ExportMode = 'chapter-server' | 'book-server'
 
-const MODES: { id: ExportMode; label: string; hint: string }[] = [
-  { id: 'chapter-server', label: 'Esporta Capitolo (PDF)', hint: 'Solo la sezione aperta' },
-  { id: 'book-server', label: 'Esporta Libro (PDF)', hint: 'Tutte le sezioni, con l\'indice aggiornato' },
+const MODES: { id: ExportMode; label: UiKey; hint: UiKey }[] = [
+  { id: 'chapter-server', label: 'export.chapter', hint: 'export.chapterHint' },
+  { id: 'book-server', label: 'export.book', hint: 'export.bookHint' },
 ]
 
 const store = useChessBookStore()

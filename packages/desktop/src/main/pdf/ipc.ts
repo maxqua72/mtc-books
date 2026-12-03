@@ -7,24 +7,25 @@ import { isTrusted } from '../files.js'
 import { createDesktopPdfEngine } from './engine.js'
 import { PdfCancelled, beginExport, cancelActiveExports } from './electronRenderer.js'
 import { parseBook, parseChapter } from './validate.js'
+import { t } from '../i18n.js'
 
 let busy = false
 
 const slug = (title: string) => title.toLowerCase().replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, '_') || 'libro'
 
 async function runExport(event: IpcMainInvokeEvent, kind: 'chapter' | 'book', raw: unknown): Promise<PdfExportResult> {
-  if (!isTrusted(event)) throw new Error('Richiesta non valida.')
-  if (busy) throw new Error('Un\'esportazione è già in corso.')
+  if (!isTrusted(event)) throw new Error(t('common.invalidRequest'))
+  if (busy) throw new Error(t('desktop.pdf.busy'))
 
   const chapter = kind === 'chapter' ? parseChapter(raw) : null
   const book = kind === 'book' ? parseBook(raw) : null
-  if (!chapter && !book) throw new Error('Dati di esportazione non validi.')
+  if (!chapter && !book) throw new Error(t('desktop.pdf.invalidData'))
 
   const win = BrowserWindow.fromWebContents(event.sender)
   const base = slug(chapter ? chapter.title : book!.bookTitle)
   const options = {
-    title: 'Salva PDF',
-    defaultPath: path.join(app.getPath('documents'), kind === 'chapter' ? `${base}.pdf` : `${base}_completo.pdf`),
+    title: t('desktop.pdf.saveTitle'),
+    defaultPath: path.join(app.getPath('documents'), kind === 'chapter' ? `${base}.pdf` : `${base}_${t('desktop.pdf.bookSuffix')}.pdf`),
     filters: [{ name: 'PDF', extensions: ['pdf'] }],
   }
   const dlg = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)

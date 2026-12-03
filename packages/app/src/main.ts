@@ -10,11 +10,12 @@ import './assets/styles/tooltip.css'
 import './assets/styles/tour.css'
 import App from './App.vue'
 import { useThemeStore } from './stores/themeStore'
+import { initLanguages } from './i18n/settings'
 
 
 const app = createApp(App)
 const pinia = createPinia()
 
 app.use(pinia)
-// Il tema si legge da IndexedDB prima del montaggio: così non si vede il passaggio da uno stile all'altro
-useThemeStore(pinia).init().finally(() => app.mount('#app'))
+// Tema e lingua si leggono da IndexedDB prima del montaggio: così non si vede il passaggio da uno stile o una lingua all'altra
+Promise.all([useThemeStore(pinia).init(), initLanguages()]).finally(() => app.mount('#app'))

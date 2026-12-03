@@ -15,7 +15,7 @@
 
       <!-- Colonna Sinistra: Organizzatore dei capitoli (ridotta, resta una striscia che la riapre) -->
       <BookOrganizer />
-      <PanelStrip v-if="collapsedPanels.sections" side="left" icon="fa-list-ul" label="Mostra le sezioni"
+      <PanelStrip v-if="collapsedPanels.sections" side="left" icon="fa-list-ul" :label="t('panels.showSections')"
         @expand="setPanelCollapsed('sections', false)" />
 
       <!-- Colonna Centrale: Editor del Libro -->
@@ -31,15 +31,15 @@
         class="th-right w-[460px] bg-white border-l border-neutral-200 pt-2 pb-6 px-3 flex flex-col items-center justify-start overflow-y-auto overflow-x-hidden shrink-0 no-print">
         <!-- Riga dei comandi della colonna, larga come la scacchiera: c'è posto per altri pulsanti -->
         <div class="w-[400px] h-7 mb-2 flex items-center gap-1 shrink-0">
-          <button @click="setPanelCollapsed('board', true)" aria-label="Nascondi la scacchiera"
+          <button @click="setPanelCollapsed('board', true)" :aria-label="t('panels.hideBoard')"
             class="w-7 h-7 flex items-center justify-center text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition cursor-pointer"
-            v-tooltip="'Nascondi la scacchiera'">
+            v-tooltip="t('panels.hideBoard')">
             <i class="fa-solid fa-angles-right text-xs"></i>
           </button>
         </div>
         <ChessboardController />
       </aside>
-      <PanelStrip v-if="collapsedPanels.board" side="right" icon="fa-chess-board" label="Mostra la scacchiera"
+      <PanelStrip v-if="collapsedPanels.board" side="right" icon="fa-chess-board" :label="t('panels.showBoard')"
         @expand="setPanelCollapsed('board', false)" />
 
     </div>
@@ -47,15 +47,14 @@
     <div v-if="!hasWriteLock"
       class="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-xl border border-neutral-200 shadow-xl max-w-md w-full p-6 space-y-4">
-        <h3 class="text-lg font-semibold text-neutral-900">MTC Books è già aperto in un'altra scheda</h3>
+        <h3 class="text-lg font-semibold text-neutral-900">{{ t('app.otherTab.title') }}</h3>
         <p class="text-sm text-neutral-600">
-          Lavorare su due schede contemporaneamente farebbe sovrascrivere il salvataggio dell'una all'altra.
-          Chiudi questa scheda, oppure usa questa e l'altra smetterà di salvare.
+          {{ t('app.otherTab.body') }}
         </p>
         <div class="flex justify-end">
           <button @click="takeOverThisTab"
             class="bg-neutral-900 text-white px-4 py-2 text-sm font-medium rounded-lg hover:bg-neutral-800 transition cursor-pointer">
-            Usa questa scheda
+            {{ t('app.otherTab.useThis') }}
           </button>
         </div>
       </div>
@@ -81,6 +80,7 @@ import { useFileAutosave } from './composables/useFileAutosave'
 import PanelStrip from './components/PanelStrip.vue'
 import { collapsedPanels, setPanelCollapsed } from './utils/panelPreference'
 import { vTooltip } from './directives/tooltip'
+import { t } from './i18n'
 
 const bookStore = useChessBookStore()
 const treeStore = useChessTreeStore()
@@ -146,7 +146,7 @@ async function saveNow(): Promise<void> {
       console.error('[autosave]', e)
       if ((e as DOMException)?.name === 'QuotaExceededError' && !quotaWarned) {
         quotaWarned = true
-        alert('Spazio del browser esaurito: il lavoro non viene più salvato automaticamente. Usa «Salva Lavoro» per scaricare il file .mtcbook.')
+        alert(t('app.storageFull'))
       }
       retryDelay = Math.min(RETRY_MAX_DELAY, (retryDelay || 1000) * 2)
     }

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { DEFAULT_ENGINE_PREFS, type EnginePrefs, type SearchMode } from '@mtc/shared'
 import { writeAtomic } from '../fsUtil.js'
+import { t } from '../i18nText.js'
 
 export interface StoredProfile {
   id: string
@@ -32,16 +33,16 @@ export const cleanText = (v: unknown, max: number): string =>
 /** strict: lancia se non valido (richieste dalla pagina). Altrimenti scarta ciò che non va (file salvato). */
 export function cleanArgs(v: unknown, strict = false): string[] {
   if (v === undefined || v === null) return []
-  if (!Array.isArray(v)) { if (strict) throw new Error('Argomenti non validi.'); return [] }
+  if (!Array.isArray(v)) { if (strict) throw new Error(t('engine.err.badArgs')); return [] }
   const out: string[] = []
   for (const a of v) {
     if (typeof a !== 'string' || a.length > 500 || /[\x00\r\n]/.test(a)) {
-      if (strict) throw new Error('Argomento non valido.')
+      if (strict) throw new Error(t('engine.err.badArg'))
       continue
     }
     out.push(a)
   }
-  if (out.length > 20) { if (strict) throw new Error('Troppi argomenti.'); return out.slice(0, 20) }
+  if (out.length > 20) { if (strict) throw new Error(t('engine.err.tooManyArgs')); return out.slice(0, 20) }
   return out
 }
 

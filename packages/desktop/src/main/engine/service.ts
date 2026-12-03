@@ -9,6 +9,7 @@ import { detectEngines } from './detect.js'
 import { EngineManager, type LaunchSpec } from './engineManager.js'
 import { MAX_PROFILES, SettingsStore, cleanArgs, cleanPrefs, cleanText, type StoredProfile } from './settingsStore.js'
 import os from 'node:os'
+import { t } from '../i18nText.js'
 
 export interface EngineServiceDeps {
   userDataDir: string
@@ -19,11 +20,11 @@ export interface EngineServiceDeps {
 
 const ok = <T>(value: T): EngineResult<T> => ({ ok: true, value })
 const str = (x: unknown): string => {
-  if (typeof x !== 'string') throw new Error('Richiesta non valida.')
+  if (typeof x !== 'string') throw new Error(t('common.invalidRequest'))
   return x
 }
 const obj = (x: unknown): Record<string, unknown> => {
-  if (!x || typeof x !== 'object' || Array.isArray(x)) throw new Error('Richiesta non valida.')
+  if (!x || typeof x !== 'object' || Array.isArray(x)) throw new Error(t('common.invalidRequest'))
   return x as Record<string, unknown>
 }
 
@@ -85,8 +86,8 @@ export class EngineService {
   // --- Profili ---
   private async registerProfile(filePath: string, args: string[]): Promise<EngineProfile> {
     const info = await stat(filePath).catch(() => null)
-    if (!info?.isFile()) throw new Error('Il file indicato non esiste.')
-    if (this.settings.data.profiles.length >= MAX_PROFILES) throw new Error('Troppi profili configurati.')
+    if (!info?.isFile()) throw new Error(t('engine.err.fileNotFound'))
+    if (this.settings.data.profiles.length >= MAX_PROFILES) throw new Error(t('engine.err.tooManyProfiles'))
 
     // Prova a motore separato: handshake completo, poi si chiude
     const probe = new EngineManager({ onState() {}, onOptions() {}, onUpdate() {}, onFinished() {} })
@@ -94,7 +95,7 @@ export class EngineService {
     const st = probe.getState()
     await probe.stop()
     if (st.status !== 'ready') {
-      throw new Error(`${st.error?.message ?? 'Il programma non risponde come un motore UCI.'} Se il motore richiede argomenti di avvio, indicali nel profilo.`)
+      throw new Error(t('engine.err.notUciHint', { message: st.error?.message ?? t('engine.err.notUci') }))
     }
 
     const profile: StoredProfile = {
@@ -129,16 +130,16 @@ export class EngineService {
 
   private async addDetected(token: string, args: unknown): Promise<EngineProfile> {
     const file = this.detected.get(token)
-    if (!file) throw new Error('Motore non più disponibile: ripeti la ricerca.')
+    if (!file) throw new Error(t('engine.err.searchAgain'))
     return this.registerProfile(file, cleanArgs(args, true))
   }
 
   private async updateProfile(id: string, patch: Record<string, unknown>) {
     const p = this.settings.data.profiles.find((x) => x.id === id)
-    if (!p) throw new Error('Profilo non trovato.')
+    if (!p) throw new Error(t('engine.err.profileNotFound'))
     if (patch.name !== undefined) {
       const name = cleanText(patch.name, 100)
-      if (!name) throw new Error('Il nome non può essere vuoto.')
+      if (!name) throw new Error(t('engine.err.emptyName'))
       p.name = name
     }
     if (patch.args !== undefined) p.args = cleanArgs(patch.args, true)
@@ -148,7 +149,7 @@ export class EngineService {
 
   private async removeProfile(id: string) {
     const { data } = this.settings
-    if (!data.profiles.some((p) => p.id === id)) throw new Error('Profilo non trovato.')
+    if (!data.profiles.some((p) => p.id === id)) throw new Error(t('engine.err.profileNotFound'))
     if (data.activeProfileId === id) await this.manager.stop()
     data.profiles = data.profiles.filter((p) => p.id !== id)
     if (data.activeProfileId === id) data.activeProfileId = data.profiles[0]?.id ?? null
@@ -159,7 +160,7 @@ export class EngineService {
 
   private async setActiveProfile(id: string) {
     const { data } = this.settings
-    if (!data.profiles.some((p) => p.id === id)) throw new Error('Profilo non trovato.')
+    if (!data.profiles.some((p) => p.id === id)) throw new Error(t('engine.err.profileNotFound'))
     if (data.activeProfileId === id) return
     await this.manager.stop() // un solo motore per volta
     data.activeProfileId = id
@@ -175,15 +176,15 @@ export class EngineService {
 
   private async enable() {
     const p = this.active()
-    if (!p) throw new Error('Nessun motore configurato.')
+    if (!p) throw new Error(t('engine.err.noEngine'))
     await this.manager.start(this.spec(p))
     const st = this.manager.getState()
-    if (st.status !== 'ready') throw new Error(st.error?.message ?? 'Avvio non riuscito.')
+    if (st.status !== 'ready') throw new Error(st.error?.message ?? t('engine.err.startFailed'))
   }
 
   private async setOption(name: string, value: string) {
     const p = this.active()
-    if (!p) throw new Error('Nessun motore configurato.')
+    if (!p) throw new Error(t('engine.err.noEngine'))
     const applied = await this.manager.setOption(name, value)
     const opt = this.manager.getOptions().find((o) => o.name.toLowerCase() === name.toLowerCase())
     const key = opt?.name ?? name
@@ -223,7 +224,7 @@ export class EngineService {
         case 'setPrefs': await this.setPrefs(obj(args[0])); return ok(undefined)
         case 'analyze': this.manager.analyze(obj(args[0]) as unknown as AnalysisRequest); return ok(undefined)
         case 'stopAnalysis': this.manager.stopAnalysis(); return ok(undefined)
-        default: return { ok: false, message: 'Metodo sconosciuto.' }
+        default: return { ok: false, message: t('engine.err.unknownMethod') }
       }
     } catch (e) {
       return { ok: false, message: e instanceof Error ? e.message : String(e) }
