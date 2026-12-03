@@ -21,7 +21,7 @@
           <span
             :ref="(el) => { if (el) { commentRefs[nodes[0].id] = el as HTMLElement; applyEditable(el as HTMLElement); refreshRefs(el as HTMLElement) } }"
             contenteditable="true" class="comment-editable-text" v-once v-html="safeComment(nodes[0].comment)"
-            data-placeholder="Inserisci commento..." @blur="onCommentBlur(nodes[0].id, $event)"
+            :data-placeholder="t('moves.commentPlaceholder')" @blur="onCommentBlur(nodes[0].id, $event)"
             @keydown.enter="handleEnter" @paste="handlePaste" @keydown.stop @click="onCommentClick"
             @input="onCommentInput" @copy="onCommentCopy" @cut="onCommentCopy"></span>
         </div>
@@ -40,7 +40,7 @@
 
         <!-- Anteprima di «Inserisci Diagramma»: il blocco si dividerà qui, dopo mossa, commento e alternative -->
         <div v-if="bookStore.diagramPreviewSplitAt === nodes[0].id" class="pgn-insert-marker" contenteditable="false">
-          Il diagramma andrà qui: il blocco verrà diviso
+          {{ t('moves.diagramHere') }}
         </div>
 
         <!-- 4. RISPOSTA CONSECUTIVA -->
@@ -64,6 +64,7 @@ import { refreshDiagramRefs } from '../utils/diagramRefs'
 import { requestGoToDiagram } from '../composables/useGoToDiagram'
 import { FIGURINES, findPieceLetters } from '../utils/figurines'
 import { applyFigurines, plainFigurineHtml, selectionPlainText } from '../utils/figurines'
+import { t } from '../i18n'
 
 
 

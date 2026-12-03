@@ -6,9 +6,9 @@
       <div class="flex flex-wrap items-center gap-2">
         <button class="cv-btn" @click="fileInput?.click()">
           <i class="fa-solid fa-image"></i>
-          {{ imageUrl ? 'Cambia immagine' : 'Scegli immagine' }}
+          {{ imageUrl ? t('cover.changeImage') : t('cover.chooseImage') }}
         </button>
-        <button v-if="imageUrl" class="cv-btn" v-tooltip="'Rimuovi immagine'" @click="emit('remove-image')">
+        <button v-if="imageUrl" class="cv-btn" v-tooltip="t('cover.removeImage')" @click="emit('remove-image')">
           <i class="fa-solid fa-trash"></i>
         </button>
         <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"
@@ -17,25 +17,25 @@
         <span class="w-px h-6 bg-neutral-200 mx-1"></span>
 
         <button class="cv-btn" @click="addText">
-          <i class="fa-solid fa-font"></i> Aggiungi testo
+          <i class="fa-solid fa-font"></i> {{ t('cover.addText') }}
         </button>
 
         <span class="ml-auto text-[11px] text-neutral-400">
-          Trascina per spostare · doppio clic per modificare · Canc per eliminare
+          {{ t('cover.help') }}
         </span>
       </div>
 
       <!-- Inquadratura dell'immagine -->
       <div v-if="cover.image && imageUrl" class="flex flex-wrap items-center gap-4 text-xs text-neutral-600">
-        <label class="flex items-center gap-2">Zoom
+        <label class="flex items-center gap-2">{{ t('cover.zoom') }}
           <input type="range" min="1" max="3" step="0.01" class="w-28"
             :value="cover.image.zoom" @input="updateImage({ zoom: Number(val($event)) })" />
         </label>
-        <label class="flex items-center gap-2">Orizzontale
+        <label class="flex items-center gap-2">{{ t('cover.horizontal') }}
           <input type="range" min="0" max="100" step="1" class="w-28"
             :value="cover.image.x" @input="updateImage({ x: Number(val($event)) })" />
         </label>
-        <label class="flex items-center gap-2">Verticale
+        <label class="flex items-center gap-2">{{ t('cover.vertical') }}
           <input type="range" min="0" max="100" step="1" class="w-28"
             :value="cover.image.y" @input="updateImage({ y: Number(val($event)) })" />
         </label>
@@ -48,32 +48,32 @@
           <option v-for="(f, key) in COVER_FONTS" :key="key" :value="key">{{ f.label }}</option>
         </select>
 
-        <label class="flex items-center gap-1 text-neutral-500">pt
+        <label class="flex items-center gap-1 text-neutral-500">{{ t('cover.pt') }}
           <input type="number" min="4" max="300" step="1" class="cv-input w-16"
             :value="selected.fontSize"
             @change="updateSelected({ fontSize: clamp(Number(val($event)) || 4, 4, 300) })" />
         </label>
 
-        <button class="cv-btn" :class="{ active: selected.bold }" v-tooltip="'Grassetto'"
+        <button class="cv-btn" :class="{ active: selected.bold }" v-tooltip="t('cover.bold')"
           @click="updateSelected({ bold: !selected.bold })"><i class="fa-solid fa-bold"></i></button>
-        <button class="cv-btn" :class="{ active: selected.italic }" v-tooltip="'Corsivo'"
+        <button class="cv-btn" :class="{ active: selected.italic }" v-tooltip="t('cover.italic')"
           @click="updateSelected({ italic: !selected.italic })"><i class="fa-solid fa-italic"></i></button>
 
         <span class="w-px h-6 bg-neutral-200 mx-1"></span>
 
-        <button class="cv-btn" :class="{ active: selected.align === 'left' }" v-tooltip="'Allinea a sinistra'"
+        <button class="cv-btn" :class="{ active: selected.align === 'left' }" v-tooltip="t('cover.alignLeft')"
           @click="updateSelected({ align: 'left' })"><i class="fa-solid fa-align-left"></i></button>
-        <button class="cv-btn" :class="{ active: selected.align === 'center' }" v-tooltip="'Centra'"
+        <button class="cv-btn" :class="{ active: selected.align === 'center' }" v-tooltip="t('cover.alignCenter')"
           @click="updateSelected({ align: 'center' })"><i class="fa-solid fa-align-center"></i></button>
-        <button class="cv-btn" :class="{ active: selected.align === 'right' }" v-tooltip="'Allinea a destra'"
+        <button class="cv-btn" :class="{ active: selected.align === 'right' }" v-tooltip="t('cover.alignRight')"
           @click="updateSelected({ align: 'right' })"><i class="fa-solid fa-align-right"></i></button>
 
         <span class="w-px h-6 bg-neutral-200 mx-1"></span>
 
         <input type="color" class="w-8 h-8 p-0 border border-neutral-200 rounded cursor-pointer bg-white"
-          v-tooltip="'Colore'" :value="selected.color" @input="updateSelected({ color: val($event) })" />
+          v-tooltip="t('cover.colour')" :value="selected.color" @input="updateSelected({ color: val($event) })" />
 
-        <button class="cv-btn" v-tooltip="'Elimina testo'" @click="removeText(selected.id)">
+        <button class="cv-btn" v-tooltip="t('cover.deleteText')" @click="removeText(selected.id)">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>
@@ -88,24 +88,24 @@
 
           <img v-if="imageUrl && cover.image" :src="imageUrl" alt="" draggable="false"
             class="cover-image-editor" :style="coverImageStyle(cover.image)" />
-          <div v-else-if="!imageUrl" class="cover-placeholder">Nessuna immagine di sfondo</div>
+          <div v-else-if="!imageUrl" class="cover-placeholder">{{ t('cover.noImage') }}</div>
 
-          <div v-for="t in cover.texts" :key="t.id + (editingId === t.id ? ':edit' : '')"
-            :ref="(el) => setTextRef(t.id, el)"
+          <div v-for="tx in cover.texts" :key="tx.id + (editingId === tx.id ? ':edit' : '')"
+            :ref="(el) => setTextRef(tx.id, el)"
             class="cover-text-editor"
-            :class="{ selected: selectedId === t.id, editing: editingId === t.id }"
-            :style="coverTextStyle(t)"
-            :contenteditable="editingId === t.id"
+            :class="{ selected: selectedId === tx.id, editing: editingId === tx.id }"
+            :style="coverTextStyle(tx)"
+            :contenteditable="editingId === tx.id"
             :spellcheck="false"
-            @pointerdown="onTextPointerDown($event, t)"
+            @pointerdown="onTextPointerDown($event, tx)"
             @pointermove="onTextPointerMove"
             @pointerup="onTextPointerUp"
             @pointercancel="onTextPointerUp"
-            @dblclick="startEdit(t)"
-            @blur="commitEdit(t)"
-            @paste.prevent="onPaste">{{ t.text }}<span v-if="selectedId === t.id && editingId !== t.id"
-              class="resize-handle" title="Larghezza"
-              @pointerdown.stop="onResizeDown($event, t)"
+            @dblclick="startEdit(tx)"
+            @blur="commitEdit(tx)"
+            @paste.prevent="onPaste">{{ tx.text }}<span v-if="selectedId === tx.id && editingId !== tx.id"
+              class="resize-handle" :title="t('cover.width')"
+              @pointerdown.stop="onResizeDown($event, tx)"
               @pointermove="onResizeMove"
               @pointerup="onResizeUp"
               @pointercancel="onResizeUp"></span></div>
@@ -122,6 +122,7 @@ import {
   type BookCover, type CoverTextElement, type CoverFontKey, type CoverImage
 } from '../../utils/cover'
 import { vTooltip } from '../../directives/tooltip'
+import { t } from '../../i18n'
 
 const props = defineProps<{
   imageUrl: string | null

@@ -53,6 +53,7 @@ import { usePgnImportStore } from '../stores/pgnImportStore'
 import type { BoardShape } from '../utils/shapes'
 import type { EditorTool } from '../utils/boardEditor'
 import { capabilities } from '../platform'
+import { t } from '../i18n'
 
 // La barra usa lo store del motore: come il pannello, esiste e si scarica solo nel desktop
 const EngineEvalBar = capabilities.engine ? defineAsyncComponent(() => import('./chessboard/EngineEvalBar.vue')) : null
@@ -240,9 +241,9 @@ const handleManualFenUpdate = (newFen: string) => {
   if (bookStore.isLocked && treeStore.currentTree) return   // sola lettura: la posizione iniziale dell'albero non si cambia
   const result = treeStore.setBoardFen(newFen)
   if (result === 'invalid') {
-    alert('Il FEN inserito non è valido. Verifica la stringa e riprova.')
+    alert(t('board.badFen'))
   } else if (result === 'locked') {
-    alert('La posizione iniziale di questo albero è già fissata: per partire da un’altra posizione crea un nuovo albero.')
+    alert(t('board.startFixed'))
   }
 }
 
@@ -272,7 +273,7 @@ watch([() => treeStore.activeFen, () => treeStore.activeTreeId, fenEditable], ()
 // Nuovo albero che parte dalla posizione corrente (anche da una mossa di un altro albero)
 const newTreeHere = () => {
   if (bookStore.isLocked) return
-  const tree = treeStore.buildTree(`Albero #${treeStore.trees.length + 1}`)
+  const tree = treeStore.buildTree(t('tree.defaultName', { n: treeStore.trees.length + 1 }))
   pgnStore.addTrees([tree], pgnStore.canPlace('after-active') ? 'after-active' : 'cursor')
 }
 </script>

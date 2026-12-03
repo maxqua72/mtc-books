@@ -8,21 +8,21 @@
     <div class="block-header">
       <span class="game-title">
         <i class="fa-solid fa-sitemap"></i>
-        {{ currentTree?.title || 'Albero di mosse' }}
+        {{ currentTree?.title || t('treeBlock.defaultTitle') }}
       </span>
       <button v-if="!locked" @click.stop="insertParagraph('before')" class="action-btn"
-        v-tooltip="'Inserisci un paragrafo sopra'">¶↑</button>
+        v-tooltip="t('treeBlock.paragraphBefore')">¶↑</button>
       <button v-if="!locked" @click.stop="insertParagraph('after')" class="action-btn"
-        v-tooltip="'Inserisci un paragrafo sotto'">¶↓</button>
+        v-tooltip="t('treeBlock.paragraphAfter')">¶↓</button>
       <button v-if="currentTree" @click.stop="copyBlock" class="action-btn"
-        v-tooltip="copied ? 'Copiato' : 'Copia l\'albero (poi Ctrl+V o «Incolla albero»)'">
+        v-tooltip="copied ? t('treeBlock.copied') : t('treeBlock.copy')">
         <i :class="['fa-solid', copied ? 'fa-check' : 'fa-copy']"></i>
       </button>
       <button v-if="currentTree && !locked" @click.stop="cutBlock" class="action-btn"
-        v-tooltip="'Taglia l\'albero (poi Ctrl+V o «Incolla albero»)'">
+        v-tooltip="t('treeBlock.cut')">
         <i class="fa-solid fa-scissors"></i>
       </button>
-      <button v-if="!locked" @click.stop="deleteBlock" class="delete-btn" v-tooltip="'Elimina il blocco albero'">
+      <button v-if="!locked" @click.stop="deleteBlock" class="delete-btn" v-tooltip="t('treeBlock.delete')">
         <i class="fa-solid fa-trash-can"></i>
       </button>
     </div>
@@ -39,12 +39,12 @@
     <div class="block-content" ref="contentEl">
       <!-- Blocco senza albero nello store: non attivabile, nessun albero vuoto creato di nascosto -->
       <div v-if="!currentTree" class="empty-tree-placeholder is-orphan">
-        Albero non trovato. Elimina questo blocco oppure prova ad annullare l'ultima operazione.
+        {{ t('treeBlock.notFound') }}
       </div>
 
       <!-- Albero vuoto: placeholder -->
       <div v-else-if="currentTree.rootNodes.length === 0" class="empty-tree-placeholder">
-        Muovi i pezzi sulla scacchiera per iniziare a registrare le mosse in questo albero...
+        {{ t('treeBlock.empty') }}
       </div>
 
       <!-- Altrimenti avvia il ciclo ricorsivo di notazione -->
@@ -70,6 +70,7 @@ import { writeTreeClipMarker } from '../utils/treeClipboard'
 import { useInsertParagraph } from '../composables/useInsertParagraph'
 import { vTooltip } from '../directives/tooltip'
 import { besideFloatStyle } from '../extensions/FloatAwareHighlight'
+import { t } from '../i18n'
 
 defineOptions({
   name: 'ChessTreeBlockView'
@@ -161,7 +162,7 @@ const cutBlock = () => {
 
 // L'albero resta nello store (diventa orfano e viene ripulito al salvataggio): così Ctrl+Z ripristina anche i dati
 const deleteBlock = () => {
-  if (confirm("Vuoi rimuovere questo albero di mosse e tutta la sua notazione dal documento?")) {
+  if (confirm(t('treeBlock.deleteConfirm'))) {
     props.deleteNode()
   }
 }

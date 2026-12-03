@@ -8,12 +8,13 @@
     </div>
     <button v-if="cancellable" @click="emit('cancel')"
       class="px-4 py-1.5 text-xs font-semibold border border-neutral-300 rounded hover:bg-neutral-100 transition cursor-pointer">
-      Annulla
+      {{ t('common.cancel') }}
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '../i18n'
 defineProps<{ title: string; subtitle: string; cancellable?: boolean }>()
 const emit = defineEmits<{ (e: 'cancel'): void }>()
 </script>

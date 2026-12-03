@@ -2,14 +2,14 @@
 <template>
   <BaseModal :is-open="isOpen" width-class="max-w-xl" labelledby="dictated-moves-title" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
-      <h3 id="dictated-moves-title" class="text-lg font-semibold text-neutral-900">Converti mosse</h3>
-      <button @click="emit('close')" aria-label="Chiudi"
+      <h3 id="dictated-moves-title" class="text-lg font-semibold text-neutral-900">{{ t('dictated.title') }}</h3>
+      <button @click="emit('close')" :aria-label="t('common.close')"
         class="text-neutral-400 hover:text-neutral-700 transition p-1 rounded-md hover:bg-neutral-100">✕</button>
     </div>
 
     <div class="px-6 py-4 max-h-[60vh] overflow-y-auto">
       <p class="text-xs text-neutral-500 mb-3">
-        Togli la spunta alle voci da lasciare come sono.
+        {{ t('dictated.hint') }}
       </p>
       <ul class="space-y-2">
         <li v-for="it in items" :key="it.id">
@@ -32,11 +32,11 @@
     <div class="border-t border-neutral-200 px-6 py-3 flex justify-end gap-2">
       <button @click="emit('close')"
         class="px-4 py-2 text-sm font-medium rounded-lg text-neutral-600 hover:bg-neutral-100 transition">
-        Annulla
+        {{ t('common.cancel') }}
       </button>
       <button @click="emit('apply', [...checked])" :disabled="checked.size === 0"
         class="bg-neutral-900 text-white px-4 py-2 text-sm font-medium rounded-lg hover:bg-neutral-800 transition disabled:opacity-40 disabled:cursor-not-allowed">
-        Applica
+        {{ t('dictated.apply') }}
       </button>
     </div>
   </BaseModal>
@@ -47,6 +47,7 @@ import { ref, watch } from 'vue'
 import BaseModal from './BaseModal.vue'
 import { figurinizeHtml } from '../utils/figurines'
 import type { DictatedMoveItem } from '../composables/useConvertDictatedMoves'
+import { t } from '../i18n'
 
 const props = defineProps<{ isOpen: boolean; items: DictatedMoveItem[] }>()
 const emit = defineEmits<{

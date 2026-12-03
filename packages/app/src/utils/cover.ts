@@ -1,6 +1,7 @@
 // Modello, stile e generazione HTML della copertina
 import { newUuid } from './ids'
 import { escapeHtml } from './html'
+import { bt } from '../i18n'
 
 // Formati pagina: unica fonte in pageFormats.ts (qui ri-esportati per chi già li importa da cover)
 export { PAGE_FORMATS_MM, getPageSizeMm, MM_TO_PX } from './pageFormats'
@@ -56,7 +57,7 @@ export const createEmptyCover = (): BookCover => ({ version: 1, image: null, tex
 
 export const createCoverText = (partial: Partial<CoverTextElement> = {}): CoverTextElement => ({
     id: newCoverId(),
-    text: 'Testo',
+    text: bt('book.cover.newText'),   // testo del libro: nella sua lingua
     x: 10,
     y: 10,
     width: 80,
