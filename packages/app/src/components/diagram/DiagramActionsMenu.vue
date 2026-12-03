@@ -21,6 +21,7 @@
 import { computed } from 'vue'
 import type { DiagramSizeLevel } from '../../utils/diagramSizes'
 import { vTooltip } from '../../directives/tooltip'
+import { t } from '../../i18n'
 
 type Align = 'left' | 'center' | 'right'
 
@@ -75,17 +76,17 @@ const alignBtn = (value: Align, title: string, inner: string): MenuButton => ({
   icon: { kind: 'svg', size: 16, inner, linecap: 'round' },
 })
 
-const flipBtn = (): MenuButton => ({ id: 'flip', title: 'Inverti il diagramma (Nero in basso)', active: props.flipped,
+const flipBtn = (): MenuButton => ({ id: 'flip', title: t('diagram.flip'), active: props.flipped,
   run: () => emit('flip'), icon: { kind: 'fa', name: 'fa-arrows-rotate' } })
-const loadBtn = (): MenuButton => ({ id: 'load', title: 'Carica la posizione sulla scacchiera', run: () => emit('loadOnBoard'),
+const loadBtn = (): MenuButton => ({ id: 'load', title: t('diagram.load'), run: () => emit('loadOnBoard'),
   icon: { kind: 'fa', name: 'fa-chess-board' } })
 const paragraphRow = (): MenuButton[] => [
-  { id: 'p-before', title: 'Inserisci un paragrafo sopra', run: () => emit('paragraph', 'before'),
+  { id: 'p-before', title: t('diagram.paragraphBefore'), run: () => emit('paragraph', 'before'),
     icon: { kind: 'text', text: '¶↑' } },
-  { id: 'p-after', title: 'Inserisci un paragrafo sotto', run: () => emit('paragraph', 'after'),
+  { id: 'p-after', title: t('diagram.paragraphAfter'), run: () => emit('paragraph', 'after'),
     icon: { kind: 'text', text: '¶↓' } },
   {
-    id: 'remove', title: 'Elimina diagramma', danger: true, run: () => emit('remove'),
+    id: 'remove', title: t('diagram.remove'), danger: true, run: () => emit('remove'),
     icon: {
       kind: 'svg', size: 16,
       inner: '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />',
@@ -98,7 +99,7 @@ const cellGroups = (): MenuButton[][] => [
   [
     {
       id: 'turn', run: () => emit('turn'), active: props.turnShown,
-      title: props.turnShown ? 'Mostra chi muove: sì (clic per nasconderlo)' : 'Mostra chi muove: no (clic per mostrarlo)',
+      title: props.turnShown ? t('diagram.turnShown') : t('diagram.turnHidden'),
       icon: { kind: 'svg', size: 14, inner: '<circle cx="12" cy="12" r="8" />' },
     },
     flipBtn(),
@@ -111,31 +112,31 @@ const cellGroups = (): MenuButton[][] => [
 const groups = computed<MenuButton[][]>(() => props.variant === 'cell' ? cellGroups() : [
   // Riga 1: dimensione
   [
-    sizeBtn('small', 'Dimensione piccola', 14, '<rect x="6" y="6" width="12" height="12" rx="1" />'),
-    sizeBtn('medium', 'Dimensione media', 16, '<rect x="4" y="4" width="16" height="16" rx="2" />'),
-    sizeBtn('large', 'Dimensione grande', 18, '<rect x="2" y="2" width="20" height="20" rx="2" />'),
+    sizeBtn('small', t('diagram.sizeSmall'), 14, '<rect x="6" y="6" width="12" height="12" rx="1" />'),
+    sizeBtn('medium', t('diagram.sizeMedium'), 16, '<rect x="4" y="4" width="16" height="16" rx="2" />'),
+    sizeBtn('large', t('diagram.sizeLarge'), 18, '<rect x="2" y="2" width="20" height="20" rx="2" />'),
   ],
   // Riga 2: allineamento (assente a due colonne, dove il diagramma è sempre centrato)
   ...(props.showAlign ? [[
-    alignBtn('left', 'A sinistra: il testo scorre accanto',
+    alignBtn('left', t('diagram.alignLeft'),
       '<rect x="3" y="3" width="8" height="8" rx="1" /><path d="M15 5h6M15 9h6M3 15h18M3 19h18" />'),
-    alignBtn('center', 'Al centro',
+    alignBtn('center', t('diagram.alignCenter'),
       '<rect x="8" y="3" width="8" height="8" rx="1" /><path d="M3 15h18M3 19h18" />'),
-    alignBtn('right', 'A destra: il testo scorre accanto',
+    alignBtn('right', t('diagram.alignRight'),
       '<rect x="13" y="3" width="8" height="8" rx="1" /><path d="M3 5h6M3 9h6M3 15h18M3 19h18" />'),
   ]] : []),
   // Riga 2b: fila di due diagrammi con il precedente (solo se c'è un diagramma subito prima)
   ...(props.showAlign && props.pairState !== 'none' ? [[
     {
       id: 'pair', active: props.pairState === 'done', run: () => emit('pair'),
-      title: 'Affianca al diagramma precedente: il precedente a sinistra, questo a destra, con la stessa dimensione',
+      title: t('diagram.pair'),
       icon: { kind: 'svg' as const, size: 16, inner: '<rect x="2" y="6" width="9" height="9" rx="1" /><rect x="13" y="6" width="9" height="9" rx="1" />' },
     },
   ]] : []),
   // Riga 3: didascalia, inversione, scacchiera
   [
     {
-      id: 'caption', title: 'Modifica didascalia (Invio per confermare)', active: props.captionActive,
+      id: 'caption', title: t('diagram.caption'), active: props.captionActive,
       run: () => emit('editCaption'),
       icon: {
         kind: 'svg', size: 15, linecap: 'round', linejoin: 'round',
@@ -147,7 +148,7 @@ const groups = computed<MenuButton[][]>(() => props.variant === 'cell' ? cellGro
   ],
   // Riga 3b: stile (numerazione, tratto, coordinate)
   [
-    { id: 'style', title: 'Stile del diagramma: numero, tratto, coordinate', run: () => emit('style'),
+    { id: 'style', title: t('diagram.style'), run: () => emit('style'),
       icon: { kind: 'fa', name: 'fa-sliders' } },
   ],
   // Riga 4: paragrafi attorno al blocco, eliminazione

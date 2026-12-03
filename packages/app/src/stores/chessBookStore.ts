@@ -1,6 +1,7 @@
 // Store del libro: metadati, sezioni, sezione attiva, numerazione e sezioni generate, salvataggio locale. Vedi docs/architettura.md
 import { defineStore } from 'pinia'
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, nextTick, watch } from 'vue'
+import { bookLanguage, btIn, uiLanguage } from '../i18n'
 import { db, putAsset, getAsset, saveFullStateToIndexedDB } from '../db'
 import { createEmptyCover, normalizeCover } from '../utils/cover'
 import { extractTreeIds } from '../utils/html'
@@ -47,6 +48,8 @@ export const useChessBookStore = defineStore('chessBook', () => {
 
     // --- Struttura del libro ---
     const metadata = ref<BookMetadata>(defaultMetadata())
+    // I testi stampati (bt) seguono la lingua del libro aperto
+    watch(() => metadata.value.language, code => { bookLanguage.value = code ?? 'it' }, { immediate: true, flush: 'sync' })
     const sectionIndex = ref<SectionIndexItem[]>([])
     const activeSectionId = ref<string | null>(null)
     // HTML della sola sezione aperta nell'editor
@@ -266,9 +269,11 @@ export const useChessBookStore = defineStore('chessBook', () => {
         sectionIndex.value = []
         useChessTreeStore().setChapterTrees([])
 
-        metadata.value = { ...defaultMetadata(), title, author }
+        // Un libro nuovo nasce nella lingua dell'interfaccia; l'italiano non si scrive (è il valore predefinito)
+        const language = uiLanguage.value
+        metadata.value = { ...defaultMetadata(), title, author, ...(language !== 'it' ? { language } : {}) }
 
-        const firstId = createNewSection('Capitolo 1', 'chapter')
+        const firstId = createNewSection(btIn(language, 'book.section.chapter', { n: 1 }), 'chapter')
         await changeActiveSection(firstId)
         isBookLoaded.value = true
         fileState.resetFileBaseline(true)   // mai salvato su file

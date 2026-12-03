@@ -14,6 +14,7 @@ import { computed } from 'vue'
 import { nodeViewProps, NodeViewWrapper } from '@tiptap/vue-3'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { goToDiagram } from '../composables/useGoToDiagram'
+import { t } from '../i18n'
 
 const props = defineProps(nodeViewProps)
 const store = useChessBookStore()
@@ -22,8 +23,8 @@ const info = computed(() => store.diagramLabels.get(props.node.attrs.targetId))
 const label = computed(() => info.value?.label ?? '?')
 const title = computed(() =>
   info.value
-    ? `Ctrl+clic per andare al diagramma ${info.value.label}${info.value.caption ? ' — ' + info.value.caption : ''}`
-    : 'Diagramma non trovato o senza numero: il riferimento è orfano'
+    ? t('ref.goTo', { label: info.value.label, caption: info.value.caption ? ' — ' + info.value.caption : '' })
+    : t('ref.orphan')
 )
 
 // Clic semplice = seleziona il riferimento (si può cancellare con Backspace); Ctrl/Cmd+clic = vai al diagramma

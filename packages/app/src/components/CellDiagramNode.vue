@@ -4,7 +4,7 @@
     <div class="diagram-card">
       <div class="board-wrapper" contenteditable="false">
         <div v-if="turnShown" class="turn-indicator" :class="activeColor"
-          :title="activeColor === 'white' ? 'Mossa al Bianco' : 'Mossa al Nero'"></div>
+          :title="activeColor === 'white' ? t('diagram.whiteToMove') : t('diagram.blackToMove')"></div>
 
         <DiagramActionsMenu v-if="!store.isLocked" variant="cell" :flipped="flipped" :turn-shown="turnShown"
           @flip="toggleFlip" @turn="toggleTurnShown" @load-on-board="loadOnBoard"
@@ -29,6 +29,7 @@ import { resolveDiagramStyle, turnAtTop } from '../utils/diagramStyle'
 import { useInsertParagraph } from '../composables/useInsertParagraph'
 import DiagramActionsMenu from './diagram/DiagramActionsMenu.vue'
 import ShapesOverlay from './diagram/ShapesOverlay.vue'
+import { t } from '../i18n'
 
 const store = useChessBookStore()
 const treeStore = useChessTreeStore()
@@ -63,7 +64,7 @@ const boardString = computed(() => fenToBoardString(props.node.attrs.fen, flippe
 const loadOnBoard = () => {
   const fen = props.node.attrs.fen as string
   if (!isLegalFen(fen)) {
-    alert('La posizione di questo diagramma non è una posizione legale: impossibile caricarla.')
+    alert(t('diagram.illegal'))
     return
   }
   treeStore.deactivateTree()

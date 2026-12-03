@@ -5,10 +5,10 @@
         <div class="p-4 border-b border-neutral-100 space-y-1">
             <!-- Prima riga: etichetta e, sul bordo destro della colonna, il pulsante che la riduce -->
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Progetto Attivo</h2>
-                <button @click="setPanelCollapsed('sections', true)" aria-label="Nascondi le sezioni"
+                <h2 class="text-xs font-bold text-neutral-400 uppercase tracking-wider">{{ t('organizer.activeProject') }}</h2>
+                <button @click="setPanelCollapsed('sections', true)" :aria-label="t('panels.hideSections')"
                     class="w-7 h-7 -my-1.5 -mr-2 flex items-center justify-center text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition shrink-0 cursor-pointer"
-                    v-tooltip="'Nascondi le sezioni'">
+                    v-tooltip="t('panels.hideSections')">
                     <!-- Stessa misura della freccia sopra la scacchiera e di quelle delle strisce -->
                     <i class="fa-solid fa-angles-left text-xs"></i>
                 </button>
@@ -20,13 +20,13 @@
                         {{ store.metadata.title }}
                     </div>
                     <div class="text-[11px] text-neutral-400 font-medium truncate">
-                        di {{ store.metadata.author }}
+                        {{ t('organizer.byAuthor', { author: store.metadata.author }) }}
                     </div>
                 </div>
 
                 <button @click="isPropsOpen = true" data-tour="properties"
                     class="w-8 h-8 flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition shrink-0"
-                    v-tooltip="'Proprietà Libro'">
+                    v-tooltip="t('organizer.properties')">
                     <i class="fa-solid fa-gear"></i>
                 </button>
             </div>
@@ -47,23 +47,23 @@
         <div class="p-3 border-t border-neutral-100 space-y-1">
             <button @click="addSection('chapter')" :disabled="locked"
                 class="w-full py-2 px-3 border border-neutral-200 hover:border-neutral-900 rounded-lg text-xs font-bold text-neutral-700 transition flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-neutral-200">
-                <i class="fa-solid fa-plus text-[10px]"></i> Nuovo Capitolo
+                <i class="fa-solid fa-plus text-[10px]"></i> {{ t('organizer.newChapter') }}
             </button>
             <div class="flex gap-1">
                 <button @click="addSection('cover')" :disabled="locked"
                     class="flex-1 py-1.5 border border-neutral-200 text-[10px] font-bold text-neutral-600 rounded hover:bg-neutral-50 flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
-                    <i class="fa-solid fa-book-open text-[10px] text-neutral-500"></i> Copertina
+                    <i class="fa-solid fa-book-open text-[10px] text-neutral-500"></i> {{ t('organizer.cover') }}
                 </button>
                 <button @click="addSection('index')" :disabled="locked"
                     class="flex-1 py-1.5 border border-neutral-200 text-[10px] font-bold text-neutral-600 rounded hover:bg-neutral-50 flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
-                    <i class="fa-solid fa-list-ol text-[10px] text-neutral-500"></i> Indice
+                    <i class="fa-solid fa-list-ol text-[10px] text-neutral-500"></i> {{ t('organizer.index') }}
                 </button>
                 <!-- Altre sezioni: il menu si apre verso l'alto, sopra i pulsanti -->
                 <div class="relative flex-1 flex">
                     <button @click="moreOpen = !moreOpen" :disabled="locked" aria-haspopup="menu" :aria-expanded="moreOpen"
-                        v-tooltip.desc="'Sezioni senza numero, prima o dopo i capitoli: testi, legenda, indici'"
+                        v-tooltip.desc="t('organizer.moreHint')"
                         class="flex-1 py-1.5 border border-neutral-200 text-[10px] font-bold text-neutral-600 rounded hover:bg-neutral-50 flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
-                        <i class="fa-solid fa-plus text-[10px] text-neutral-500"></i> Altro
+                        <i class="fa-solid fa-plus text-[10px] text-neutral-500"></i> {{ t('organizer.more') }}
                     </button>
                     <template v-if="moreOpen">
                         <div class="fixed inset-0 z-[60]" @click="moreOpen = false"></div>
@@ -74,8 +74,8 @@
                                 class="w-full text-left px-3 py-1.5 hover:bg-neutral-100 flex items-start gap-2">
                                 <i :class="item.icon" class="text-[11px] text-neutral-500 mt-0.5 w-3.5 text-center"></i>
                                 <span>
-                                    <span class="block text-xs font-medium text-neutral-800">{{ item.label }}</span>
-                                    <span class="block text-[11px] text-neutral-400">{{ item.hint }}</span>
+                                    <span class="block text-xs font-medium text-neutral-800">{{ t(item.label) }}</span>
+                                    <span class="block text-[11px] text-neutral-400">{{ t(item.hint) }}</span>
                                 </span>
                             </button>
                         </div>
@@ -102,6 +102,7 @@ import SectionListItem from './SectionListItem.vue'
 import ChapterOptionsModal from './ChapterOptionsModal.vue'
 import { vTooltip } from '../directives/tooltip'
 import { collapsedPanels, setPanelCollapsed } from '../utils/panelPreference'
+import { bt, t, type UiKey } from '../i18n'
 const optionsSectionId = ref<string | null>(null)
 
 const store = useChessBookStore()
@@ -117,20 +118,21 @@ const handleSectionClick = async (id: string) => {
 
 const addSection = (type: SectionType, place: 'front' | 'back' = 'front') => {
     if (locked.value) return
+    // Nomi iniziali delle sezioni: sono testi del libro, nella sua lingua
     const titles: Record<SectionType, string> = {
-        cover: 'Copertina',
-        index: 'Indice Generale',
-        chapter: `Capitolo ${store.sectionIndex.filter(s => s.type === 'chapter').length + 1}`,
-        text: 'Nuova sezione',
-        symbols: 'Legenda dei simboli',
-        games: 'Indice delle partite',
-        players: 'Indice dei giocatori',
-        backcover: 'Quarta di copertina',
+        cover: bt('book.section.cover'),
+        index: bt('book.section.index'),
+        chapter: bt('book.section.chapter', { n: store.sectionIndex.filter(s => s.type === 'chapter').length + 1 }),
+        text: bt('book.section.text'),
+        symbols: bt('book.section.symbols'),
+        games: bt('book.section.games'),
+        players: bt('book.section.players'),
+        backcover: bt('book.section.backcover'),
     }
 
     const existing = store.sectionIndex.find(s => s.type === type)
     if (existing && isSingleSection(type)) {
-        alert(`Il libro contiene già la sezione «${existing.title}».`)
+        alert(t('organizer.alreadyHas', { title: existing.title }))
         return
     }
 
@@ -147,23 +149,23 @@ watch(moreOpen, (open, _old, onCleanup) => {
     window.addEventListener('keydown', onKey)
     onCleanup(() => window.removeEventListener('keydown', onKey))
 })
-const moreItems = [
-    { label: 'Sezione prima dei capitoli', hint: 'Senza numero: prefazione, introduzione…', icon: 'fa-solid fa-file-pen', run: () => addSection('text', 'front') },
-    { label: 'Sezione dopo i capitoli', hint: 'Senza numero: conclusioni, bibliografia…', icon: 'fa-solid fa-file-pen', run: () => addSection('text', 'back') },
-    { label: 'Legenda dei simboli', hint: 'Generata: i simboli usati nelle mosse', icon: 'fa-solid fa-circle-info', run: () => addSection('symbols', 'front') },
-    { label: 'Indice delle partite', hint: 'Generato: le partite con le pagine', icon: 'fa-solid fa-chess-board', run: () => addSection('games', 'back') },
-    { label: 'Indice dei giocatori', hint: 'Generato: i giocatori con le pagine', icon: 'fa-solid fa-users', run: () => addSection('players', 'back') },
-    { label: 'Quarta di copertina', hint: 'Il retro del libro: immagine e testi', icon: 'fa-solid fa-book', run: () => addSection('backcover') },
+const moreItems: { label: UiKey; hint: UiKey; icon: string; run: () => void }[] = [
+    { label: 'organizer.item.front', hint: 'organizer.item.frontHint', icon: 'fa-solid fa-file-pen', run: () => addSection('text', 'front') },
+    { label: 'organizer.item.back', hint: 'organizer.item.backHint', icon: 'fa-solid fa-file-pen', run: () => addSection('text', 'back') },
+    { label: 'organizer.item.symbols', hint: 'organizer.item.symbolsHint', icon: 'fa-solid fa-circle-info', run: () => addSection('symbols', 'front') },
+    { label: 'organizer.item.games', hint: 'organizer.item.gamesHint', icon: 'fa-solid fa-chess-board', run: () => addSection('games', 'back') },
+    { label: 'organizer.item.players', hint: 'organizer.item.playersHint', icon: 'fa-solid fa-users', run: () => addSection('players', 'back') },
+    { label: 'organizer.item.backcover', hint: 'organizer.item.backcoverHint', icon: 'fa-solid fa-book', run: () => addSection('backcover') },
 ]
 
 const promptRename = (section: SectionIndexItem) => {
     if (locked.value) return
-    const newTitle = prompt(`Inserisci il nuovo nome identificativo per l'indice:`, section.title)
+    const newTitle = prompt(t('organizer.renamePrompt'), section.title)
     if (!newTitle || !newTitle.trim()) return
 
     if (isContentSection(section.type)) {
         if (section.syncTitle !== false &&
-            !confirm('Il nome di questa sezione segue il primo titolo. Rinominandolo, il collegamento verrà disattivato. Continuare?')) return
+            !confirm(t('organizer.renameLinked'))) return
         section.syncTitle = false
     }
     section.title = newTitle.trim()
@@ -171,7 +173,7 @@ const promptRename = (section: SectionIndexItem) => {
 
 const deleteSection = async (section: SectionIndexItem, index: number) => {
     if (locked.value) return
-    if (!confirm(`Sei sicuro di voler eliminare definitivamente "${section.title}"? Tutto il testo al suo interno andrà perduto.`)) return
+    if (!confirm(t('organizer.deleteConfirm', { title: section.title }))) return
 
     store.sectionIndex.splice(index, 1)
     delete store.zippedSectionsCache[section.id]

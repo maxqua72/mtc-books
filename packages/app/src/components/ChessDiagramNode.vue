@@ -10,13 +10,13 @@
         :style="{ '--menu-offset': sideReserve.right + 'px' }">
 
         <!-- Etichetta numero diagramma (es. 1.1, 1.2) a sinistra o a destra della scacchiera -->
-        <div v-if="badgeNumber" class="diagram-number-badge" title="Numero diagramma">
+        <div v-if="badgeNumber" class="diagram-number-badge" :title="t('diagram.numberTitle')">
           <div class="badge-text">{{ badgeNumber }}</div>
         </div>
 
         <!-- Indicatore del tratto -->
         <div v-if="style.turnShow" class="turn-indicator" :class="activeColor"
-          :title="activeColor === 'white' ? 'Mossa al Bianco' : 'Mossa al Nero'"></div>
+          :title="activeColor === 'white' ? t('diagram.whiteToMove') : t('diagram.blackToMove')"></div>
 
         <DiagramActionsMenu v-if="!store.isLocked" :size-level="sizeLevel" :align="align" :flipped="flipped"
           :show-align="!layout.twoColumns.value"
@@ -34,7 +34,7 @@
       <node-view-content
         class="diagram-caption"
         :class="{ 'is-editing': captionActive, 'caption-empty': captionEmpty }"
-        placeholder="Diagramma X: inserisci didascalia..." />
+        :placeholder="t('diagram.captionPlaceholder')" />
     </div>
 
     <DiagramStyleModal v-if="styleOpen" :is-open="styleOpen" :model-value="node.attrs.styleOverrides"
@@ -60,6 +60,7 @@ import { leaveCaption } from '../extensions/ProtectChessNodes'
 import DiagramActionsMenu from './diagram/DiagramActionsMenu.vue'
 import { blockStart, describeBlocks, planPair } from '../utils/diagramRows'
 import ShapesOverlay from './diagram/ShapesOverlay.vue'
+import { t } from '../i18n'
 
 const store = useChessBookStore()
 const treeStore = useChessTreeStore()
@@ -130,7 +131,7 @@ const containerStyle = computed(() => {
 const loadOnBoard = () => {
   const fen = props.node.attrs.fen as string
   if (!isLegalFen(fen)) {
-    alert('La posizione di questo diagramma non è una posizione legale: impossibile caricarla.')
+    alert(t('diagram.illegal'))
     return
   }
   treeStore.deactivateTree()

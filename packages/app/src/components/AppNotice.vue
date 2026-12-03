@@ -12,7 +12,7 @@
         class="shrink-0 px-2 py-1 rounded font-bold uppercase tracking-wide text-amber-300 hover:bg-white/10 transition cursor-pointer">
         {{ notice.action.label }}
       </button>
-      <button @click="noticeStore.dismiss()" aria-label="Chiudi l'avviso"
+      <button @click="noticeStore.dismiss()" :aria-label="t('notice.close')"
         class="shrink-0 w-6 h-6 flex items-center justify-center rounded text-neutral-400 hover:text-white hover:bg-white/10 transition cursor-pointer">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
@@ -23,6 +23,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useNoticeStore } from '../stores/noticeStore'
+import { t } from '../i18n'
 
 const noticeStore = useNoticeStore()
 const notice = computed(() => noticeStore.current)

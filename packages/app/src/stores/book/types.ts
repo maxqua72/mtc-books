@@ -1,3 +1,4 @@
+import { PACK_CODE } from '@mtc/shared'
 import { newUuid } from '../../utils/ids'
 import { normalizeBinding, type Binding } from '../../utils/binding'
 import { cleanDiagramStyle, isEmptyStyle, type BookDiagramStyleOverrides, type DiagramStyleOverrides } from '../../utils/diagramStyle'
@@ -43,6 +44,8 @@ export interface BookMetadata {
   diagramDefaultAlign?: 'left' | 'right'
   // Stile dei diagrammi del libro: solo le opzioni diverse dal predefinito (vedi utils/diagramStyle.ts)
   diagramStyle?: BookDiagramStyleOverrides
+  // Lingua dei testi stampati (indice, «Diagramma», legenda…): assente = italiano, come i libri precedenti
+  language?: string
 }
 
 export const defaultMetadata = (): BookMetadata => ({
@@ -105,6 +108,8 @@ export function normalizeMetadata(raw: any): BookMetadata {
     ...(raw.diagramDefaultAlign === 'left' || raw.diagramDefaultAlign === 'right'
       ? { diagramDefaultAlign: raw.diagramDefaultAlign } : {}),
     ...diagramStyleField(cleanDiagramStyle(raw.diagramStyle, true)),
+    // Codice di lingua valido (anche di un pacchetto lingua); l'italiano non si scrive, è il valore predefinito
+    ...(typeof raw.language === 'string' && PACK_CODE.test(raw.language) && raw.language !== 'it' ? { language: raw.language } : {}),
   }
 }
 

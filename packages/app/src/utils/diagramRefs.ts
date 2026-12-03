@@ -1,4 +1,5 @@
 // Riferimenti ai diagrammi dentro i commenti delle mosse (HTML in un contenteditable, fuori da Tiptap)
+import { t } from '../i18n'
 export const DIAGRAM_REF_SELECTOR = 'span[data-type="diagram-ref"]'
 
 type Labels = ReadonlyMap<string, { label: string; caption: string }>
@@ -11,8 +12,8 @@ export function refreshDiagramRefs(root: HTMLElement, labels: Labels) {
     if (el.textContent !== text) el.textContent = text
     el.classList.toggle('is-broken', !info)
     el.title = info
-      ? `Ctrl+clic per andare al diagramma ${info.label}${info.caption ? ' — ' + info.caption : ''}`
-      : 'Diagramma non trovato o senza numero: il riferimento è orfano'
+      ? t('ref.goTo', { label: info.label, caption: info.caption ? ' — ' + info.caption : '' })
+      : t('ref.orphan')
   })
 }
 

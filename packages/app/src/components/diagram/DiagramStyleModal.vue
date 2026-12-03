@@ -2,15 +2,14 @@
 <template>
   <BaseModal :is-open="isOpen" labelledby="diagram-style-title" width-class="max-w-xl" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
-      <h3 id="diagram-style-title" class="text-lg font-semibold text-neutral-900">Stile del diagramma</h3>
-      <button @click="emit('close')" aria-label="Chiudi"
+      <h3 id="diagram-style-title" class="text-lg font-semibold text-neutral-900">{{ t('diagramStyle.title') }}</h3>
+      <button @click="emit('close')" :aria-label="t('common.close')"
         class="text-neutral-400 hover:text-neutral-700 transition p-1 rounded-md hover:bg-neutral-100">✕</button>
     </div>
 
     <div class="px-6 py-5 space-y-4 max-h-[70vh] overflow-y-auto">
       <p class="text-xs text-neutral-500">
-        Vale solo per questo diagramma. Le opzioni lasciate su «Come il capitolo» seguono le
-        <strong>Opzioni del capitolo</strong> e le <strong>Proprietà del libro</strong>.
+        {{ t('diagramStyle.hint') }}
       </p>
       <DiagramPreview :diagram-style="effective" :fen="fen" :flipped="flipped" :label="label"
         :size-px="Math.min(sizePx, 16)" :numbered="showNumbering" />
@@ -21,11 +20,11 @@
     <div class="border-t border-neutral-200 px-6 py-3 flex justify-between">
       <button @click="emit('update:modelValue', {})" :disabled="disabled || isEmptyStyle(modelValue)"
         class="text-sm font-medium text-neutral-700 px-3 py-2 rounded-lg hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent">
-        Ripristina
+        {{ t('diagramStyle.reset') }}
       </button>
       <button @click="emit('close')"
         class="bg-neutral-900 text-white px-4 py-2 text-sm font-medium rounded-lg hover:bg-neutral-800 transition">
-        Chiudi
+        {{ t('common.close') }}
       </button>
     </div>
   </BaseModal>
@@ -37,6 +36,7 @@ import BaseModal from '../BaseModal.vue'
 import DiagramStyleFields from './DiagramStyleFields.vue'
 import DiagramPreview from './DiagramPreview.vue'
 import { isEmptyStyle, type BookDiagramStyle, type DiagramStyleOverrides } from '../../utils/diagramStyle'
+import { t } from '../../i18n'
 
 const props = defineProps<{
   isOpen: boolean

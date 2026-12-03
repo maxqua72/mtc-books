@@ -33,7 +33,7 @@
       <button v-if="isContentSection(section.type)" @click.stop="emit('options')" :class="[
         'w-5 h-5 flex items-center justify-center rounded text-[10px] transition-colors',
         active ? 'hover:bg-neutral-800 text-neutral-300 hover:text-white' : 'hover:bg-neutral-200 text-neutral-500 hover:text-neutral-900'
-      ]" v-tooltip="section.type === 'chapter' ? 'Opzioni del capitolo' : 'Opzioni della sezione'">
+      ]" v-tooltip="section.type === 'chapter' ? t('section.chapterOptions') : t('section.sectionOptions')">
         <i class="fa-solid fa-sliders text-[9px]"></i>
       </button>
 
@@ -41,7 +41,7 @@
       <button @click.stop="emit('rename')" :class="[
         'w-5 h-5 flex items-center justify-center rounded text-[10px] transition-colors',
         active ? 'hover:bg-neutral-800 text-neutral-300 hover:text-white' : 'hover:bg-neutral-200 text-neutral-500 hover:text-neutral-900'
-      ]" v-tooltip="'Rinomina voce indice'">
+      ]" v-tooltip="t('section.rename')">
         <i class="fa-solid fa-pen text-[9px]"></i>
       </button>
 
@@ -49,7 +49,7 @@
       <button @click.stop="emit('remove')" :class="[
         'w-5 h-5 flex items-center justify-center rounded text-[10px] transition-colors',
         active ? 'hover:bg-neutral-800 text-red-400 hover:text-red-300' : 'hover:bg-neutral-200 text-neutral-500 hover:text-red-600'
-      ]" v-tooltip="'Elimina sezione'">
+      ]" v-tooltip="t('section.delete')">
         <i class="fa-solid fa-trash text-[9px]"></i>
       </button>
     </div>
@@ -61,6 +61,7 @@ import { computed } from 'vue'
 import type { SectionIndexItem } from '../stores/chessBookStore'
 import { vTooltip } from '../directives/tooltip'
 import { isContentSection, isFreeSection } from '../utils/sectionOrder'
+import { t } from '../i18n'
 
 const props = defineProps<{
   section: SectionIndexItem

@@ -2,8 +2,8 @@
 <template>
   <BaseModal :is-open="isOpen" labelledby="chapter-options-title" width-class="max-w-lg" panel-class="max-h-[92vh]" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
-      <h3 id="chapter-options-title" class="text-lg font-semibold text-neutral-900">{{ isText ? 'Opzioni della sezione' : 'Opzioni del capitolo' }}</h3>
-      <button @click="emit('close')" aria-label="Chiudi"
+      <h3 id="chapter-options-title" class="text-lg font-semibold text-neutral-900">{{ isText ? t('chapterOptions.titleText') : t('chapterOptions.title') }}</h3>
+      <button @click="emit('close')" :aria-label="t('common.close')"
         class="text-neutral-400 hover:text-neutral-700 transition p-1 rounded-md hover:bg-neutral-100">✕</button>
     </div>
 
@@ -11,34 +11,32 @@
     <div class="flex-1 min-h-0 overflow-y-auto">
     <fieldset v-if="item" :disabled="store.isLocked" class="px-6 py-5 space-y-4 border-0 m-0 min-w-0">
       <p v-if="store.isLocked" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
-        Documento in sola lettura: abilita le modifiche dall'intestazione per cambiare queste opzioni.
+        {{ t('chapterOptions.locked') }}
       </p>
 
       <label class="flex items-start gap-3 cursor-pointer select-none">
         <input type="checkbox" class="mt-0.5 h-4 w-4" :checked="linked"
           @change="store.setSyncTitle(item.id, ($event.target as HTMLInputElement).checked)" />
         <div>
-          <span class="text-sm font-medium text-neutral-800">Nome uguale al primo titolo</span>
+          <span class="text-sm font-medium text-neutral-800">{{ t('chapterOptions.syncTitle') }}</span>
           <p class="text-xs text-neutral-400">
-            Il nome nell'elenco delle sezioni segue il testo del primo «Titolo 1». Se lo disattivi,
-            il nome resta quello che scegli tu.
+            {{ t('chapterOptions.syncTitleHint') }}
           </p>
         </div>
       </label>
 
       <div>
-        <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ isText ? 'Nome della sezione' : 'Nome del capitolo' }}</label>
+        <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ isText ? t('chapterOptions.nameText') : t('chapterOptions.name') }}</label>
         <input type="text" :value="item.title" :disabled="linked" @change="rename"
           class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 disabled:opacity-60" />
-        <p v-if="linked" class="text-xs text-neutral-400 mt-1">Modificabile solo con il collegamento disattivato.</p>
+        <p v-if="linked" class="text-xs text-neutral-400 mt-1">{{ t('chapterOptions.nameLocked') }}</p>
       </div>
 
       <!-- Stile dei diagrammi del capitolo: le opzioni su «Come il libro» seguono le Proprietà del libro -->
       <div class="border-t border-neutral-100 pt-4">
-        <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">Diagrammi</label>
+        <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('chapterOptions.diagrams') }}</label>
         <p class="text-xs text-neutral-400 mb-3">
-          Stile dei diagrammi {{ isText ? 'di questa sezione' : 'di questo capitolo' }}. Le opzioni su «Come il libro»
-          seguono le Proprietà del libro; un singolo diagramma può cambiarle ancora.
+          {{ isText ? t('chapterOptions.diagramsHintText') : t('chapterOptions.diagramsHint') }}
         </p>
         <DiagramPreview :diagram-style="chapterStyle" :numbered="!isText" class="mb-3"
           :label="bookStyle.numberFormat === 'continuous' ? '12' : '1.2'" />
@@ -51,7 +49,7 @@
     <div class="border-t border-neutral-200 px-6 py-3 flex justify-end">
       <button @click="emit('close')"
         class="bg-neutral-900 text-white px-4 py-2 text-sm font-medium rounded-lg hover:bg-neutral-800 transition">
-        Chiudi
+        {{ t('common.close') }}
       </button>
     </div>
   </BaseModal>
@@ -64,6 +62,7 @@ import BaseModal from './BaseModal.vue'
 import DiagramStyleFields from './diagram/DiagramStyleFields.vue'
 import DiagramPreview from './diagram/DiagramPreview.vue'
 import { isEmptyStyle, resolveDiagramStyle, type DiagramStyleOverrides } from '../utils/diagramStyle'
+import { t } from '../i18n'
 
 const props = defineProps<{ isOpen: boolean; sectionId: string | null }>()
 const emit = defineEmits<{ (e: 'close'): void }>()

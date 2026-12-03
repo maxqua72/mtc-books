@@ -3,24 +3,24 @@
       
       <!-- Intestazione -->
       <div class="flex items-center justify-between border-b border-neutral-100 pb-3 mb-3 shrink-0">
-        <h3 class="text-lg font-semibold text-neutral-900 font-serif">Proprietà del Libro</h3>
+        <h3 class="text-lg font-semibold text-neutral-900 font-serif">{{ t('props.title') }}</h3>
         <button @click="close" class="text-neutral-400 hover:text-neutral-600 transition p-1 rounded-md hover:bg-neutral-100">
           ✕
         </button>
       </div>
 
       <!-- Schede: intestazione, schede e pulsante restano fermi, scorre solo il contenuto -->
-      <div role="tablist" aria-label="Sezioni delle proprietà" class="flex gap-1 mb-4 shrink-0 border-b border-neutral-100">
-        <button v-for="t in TABS" :key="t.id" type="button" role="tab" :id="`book-tab-${t.id}`"
-          :aria-selected="tab === t.id" :aria-controls="`book-panel-${t.id}`" @click="tab = t.id"
+      <div role="tablist" :aria-label="t('props.tabs')" class="flex gap-1 mb-4 shrink-0 border-b border-neutral-100">
+        <button v-for="tb in TABS" :key="tb.id" type="button" role="tab" :id="`book-tab-${tb.id}`"
+          :aria-selected="tab === tb.id" :aria-controls="`book-panel-${tb.id}`" @click="tab = tb.id"
           class="px-3 py-1.5 text-sm font-medium -mb-px border-b-2 transition"
-          :class="tab === t.id ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'">
-          {{ t.label }}
+          :class="tab === tb.id ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'">
+          {{ t(tb.label) }}
         </button>
       </div>
 
       <p v-if="store.isLocked" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5 mb-3 shrink-0">
-        Documento in sola lettura: abilita le modifiche dall'intestazione per cambiare queste impostazioni.
+        {{ t('props.locked') }}
       </p>
 
       <!-- Corpo del Form -->
@@ -31,22 +31,31 @@
         <div v-show="tab === 'general'" id="book-panel-general" role="tabpanel" aria-labelledby="book-tab-general" class="space-y-4">
         <!-- Titolo -->
         <div>
-          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">Titolo del Libro</label>
+          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('props.bookTitle') }}</label>
           <input type="text" v-model="store.metadata.title" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500" />
         </div>
 
         <!-- Autore -->
         <div>
-          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">Autore</label>
+          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('props.author') }}</label>
           <input type="text" v-model="store.metadata.author" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500" />
+        </div>
+
+        <!-- Lingua dei testi che l'app scrive nel libro -->
+        <div>
+          <label for="book-language" class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('props.bookLanguage') }}</label>
+          <select id="book-language" v-model="bookLang" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white">
+            <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</option>
+          </select>
+          <p class="text-xs text-neutral-400 mt-1">{{ t('props.bookLanguageHint') }}</p>
         </div>
 
           <!-- Numerazione Titoli -->
           <label class="flex items-center gap-3 cursor-pointer select-none">
             <input type="checkbox" v-model="store.metadata.showNumbering" class="rounded border-neutral-300 text-neutral-900 focus:ring-neutral-500 h-4 w-4" />
             <div>
-              <span class="text-sm font-medium text-neutral-800">Mostra numerazione automatica</span>
-              <p class="text-xs text-neutral-400">Aggiunge i prefissi numerici ai capitoli (es: 1., 1.1) nell'editor e nell'indice</p>
+              <span class="text-sm font-medium text-neutral-800">{{ t('props.numbering') }}</span>
+              <p class="text-xs text-neutral-400">{{ t('props.numberingHint') }}</p>
             </div>
           </label>
         </div>
@@ -55,97 +64,97 @@
         <div v-show="tab === 'page'" id="book-panel-page" role="tabpanel" aria-labelledby="book-tab-page" class="space-y-4">
         <!-- Formato Pagina -->
         <div>
-          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">Formato di Stampa (Layout)</label>
+          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('props.pageFormat') }}</label>
           <select v-model="store.metadata.pageFormat" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white">
-            <option value="a4">A4 Standard (210 x 297 mm)</option>
-            <option value="crown-quarto">Crown Quarto (189 x 246 mm)</option>
-            <option value="b-format">B-Format (129 x 198 mm)</option>
+            <option value="a4">{{ t('props.format.a4') }}</option>
+            <option value="crown-quarto">{{ t('props.format.crown') }}</option>
+            <option value="b-format">{{ t('props.format.b') }}</option>
           </select>
         </div>
 
         <!-- Rilegatura -->
         <div>
-          <label for="book-binding" class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">Rilegatura</label>
+          <label for="book-binding" class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('props.binding') }}</label>
           <select id="book-binding" v-model="binding" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white">
-            <option value="none">Nessuna</option>
-            <option value="left">A sinistra (solo fronte)</option>
-            <option value="duplex">Fronte/retro</option>
+            <option value="none">{{ t('props.binding.none') }}</option>
+            <option value="left">{{ t('props.binding.left') }}</option>
+            <option value="duplex">{{ t('props.binding.duplex') }}</option>
           </select>
           <p class="text-xs text-neutral-400 mt-1">{{ bindingHint }}</p>
         </div>
 
         <!-- Spaziatura -->
         <div>
-          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Spaziatura (mm)</label>
+          <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">{{ t('props.spacing') }}</label>
           <div class="grid grid-cols-3 gap-3">
             <div>
-              <span class="block text-[11px] text-neutral-500 mb-1">Tra paragrafi</span>
+              <span class="block text-[11px] text-neutral-500 mb-1">{{ t('props.spacing.paragraphs') }}</span>
               <input type="number" min="0" max="30" step="0.5" v-model.number="store.metadata.paragraphSpacing"
                 class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500" />
             </div>
             <div>
-              <span class="block text-[11px] text-neutral-500 mb-1">Intorno ai diagrammi</span>
+              <span class="block text-[11px] text-neutral-500 mb-1">{{ t('props.spacing.diagrams') }}</span>
               <input type="number" min="0" max="30" step="0.5" v-model.number="store.metadata.diagramSpacing"
                 class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500" />
             </div>
             <div>
-              <span class="block text-[11px] text-neutral-500 mb-1">Intorno alle varianti</span>
+              <span class="block text-[11px] text-neutral-500 mb-1">{{ t('props.spacing.variations') }}</span>
               <input type="number" min="0" max="30" step="0.5" v-model.number="store.metadata.variationSpacing"
                 class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500" />
             </div>
           </div>
-          <p class="text-xs text-neutral-400 mt-1">Valgono per tutto il libro, nell'editor e nel PDF.</p>
+          <p class="text-xs text-neutral-400 mt-1">{{ t('props.spacingHint') }}</p>
         </div>
 
           <!-- Doppia Colonna -->
           <label class="flex items-center gap-3 select-none" :class="columnsAvailable ? 'cursor-pointer' : 'cursor-not-allowed'">
             <input type="checkbox" v-model="twoColumnsChecked" :disabled="!columnsAvailable" class="rounded border-neutral-300 text-neutral-900 focus:ring-neutral-500 h-4 w-4" />
             <div>
-              <span class="text-sm font-medium" :class="columnsAvailable ? 'text-neutral-800' : 'text-neutral-400'">Layout a due colonne</span>
+              <span class="text-sm font-medium" :class="columnsAvailable ? 'text-neutral-800' : 'text-neutral-400'">{{ t('props.twoColumns') }}</span>
               <p class="text-xs text-neutral-400">
                 {{ columnsAvailable
-                  ? 'Dispone il testo in due colonne affiancate (stile rivista di scacchi)'
-                  : 'Non disponibile con B-Format: le colonne sarebbero troppo strette.' }}
+                  ? t('props.twoColumnsHint')
+                  : t('props.twoColumnsUnavailable') }}
               </p>
             </div>
           </label>
           <p v-if="!columnsAvailable && store.metadata.isTwoColumns" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
-            Il libro resta a colonna unica. Le due colonne tornano se scegli A4 o Crown Quarto.
+            {{ t('props.twoColumnsOff') }}
           </p>
         </div>
 
         <!-- Diagrammi: dimensione e allineamento dei nuovi, stile di tutti -->
         <div v-show="tab === 'diagrams'" id="book-panel-diagrams" role="tabpanel" aria-labelledby="book-tab-diagrams" class="space-y-4">
           <div>
-            <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Nuovi diagrammi</label>
+            <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">{{ t('props.newDiagrams') }}</label>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="diagram-default-size" class="block text-[11px] text-neutral-500 mb-1">Dimensione</label>
+              <label for="diagram-default-size" class="block text-[11px] text-neutral-500 mb-1">{{ t('props.size') }}</label>
               <select id="diagram-default-size" v-model="diagramSize"
                 class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white">
-                <option value="small">Piccola</option>
-                <option value="medium">Media</option>
-                <option value="large">Grande</option>
+                <option value="small">{{ t('props.size.small') }}</option>
+                <option value="medium">{{ t('props.size.medium') }}</option>
+                <option value="large">{{ t('props.size.large') }}</option>
               </select>
             </div>
             <div>
-              <label for="diagram-default-align" class="block text-[11px] text-neutral-500 mb-1">Allineamento</label>
+              <label for="diagram-default-align" class="block text-[11px] text-neutral-500 mb-1">{{ t('props.align') }}</label>
               <select id="diagram-default-align" v-model="diagramAlign"
                 class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white">
-                <option value="left">A sinistra</option>
-                <option value="center">Al centro</option>
-                <option value="right">A destra</option>
+                <option value="left">{{ t('props.align.left') }}</option>
+                <option value="center">{{ t('props.align.center') }}</option>
+                <option value="right">{{ t('props.align.right') }}</option>
               </select>
             </div>
           </div>
-          <p class="text-xs text-neutral-400 mt-1">Valgono per i diagrammi inseriti da ora in poi: quelli già nel libro non cambiano.</p>
+          <p class="text-xs text-neutral-400 mt-1">{{ t('props.newDiagramsHint') }}</p>
           </div>
           <div>
-            <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">Stile dei diagrammi</label>
-            <p class="text-xs text-neutral-400 mb-3">Numerazione, tratto e coordinate di tutti i diagrammi del libro, anche di quelli già inseriti. Un capitolo o un singolo diagramma possono cambiarli.</p>
+            <label class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('props.diagramStyle') }}</label>
+            <p class="text-xs text-neutral-400 mb-3">{{ t('props.diagramStyleHint') }}</p>
             <DiagramPreview :diagram-style="bookStyle" :label="bookStyle.numberFormat === 'continuous' ? '12' : '1.2'" class="mb-3" />
             <DiagramStyleFields :model-value="store.metadata.diagramStyle" inherit="none"
-              :parent-style="DEFAULT_DIAGRAM_STYLE" show-format @update:model-value="setBookStyle" />
+              :parent-style="defaultStyle" show-format @update:model-value="setBookStyle" />
           </div>
         </div>
       </fieldset>
@@ -154,7 +163,7 @@
       <!-- Pulsante di Chiusura -->
       <div class="border-t border-neutral-100 pt-3 mt-4 flex justify-end shrink-0">
         <button @click="close" class="bg-neutral-900 text-white px-4 py-2 text-sm font-medium rounded-lg hover:bg-neutral-800 transition">
-          Salva e Chiudi
+          {{ t('props.saveClose') }}
         </button>
       </div>
 
@@ -169,7 +178,8 @@ import { BINDING_MM, normalizeBinding, type Binding } from '../utils/binding'
 import BaseModal from './BaseModal.vue'
 import DiagramStyleFields from './diagram/DiagramStyleFields.vue'
 import DiagramPreview from './diagram/DiagramPreview.vue'
-import { DEFAULT_DIAGRAM_STYLE, isEmptyStyle, resolveDiagramStyle, type BookDiagramStyleOverrides } from '../utils/diagramStyle'
+import { defaultDiagramStyle, isEmptyStyle, resolveDiagramStyle, type BookDiagramStyleOverrides } from '../utils/diagramStyle'
+import { languages, t, type UiKey } from '../i18n'
 
 const props = defineProps<{
   isOpen: boolean
@@ -180,19 +190,21 @@ const emit = defineEmits(['close'])
 const store = useChessBookStore()
 
 // Schede: la scelta resta finché la finestra è aperta; si riparte da «Generale»
-const TABS = [
-  { id: 'general', label: 'Generale' },
-  { id: 'page', label: 'Pagina' },
-  { id: 'diagrams', label: 'Diagrammi' },
-] as const
+const TABS: readonly { id: 'general' | 'page' | 'diagrams'; label: UiKey }[] = [
+  { id: 'general', label: 'props.tab.general' },
+  { id: 'page', label: 'props.tab.page' },
+  { id: 'diagrams', label: 'props.tab.diagrams' },
+]
 const tab = ref<(typeof TABS)[number]['id']>('general')
 watch(() => props.isOpen, open => { if (open) tab.value = 'general' })
 
 // Stile dei diagrammi: si salvano solo le opzioni diverse dal predefinito (i libri esistenti non cambiano)
+// I valori predefiniti dipendono dalla lingua del libro (il testo prima del numero)
+const defaultStyle = computed(() => defaultDiagramStyle())
 const bookStyle = computed(() => resolveDiagramStyle(store.metadata.diagramStyle))
 const setBookStyle = (value: BookDiagramStyleOverrides) => {
   const changed = Object.fromEntries(Object.entries(value)
-    .filter(([k, v]) => DEFAULT_DIAGRAM_STYLE[k as keyof typeof DEFAULT_DIAGRAM_STYLE] !== v))
+    .filter(([k, v]) => defaultStyle.value[k as keyof typeof defaultStyle.value] !== v))
   if (isEmptyStyle(changed)) delete store.metadata.diagramStyle
   else store.metadata.diagramStyle = changed
 }
@@ -228,10 +240,19 @@ const diagramAlign = computed({
 })
 
 const bindingHint = computed(() => ({
-  none: 'Margini normali su tutte le pagine.',
-  left: `Aggiunge ${BINDING_MM} mm al margine sinistro di ogni pagina, per stampare su una sola facciata.`,
-  duplex: `Aggiunge ${BINDING_MM} mm al margine interno: a sinistra nelle pagine dispari, a destra nelle pari.`,
+  none: t('props.bindingHint.none'),
+  left: t('props.bindingHint.left', { mm: BINDING_MM }),
+  duplex: t('props.bindingHint.duplex', { mm: BINDING_MM }),
 })[binding.value])
+
+// Lingua del libro: l'italiano non si salva (è il valore dei libri che non hanno il campo)
+const bookLang = computed({
+  get: () => store.metadata.language ?? 'it',
+  set: (code: string) => {
+    if (code === 'it') delete store.metadata.language
+    else store.metadata.language = code
+  },
+})
 
 const close = () => {
   emit('close')

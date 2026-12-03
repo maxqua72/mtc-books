@@ -1,6 +1,7 @@
 // Stile dei diagrammi del testo (chessDiagram): numerazione, segno del tratto, coordinate.
 // Si risolve a cascata: diagramma → capitolo (o sezione senza numero) → libro. Vedi docs/requisiti-stile-diagrammi.md
 // I diagrammi di cella delle tabelle (cellDiagram) non lo usano.
+import { bt, type UiKey } from '../i18n'
 
 export type NumberPosition = 'left' | 'top' | 'right'
 export type NumberLook = 'inverse' | 'plain'
@@ -32,10 +33,13 @@ export type DiagramStyleOverrides = Partial<DiagramStyle>
 export type BookDiagramStyleOverrides = Partial<BookDiagramStyle>
 
 export const NUMBER_PREFIX_MAX = 30
-/** Testi pronti prima del numero (il primo è il predefinito); se ne può scrivere un altro */
-export const PREFIX_PRESETS = ['Diagramma', 'Esercizio', 'Posizione'] as const
+/** Testi pronti prima del numero, nella lingua del libro (il primo è il predefinito); se ne può scrivere un altro */
+export const prefixPresets = (): string[] => [bt('book.prefix.diagram'), bt('book.prefix.exercise'), bt('book.prefix.position')]
 
-/** Valori predefiniti: l'aspetto dei diagrammi prima di questa funzione */
+/**
+ * Valori predefiniti: l'aspetto dei diagrammi prima di questa funzione. `numberPrefix` vale per i libri in italiano:
+ * il testo predefinito effettivo segue la lingua del libro (defaultDiagramStyle).
+ */
 export const DEFAULT_DIAGRAM_STYLE: BookDiagramStyle = {
   numbered: true,
   numberPosition: 'left',
@@ -48,6 +52,9 @@ export const DEFAULT_DIAGRAM_STYLE: BookDiagramStyle = {
   coordinates: true,
   numberFormat: 'chapter',
 }
+
+/** Valori predefiniti con il testo prima del numero nella lingua del libro («Diagramma», «Diagram»…) */
+export const defaultDiagramStyle = (): BookDiagramStyle => ({ ...DEFAULT_DIAGRAM_STYLE, numberPrefix: bt('book.prefix.diagram') })
 
 const CHOICES: Record<string, readonly string[]> = {
   numberPosition: ['left', 'top', 'right'],
@@ -102,7 +109,7 @@ export function resolveDiagramStyle(
 ): BookDiagramStyle {
   const { numberFormat: _ignoredChapter, ...chapterStyle } = (chapter ?? {}) as BookDiagramStyleOverrides
   const { numberFormat: _ignoredDiagram, ...diagramStyle } = (diagram ?? {}) as BookDiagramStyleOverrides
-  return { ...DEFAULT_DIAGRAM_STYLE, ...(book ?? {}), ...chapterStyle, ...diagramStyle }
+  return { ...defaultDiagramStyle(), ...(book ?? {}), ...chapterStyle, ...diagramStyle }
 }
 
 /**
@@ -128,13 +135,13 @@ export function diagramStyleClasses(style: DiagramStyle, turn: 'white' | 'black'
   ]
 }
 
-/** Etichette dell'interfaccia, condivise da libro, capitolo e diagramma */
+/** Etichette dell'interfaccia (chiavi di traduzione), condivise da libro, capitolo e diagramma */
 export const STYLE_LABELS = {
-  numberPosition: { left: 'A sinistra', top: 'In alto', right: 'A destra' },
-  numberLook: { inverse: 'Bianco su nero', plain: 'Nero senza sfondo' },
-  turnShape: { circle: 'Tondo', square: 'Quadrato' },
-  turnSide: { left: 'A sinistra', right: 'A destra' },
-  turnHeight: { top: 'In alto', bottom: 'In basso', mover: 'Dal lato di chi muove' },
-  numberFormat: { chapter: 'Per capitolo (2.5)', continuous: 'Continuo nel libro (37)' },
-  numberPrefixNone: 'Nessuno (solo il numero)',
-} as const
+  numberPosition: { left: 'style.pos.left', top: 'style.pos.top', right: 'style.pos.right' },
+  numberLook: { inverse: 'style.look.inverse', plain: 'style.look.plain' },
+  turnShape: { circle: 'style.shape.circle', square: 'style.shape.square' },
+  turnSide: { left: 'style.pos.left', right: 'style.pos.right' },
+  turnHeight: { top: 'style.height.top', bottom: 'style.height.bottom', mover: 'style.height.mover' },
+  numberFormat: { chapter: 'style.format.chapter', continuous: 'style.format.continuous' },
+  numberPrefixNone: 'style.prefixNone',
+} as const satisfies Record<string, UiKey | Record<string, UiKey>>
