@@ -172,9 +172,9 @@ I test automatici vanno in `packages/app/tests/dictatedMoves.test.ts` e usano lo
 
 **T-7. Re:** «re Bologna uno» → `Kb1`, «13 re Bologna uno» → `13. Kb1`, «re prende Genova due scacco» → `Kxg2+`; «il re è al sicuro» e «re e donna» restano invariati.
 
-**T-9. Inglese (§3.1.1):** «After one echo four echo five two knight to foxtrot three … and castles kingside» → `After 1. e4 e5 2. Nf3 … and O-O`; catture, scacco, promozione e arrocco lungo; le parole italiane non valgono in un libro inglese e viceversa.
-
 **T-8. Punto staccato (RR-10):** «Uno Empoli 4 Empoli 5 .» → `1. e4 e5.`; lo stesso con `,` `;` `:`; con `!` e `?` lo spazio resta; la punteggiatura che non segue una mossa convertita resta invariata.
+
+**T-9. Inglese (§3.1.1):** «After one echo four echo five two knight to foxtrot three … and castles kingside» → `After 1. e4 e5 2. Nf3 … and O-O`; catture, scacco, promozione e arrocco lungo; le parole italiane non valgono in un libro inglese e viceversa.
 
 ## 6. Manuale utente
 

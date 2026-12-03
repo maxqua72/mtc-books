@@ -15,6 +15,7 @@ import { appOrigin, createMainWindow } from './window.js'
 import { DOWNLOAD_URL } from '@mtc/shared'
 import { setupUpdater, type Updater } from './updater.js'
 import { blockDictionaryDownload, setupSpellcheck } from './spellcheck.js'
+import { getMainLanguage } from './i18nText.js'
 import { initMainLanguage, listenForLanguage, t } from './i18n.js'
 
 app.setName('MTC Books')
@@ -45,9 +46,30 @@ function showAbout() {
 function buildMenu() {
     const template: Electron.MenuItemConstructorOptions[] = [
         ...(process.platform === 'darwin' ? [{ role: 'appMenu' as const }] : []),
-        { role: 'editMenu' },
-        ...(app.isPackaged ? [] : [{ role: 'viewMenu' as const }]),
-        { role: 'windowMenu' },
+        // Voci con il ruolo (scorciatoie e comportamento di sistema) ma con le etichette tradotte:
+        // le etichette predefinite dei ruoli di Electron sono sempre in inglese
+        {
+            label: t('desktop.menu.edit'),
+            submenu: [
+                { role: 'undo', label: t('desktop.menu.undo') },
+                { role: 'redo', label: t('desktop.menu.redo') },
+                { type: 'separator' },
+                { role: 'cut', label: t('desktop.menu.cut') },
+                { role: 'copy', label: t('desktop.menu.copy') },
+                { role: 'paste', label: t('desktop.menu.paste') },
+                { role: 'delete', label: t('desktop.menu.delete') },
+                { type: 'separator' },
+                { role: 'selectAll', label: t('desktop.menu.selectAll') },
+            ],
+        },
+        ...(app.isPackaged ? [] : [{ role: 'viewMenu' as const }]),   // solo in sviluppo: resta in inglese
+        {
+            label: t('desktop.menu.window'),
+            submenu: [
+                { role: 'minimize', label: t('desktop.menu.minimize') },
+                { role: 'close', label: t('desktop.menu.close') },
+            ],
+        },
         {
             label: t('desktop.menu.help'),
             submenu: [
@@ -56,7 +78,8 @@ function buildMenu() {
                     accelerator: 'F1',
                     click: () => {
                         const origin = appOrigin(useDist)
-                        openManualWindow(`${origin}/manual/index.html`, origin)
+                        // Manuale nella lingua dell'interfaccia (inglese anche per le lingue dei pacchetti)
+                        openManualWindow(`${origin}/manual/${getMainLanguage() === 'it' ? '' : 'en/'}index.html`, origin)
                     },
                 },
                 { type: 'separator' },

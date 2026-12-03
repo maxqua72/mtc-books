@@ -28,6 +28,7 @@ Finché non crei o apri un libro, l'intestazione mostra solo **Apri...**, le imp
 | Esportazione PDF | Sì | No |
 | Motore di analisi | Sì | No |
 | Scelta delle lingue del controllo ortografico | Sì | Usa quelle del browser |
+| Lingua dell'interfaccia e pacchetti lingua | Sì | Sì |
 
 ## L'area di lavoro
 

@@ -6,6 +6,7 @@
 | [formato-mtcbook.md](./formato-mtcbook.md) | Struttura del file `.mtcbook`, HTML delle sezioni, versioni del formato e compatibilità |
 | [requisiti-stile-diagrammi.md](./requisiti-stile-diagrammi.md) | Requisiti dello stile dei diagrammi (numerazione, tratto, coordinate) |
 | [requisiti-conversione-mosse-dettate.md](./requisiti-conversione-mosse-dettate.md) | Requisiti del comando «Converti mosse» |
+| [pacchetti-lingua.md](./pacchetti-lingua.md) | Lingua dell'interfaccia e del libro, cataloghi dei testi, formato e validazione dei pacchetti lingua |
 
 Il manuale per l'utente è in `packages/manual`; installazione, verifiche e rilascio sono nel [README](../README.md).
 

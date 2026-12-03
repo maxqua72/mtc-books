@@ -28,6 +28,10 @@ Il browser non riesce più a conservare la copia automatica. Usa subito **Salva 
 
 Il diagramma collegato è stato eliminato, oppure nel suo **Stile del diagramma** (o nelle opzioni del capitolo) **Numerato** è su **No**. Rimetti **Numerato** su **Sì**, oppure cancella il riferimento o inseriscine uno nuovo.
 
+## I testi del libro («Capitolo», «Indice Generale», la legenda dei simboli) sono nella lingua sbagliata
+
+Seguono la [lingua del libro](./struttura-libro#lingua-del-libro), non quella dell'interfaccia. Cambiala in **Proprietà Libro** → **Generale**.
+
 ## Il motore non parte o viene rifiutato
 
 Il file scelto deve essere un programma UCI per il tuo computer. Controlla il messaggio nel pannello **Motore** e, se serve, scegli di nuovo l'eseguibile.

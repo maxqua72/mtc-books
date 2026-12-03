@@ -1,88 +1,162 @@
-import { defineConfig } from 'vitepress'
+import { defineConfig, type DefaultTheme } from 'vitepress'
 
 // Il manuale si genera dentro la build dell'app: web e installer lo includono da soli.
-// L'indirizzo /manual/index.html è usato da AppHeader.vue e dal menu Aiuto del desktop.
+// Due lingue: italiano nella radice (/manual/…), inglese in /manual/en/… con gli stessi nomi di pagina,
+// così l'app apre la pagina giusta aggiungendo solo «en/» (utils/manualPage.ts, menu Aiuto del desktop).
+
+const itSidebar: DefaultTheme.SidebarItem[] = [
+  {
+    text: 'Per iniziare',
+    items: [
+      { text: 'Introduzione', link: '/' },
+      { text: 'Installazione', link: '/installazione' },
+      { text: 'Primi passi', link: '/primi-passi' },
+    ],
+  },
+  {
+    text: 'Il libro',
+    items: [
+      { text: 'Struttura e proprietà', link: '/struttura-libro' },
+      { text: 'Scrivere il testo', link: '/scrittura' },
+      { text: 'Tabelle', link: '/tabelle' },
+      { text: 'Copertina', link: '/copertina' },
+    ],
+  },
+  {
+    text: 'Scacchi',
+    items: [
+      { text: 'Scacchiera e console', link: '/scacchiera' },
+      { text: 'Alberi di mosse', link: '/alberi-mosse' },
+      { text: 'Diagrammi', link: '/diagrammi' },
+      { text: 'Importare un PGN', link: '/import-pgn' },
+      { text: 'Motore di analisi', link: '/motore' },
+    ],
+  },
+  {
+    text: 'File e stampa',
+    items: [
+      { text: 'Salvare e aprire', link: '/salvataggio' },
+      { text: 'Esportare in PDF', link: '/esportazione-pdf' },
+    ],
+  },
+  {
+    text: 'Riferimento',
+    items: [
+      { text: 'Impostazioni', link: '/impostazioni' },
+      { text: 'Scorciatoie da tastiera', link: '/scorciatoie' },
+      { text: 'Problemi frequenti', link: '/problemi' },
+      { text: 'Glossario', link: '/glossario' },
+      { text: 'Privacy', link: '/privacy' },
+    ],
+  },
+]
+
+const enSidebar: DefaultTheme.SidebarItem[] = [
+  {
+    text: 'Getting started',
+    items: [
+      { text: 'Introduction', link: '/en/' },
+      { text: 'Installation', link: '/en/installazione' },
+      { text: 'Getting started', link: '/en/primi-passi' },
+    ],
+  },
+  {
+    text: 'The book',
+    items: [
+      { text: 'Structure and properties', link: '/en/struttura-libro' },
+      { text: 'Writing the text', link: '/en/scrittura' },
+      { text: 'Tables', link: '/en/tabelle' },
+      { text: 'Cover', link: '/en/copertina' },
+    ],
+  },
+  {
+    text: 'Chess',
+    items: [
+      { text: 'Board and console', link: '/en/scacchiera' },
+      { text: 'Moves trees', link: '/en/alberi-mosse' },
+      { text: 'Diagrams', link: '/en/diagrammi' },
+      { text: 'Importing a PGN', link: '/en/import-pgn' },
+      { text: 'Analysis engine', link: '/en/motore' },
+    ],
+  },
+  {
+    text: 'Files and printing',
+    items: [
+      { text: 'Saving and opening', link: '/en/salvataggio' },
+      { text: 'Exporting to PDF', link: '/en/esportazione-pdf' },
+    ],
+  },
+  {
+    text: 'Reference',
+    items: [
+      { text: 'Settings', link: '/en/impostazioni' },
+      { text: 'Keyboard shortcuts', link: '/en/scorciatoie' },
+      { text: 'Troubleshooting', link: '/en/problemi' },
+      { text: 'Glossary', link: '/en/glossario' },
+      { text: 'Privacy', link: '/en/privacy' },
+    ],
+  },
+]
+
 export default defineConfig({
-  lang: 'it-IT',
-  title: 'Manuale di MTC Books',
-  description: 'Guida all’uso di MTC Books',
   base: '/manual/',
   outDir: '../app/dist/manual',
   metaChunk: true, // meno script inline: l'app ha una CSP rigida (vedi desktop/src/main/csp.ts)
-  themeConfig: {
-    sidebar: [
-      {
-        text: 'Per iniziare',
-        items: [
-          { text: 'Introduzione', link: '/' },
-          { text: 'Installazione', link: '/installazione' },
-          { text: 'Primi passi', link: '/primi-passi' },
-        ],
+  locales: {
+    root: {
+      label: 'Italiano',
+      lang: 'it-IT',
+      title: 'Manuale di MTC Books',
+      description: 'Guida all’uso di MTC Books',
+      themeConfig: {
+        sidebar: itSidebar,
+        outline: { level: [2, 3], label: 'In questa pagina' },
+        docFooter: { prev: 'Pagina precedente', next: 'Pagina successiva' },
+        sidebarMenuLabel: 'Menu',
+        returnToTopLabel: 'Torna su',
+        langMenuLabel: 'Cambia lingua',
+        darkModeSwitchLabel: 'Aspetto',
+        lightModeSwitchTitle: 'Passa al tema chiaro',
+        darkModeSwitchTitle: 'Passa al tema scuro',
+        notFound: {
+          title: 'Pagina non trovata',
+          quote: 'Questa pagina non esiste nel manuale.',
+          linkLabel: 'Torna all’introduzione',
+          linkText: 'Torna all’introduzione',
+        },
       },
-      {
-        text: 'Il libro',
-        items: [
-          { text: 'Struttura e proprietà', link: '/struttura-libro' },
-          { text: 'Scrivere il testo', link: '/scrittura' },
-          { text: 'Tabelle', link: '/tabelle' },
-          { text: 'Copertina', link: '/copertina' },
-        ],
-      },
-      {
-        text: 'Scacchi',
-        items: [
-          { text: 'Scacchiera e console', link: '/scacchiera' },
-          { text: 'Alberi di mosse', link: '/alberi-mosse' },
-          { text: 'Diagrammi', link: '/diagrammi' },
-          { text: 'Importare un PGN', link: '/import-pgn' },
-          { text: 'Motore di analisi', link: '/motore' },
-        ],
-      },
-      {
-        text: 'File e stampa',
-        items: [
-          { text: 'Salvare e aprire', link: '/salvataggio' },
-          { text: 'Esportare in PDF', link: '/esportazione-pdf' },
-        ],
-      },
-      {
-        text: 'Riferimento',
-        items: [
-          { text: 'Impostazioni', link: '/impostazioni' },
-          { text: 'Scorciatoie da tastiera', link: '/scorciatoie' },
-          { text: 'Problemi frequenti', link: '/problemi' },
-          { text: 'Glossario', link: '/glossario' },
-          { text: 'Privacy', link: '/privacy' },
-        ],
-      },
-    ],
-    outline: { level: [2, 3], label: 'In questa pagina' },
-    docFooter: { prev: 'Pagina precedente', next: 'Pagina successiva' },
-    sidebarMenuLabel: 'Menu',
-    returnToTopLabel: 'Torna su',
-    darkModeSwitchLabel: 'Aspetto',
-    lightModeSwitchTitle: 'Passa al tema chiaro',
-    darkModeSwitchTitle: 'Passa al tema scuro',
-    notFound: {
-      title: 'Pagina non trovata',
-      quote: 'Questa pagina non esiste nel manuale.',
-      linkLabel: 'Torna all’introduzione',
-      linkText: 'Torna all’introduzione',
     },
+    en: {
+      label: 'English',
+      lang: 'en-GB',
+      link: '/en/',
+      title: 'MTC Books manual',
+      description: 'How to use MTC Books',
+      themeConfig: {
+        sidebar: enSidebar,
+        outline: { level: [2, 3], label: 'On this page' },
+      },
+    },
+  },
+  themeConfig: {
     search: {
       provider: 'local',
       options: {
-        translations: {
-          button: { buttonText: 'Cerca', buttonAriaLabel: 'Cerca nel manuale' },
-          modal: {
-            displayDetails: 'Mostra i dettagli',
-            resetButtonTitle: 'Cancella la ricerca',
-            backButtonTitle: 'Chiudi la ricerca',
-            noResultsText: 'Nessun risultato per',
-            footer: {
-              selectText: 'apri',
-              navigateText: 'spostati',
-              closeText: 'chiudi',
+        locales: {
+          root: {
+            translations: {
+              button: { buttonText: 'Cerca', buttonAriaLabel: 'Cerca nel manuale' },
+              modal: {
+                displayDetails: 'Mostra i dettagli',
+                resetButtonTitle: 'Cancella la ricerca',
+                backButtonTitle: 'Chiudi la ricerca',
+                noResultsText: 'Nessun risultato per',
+                footer: {
+                  selectText: 'apri',
+                  navigateText: 'spostati',
+                  closeText: 'chiudi',
+                },
+              },
             },
           },
         },

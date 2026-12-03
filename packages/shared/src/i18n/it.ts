@@ -862,6 +862,17 @@ export const itUi = {
   'pgnMarker.text': 'Il PGN verrà inserito qui',
   'webSave.reminder': 'Il lavoro è salvato solo in questo browser, che può cancellarlo con i dati di navigazione. Salvalo su file con «Salva Lavoro».',
   'webSave.later': 'Più tardi',
+  'desktop.menu.edit': 'Modifica',
+  'desktop.menu.undo': 'Annulla',
+  'desktop.menu.redo': 'Ripristina',
+  'desktop.menu.cut': 'Taglia',
+  'desktop.menu.copy': 'Copia',
+  'desktop.menu.paste': 'Incolla',
+  'desktop.menu.delete': 'Elimina',
+  'desktop.menu.selectAll': 'Seleziona tutto',
+  'desktop.menu.window': 'Finestra',
+  'desktop.menu.minimize': 'Riduci a icona',
+  'desktop.menu.close': 'Chiudi',
   // @ui-fine
 } as const satisfies Record<string, string>
 

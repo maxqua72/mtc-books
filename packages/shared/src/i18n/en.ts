@@ -861,6 +861,17 @@ export const enUi: Record<UiKey, string> = {
   'pgnMarker.text': 'The PGN will be inserted here',
   'webSave.reminder': 'Your work is saved only in this browser, which may delete it along with the browsing data. Save it to a file with “Save Work”.',
   'webSave.later': 'Later',
+  'desktop.menu.edit': 'Edit',
+  'desktop.menu.undo': 'Undo',
+  'desktop.menu.redo': 'Redo',
+  'desktop.menu.cut': 'Cut',
+  'desktop.menu.copy': 'Copy',
+  'desktop.menu.paste': 'Paste',
+  'desktop.menu.delete': 'Delete',
+  'desktop.menu.selectAll': 'Select all',
+  'desktop.menu.window': 'Window',
+  'desktop.menu.minimize': 'Minimise',
+  'desktop.menu.close': 'Close',
   // @ui-fine
 }
 

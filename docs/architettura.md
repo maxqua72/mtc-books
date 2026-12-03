@@ -14,7 +14,7 @@ Monorepo pnpm (`pnpm-workspace.yaml`), tutto in TypeScript.
 | `packages/desktop` (`@mtc/desktop`) | Guscio Electron: file su disco, PDF locale, motore UCI, aggiornamenti | Processo principale di Electron |
 | `packages/pdf-core` (`@mtc/pdf-core`) | Dall'HTML del libro al PDF: documento completo, numeri di pagina, indice | Node, con un «renderer» Chromium fornito da chi lo usa |
 | `packages/server` (`@mtc/server`) | Servizio HTTP che genera il PDF con Playwright (usato dalla versione web quando è attivo) | Node |
-| `packages/shared` (`@mtc/shared`) | Tipi e costanti comuni: IPC, PDF, motore, formati di pagina, versione del formato | Ovunque |
+| `packages/shared` (`@mtc/shared`) | Tipi e costanti comuni: IPC, PDF, motore, formati di pagina, versione del formato, testi tradotti (`i18n/`) | Ovunque |
 | `packages/manual` (`@mtc/manual`) | Manuale utente (VitePress), screenshot e libro di esempio | Build statica |
 
 ### Regole di dipendenza
@@ -34,6 +34,7 @@ stanno in `shared/src/ipc.ts`.
 | Cartella | Contenuto |
 |---|---|
 | `components/` | Componenti Vue: editor, barra degli strumenti, scacchiera e console, finestre |
+| `i18n/` | Lingua dell'interfaccia e del libro, `t()` e `bt()`, pacchetti lingua importati |
 | `extensions/` | Estensioni Tiptap: nodi del documento (diagrammi, alberi, tabelle, riferimenti) e plugin |
 | `stores/` | Store Pinia; `stores/book/` contiene i moduli dello store del libro |
 | `composables/` | Logica riusabile dei componenti (editor, esportazione, import PGN, salvataggio) |
@@ -105,6 +106,13 @@ nell'editor esattamente l'HTML che finisce nel PDF: le regole di aspetto comuni 
 L'interfaccia `Platform` (`platform/types.ts`) raccoglie file, PDF, sessione, ortografia e motore;
 `capabilities` (`shared/src/capabilities.ts`) dice all'interfaccia cosa mostrare (per esempio il motore solo nel desktop).
 
+### Lingue
+
+I testi non stanno nei componenti ma nei cataloghi di `shared/src/i18n/` (italiano e inglese), usati da app e desktop.
+`i18n/index.ts` espone `t()` per l'interfaccia e `bt()` per i testi stampati, che seguono la **lingua del libro**
+(`metadata.language`, sincronizzata da `chessBookStore` in `bookLanguage`) e non quella dell'interfaccia.
+I pacchetti lingua importati dall'utente si validano con `validatePack`. Dettagli in [pacchetti-lingua.md](./pacchetti-lingua.md).
+
 ## Il percorso del PDF
 
 1. **App** (`composables/usePdfExport.ts`): per ogni sezione apre il capitolo nell'editor, cattura l'HTML reale
@@ -140,6 +148,7 @@ Numeri dei diagrammi e riferimenti non li calcola il PDF: sono testo già scritt
 | `main/engine/` | Motore UCI: ricerca degli eseguibili, profili, processo e protocollo UCI |
 | `main/spellcheck.ts`, `main/spellcheckStore.ts` | Lingue del controllo ortografico, menu contestuale con i suggerimenti |
 | `main/manualWindow.ts` | Il manuale in una finestra separata |
+| `main/i18nText.ts`, `main/i18n.ts` | Testi di menu e finestre di dialogo in italiano o inglese, secondo la lingua scelta nella pagina |
 | `main/updater.ts` | Aggiornamenti automatici (electron-updater, dal repository dei rilasci) |
 | `main/cli.ts` | Comandi senza interfaccia: generare un PDF da un payload salvato, provare un motore |
 

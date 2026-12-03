@@ -50,7 +50,7 @@ Dal menu **Altro** puoi aggiungere sezioni che l'app scrive da sola, ricavandole
 | **Indice delle partite** | Le partite in ordine alfabetico del Bianco, con evento, anno e pagine | Dopo i capitoli |
 | **Indice dei giocatori** | I giocatori in ordine alfabetico, con le pagine delle loro partite, con il Bianco e con il Nero | Dopo i capitoli |
 
-Ogni sezione generata può comparire una sola volta nel libro.
+Ogni sezione generata può comparire una sola volta nel libro. Le sezioni generate sono scritte nella [lingua del libro](#lingua-del-libro).
 
 Negli indici delle partite e dei giocatori una partita è un albero di mosse importato da PGN con almeno un giocatore nell'intestazione (tag `White` e `Black`): linee d'apertura ed esempi senza giocatori non compaiono. Se la stessa partita compare più volte con la stessa intestazione, la voce riporta tutte le pagine. I numeri di pagina si calcolano durante l'esportazione del libro intero: nell'editor al loro posto vedi «…».
 
@@ -85,6 +85,7 @@ Le proprietà sono divise in tre schede.
 | Scheda | Proprietà | Effetto |
 |---|---|---|
 | **Generale** | Titolo del Libro, Autore | Dati del libro |
+| | Lingua del libro | Lingua dei testi che l'app scrive nel libro: vedi [Lingua del libro](#lingua-del-libro) |
 | | Mostra numerazione automatica | Aggiunge i prefissi 1., 1.1 ai titoli nell'editor e nell'indice |
 | **Pagina** | Formato di Stampa | A4 (210 x 297 mm), Crown Quarto (189 x 246 mm), B-Format (129 x 198 mm) |
 | | Rilegatura | Lascia 10 mm in più sul lato da rilegare: vedi [Rilegatura](#rilegatura) |
@@ -96,6 +97,19 @@ Le proprietà sono divise in tre schede.
 ![La scheda Diagrammi delle proprietà del libro](/screenshots/proprieta-diagrammi.png)
 
 La spaziatura vale per tutto il libro, nell'editor e nel PDF. In sola lettura le proprietà non si possono cambiare.
+
+## Lingua del libro
+
+Nella scheda **Generale** della finestra **Proprietà del Libro**, **Lingua del libro** sceglie la lingua dei testi che l'app scrive per te:
+
+- «Capitolo», «Indice Generale» e i titoli delle sezioni generate;
+- i testi pronti prima del numero del diagramma, come «Diagramma» o «Esercizio»;
+- la legenda dei simboli e gli indici delle partite e dei giocatori;
+- le parole riconosciute da **Converti mosse**: vedi [Dettare le mosse](./scrittura#dettare-le-mosse).
+
+Il testo che scrivi tu non cambia, e nemmeno un testo prima del numero scritto da te. Un libro nuovo prende la lingua dell'interfaccia; i libri creati prima di questa opzione sono in italiano.
+
+La lingua del libro è indipendente dalla [lingua dell'interfaccia](./impostazioni#lingua-dell-interfaccia): puoi usare l'app in italiano e scrivere un libro in inglese. La scelta è salvata nel file del libro, quindi il PDF esce uguale su qualunque computer.
 
 ## Rilegatura
 

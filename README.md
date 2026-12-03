@@ -27,14 +27,14 @@ README con i suoi comandi.
 
 ## Manuale utente
 
-I testi sono file Markdown in `packages/manual`; il menu laterale è in `packages/manual/.vitepress/config.ts`.
+I testi sono file Markdown in `packages/manual` (italiano) e `packages/manual/en` (inglese, stessi nomi di pagina); i menu laterali delle due lingue sono in `packages/manual/.vitepress/config.ts`.
 
 | Attività | Comando | Note |
 |---|---|---|
 | Anteprima del solo manuale | `pnpm dev:manual` | Su `localhost:5175/manual/`, con aggiornamento a caldo; non serve se è già attivo `pnpm dev:app`, che usa la stessa porta |
 | Controllo | `pnpm --filter @mtc/manual docs:build` | Fallisce se un link interno è rotto |
 
-Gli screenshot in `packages/manual/public/screenshots` sono file versionati: build e installer usano quelli presenti e **non li rigenerano**. Vanno rigenerati con un comando separato quando cambia l'aspetto di una schermata, in uno di questi due modi:
+Gli screenshot in `packages/manual/public/screenshots` (inglese in `screenshots/en`) sono file versionati: build e installer usano quelli presenti e **non li rigenerano**. Vanno rigenerati con un comando separato quando cambia l'aspetto di una schermata, in uno di questi due modi:
 
 - **Da GitHub** (consigliato): **Actions → Screenshot del manuale → Run workflow**, scegliendo il branch. Avvia la vera app con un libro di esempio e fa il commit delle immagini sul branch. L'azione compare dopo l'unione in `main`.
 - **Dal PC**: i comandi sotto, poi `git add` e commit delle immagini. Serve Stockfish nel `PATH`, altrimenti lo screenshot del motore non viene aggiornato e il comando termina con errore.
@@ -45,7 +45,7 @@ cd packages\desktop; node scripts/copy-assets.mjs; pnpm exec tsup; cd ..\..
 pnpm --filter @mtc/manual screenshots
 ```
 
-Il libro di esempio e le schermate fotografate sono definiti in `packages/manual/scripts/capture.mjs`.
+Il libro di esempio e le schermate fotografate sono definiti in `packages/manual/scripts/capture.mjs`; il comando fotografa l'app in italiano e poi in inglese (una lingua sola: `node scripts/capture.mjs --lang=en` in `packages/manual`). Le etichette dei pulsanti si leggono dai cataloghi delle traduzioni (`scripts/labels.mjs`).
 
 `pnpm --filter @mtc/app build` genera il manuale in `packages/app/dist/manual`, quindi web e installer lo includono da soli.
 Quando una modifica cambia ciò che l'utente vede, aggiorna anche la pagina del manuale nello stesso commit.

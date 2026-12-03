@@ -29,8 +29,10 @@ const VERSIONS = [
 
 const app = await electron.launch({
   executablePath: createRequire(path.join(desktopDir, 'package.json'))('electron'),
-  args: ['.', '--dist', '--no-sandbox', `--user-data-dir=${userData}`],
+  // Interfaccia in italiano qualunque sia la lingua del sistema: lo script cerca i pulsanti per nome
+  args: ['.', '--dist', '--no-sandbox', '--lang=it-IT', `--user-data-dir=${userData}`],
   cwd: desktopDir,
+  env: { ...process.env, LANG: 'it_IT.UTF-8', LANGUAGE: 'it' }, // Linux: la lingua viene dall'ambiente
 })
 
 let page

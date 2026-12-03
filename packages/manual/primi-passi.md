@@ -10,7 +10,7 @@ In pochi minuti puoi creare un libro con un testo, una variante e un diagramma.
 
 ![La finestra di configurazione del nuovo libro](/screenshots/nuovo-libro.png)
 
-Un libro nuovo è subito modificabile.
+Un libro nuovo è subito modificabile. La sua [lingua](./struttura-libro#lingua-del-libro) è quella dell'interfaccia.
 
 ## Tour di benvenuto
 

@@ -1,5 +1,6 @@
 // Preferenze della lingua salvate su questo dispositivo (IndexedDB, come il tema): lingua dell'interfaccia e
 // pacchetti lingua importati. Mai nel file .mtcbook: la lingua del libro sta invece nei suoi metadati.
+import { toRaw } from 'vue'
 import { IT, defaultLanguage, validatePack, type Catalog, type PackResult } from '@mtc/shared'
 import { getSetting, putSetting } from '../db'
 import { languagePacks, languages, uiLanguage } from './index'
@@ -43,10 +44,18 @@ export async function setUiLanguage(code: string): Promise<void> {
   }
 }
 
-const savePacks = () => putSetting(PACKS_SETTING, {
-  version: 1,
-  packs: languagePacks.value.map(c => ({ meta: { code: c.code, name: c.name }, ui: c.ui, book: c.book })),
-})
+// toRaw: i testi dentro il ref sono proxy reattivi, che IndexedDB non sa copiare (DataCloneError)
+const savePacks = async () => {
+  try {
+    await putSetting(PACKS_SETTING, {
+      version: 1,
+      packs: languagePacks.value.map(c => ({ meta: { code: c.code, name: c.name }, ui: { ...toRaw(c.ui) }, book: { ...toRaw(c.book) } })),
+    })
+  } catch (e) {
+    // Il pacchetto resta usabile in questa sessione; al prossimo avvio non ci sarà
+    console.error('[i18n] Impossibile salvare i pacchetti lingua:', e)
+  }
+}
 
 /** Importa un pacchetto lingua da testo JSON. Un pacchetto con lo stesso codice viene sostituito */
 export async function importLanguagePack(json: string): Promise<PackResult> {

@@ -55,6 +55,8 @@ diventa
 
 > Dopo 1. e4 e5 2. Nf3 il nero gioca Nc6 poi Bb5 e infine O-O
 
+Le parole da dettare dipendono dalla [lingua del libro](./struttura-libro#lingua-del-libro). In un libro in inglese si detta in inglese, con l'alfabeto NATO per le colonne (Alpha, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel) e i nomi inglesi dei pezzi: «knight to foxtrot three» per `Nf3`, «echo takes delta five» per `exd5`, «castles kingside» per `O-O`. I libri nelle lingue aggiunte con un pacchetto usano le parole inglesi.
+
 ### Convertire le mosse
 
 1. Seleziona il testo da convertire, oppure metti il cursore nel paragrafo.

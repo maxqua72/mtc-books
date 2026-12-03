@@ -28,6 +28,7 @@ e si analizzano solo quando servono (vedi [architettura.md](./architettura.md#il
 | `savedAt`, `savedBy` | stringa ISO, `web`/`desktop` | Ultimo salvataggio su file |
 | `version`, `createdAt`, `updatedAt` | stringhe | |
 | `title`, `author` | stringhe | |
+| `language` | facoltativo, codice `xx` o `xx-YY` | Lingua del libro: testi stampati e mosse dettate ([pacchetti-lingua.md](./pacchetti-lingua.md)); assente = italiano, così i libri esistenti non cambiano |
 | `pageFormat` | `a4` · `crown-quarto` · `b-format` | Misure in `shared/src/pageFormats.ts` |
 | `isTwoColumns`, `showNumbering` | booleani | Due colonne; numerazione automatica dei titoli |
 | `pageMarginTop/Right/Bottom/Left` | mm | |

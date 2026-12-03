@@ -1,6 +1,6 @@
 // Rigenera gli screenshot del manuale fotografando la vera app desktop con un libro di esempio.
 // Prerequisiti: pnpm --filter @mtc/app build, poi in packages/desktop: node scripts/copy-assets.mjs && pnpm exec tsup
-// Avvio: pnpm --filter @mtc/manual screenshots
+// Avvio: pnpm --filter @mtc/manual screenshots (italiano e inglese); una lingua sola: node scripts/capture.mjs --lang=en
 // Usa una cartella dati temporanea: i libri e i profili motore dell'utente non vengono toccati.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -8,21 +8,51 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { _electron as electron } from 'playwright'
+import { labels } from './labels.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const desktopDir = path.resolve(here, '../../desktop')
-const outDir = path.resolve(here, '../public/screenshots')
+// Lingua dell'interfaccia (e quindi del libro nuovo): gli screenshot inglesi vanno in screenshots/en
+const LANG = process.argv.find((a) => a.startsWith('--lang='))?.slice(7) ?? 'it'
+const T = labels(LANG)
+const outDir = path.resolve(here, LANG === 'it' ? '../public/screenshots' : `../public/screenshots/${LANG}`)
 const debugDir = process.env.MANUAL_DEBUG_DIR
 const userData = mkdtempSync(path.join(tmpdir(), 'mtc-manual-'))
 mkdirSync(outDir, { recursive: true })
 
-const PGN = `[Event "Parigi"]
+// Testi scritti nel libro di prova, nella lingua degli screenshot
+const TEXT = {
+  it: {
+    event: 'Parigi', black: 'Duca di Brunswick e Conte Isouard', passive: 'Una scelta passiva.', solid: 'era più solida.',
+    bookTitle: 'Le partite immortali', author: 'Autore di esempio', heading: 'La partita dell’Opera',
+    intro: 'Parigi, 1858: Paul Morphy gioca in un palco del teatro dell’Opera e mostra quanto valgano sviluppo rapido e iniziativa.',
+    keyPoint: 'Il punto chiave',
+    movesText: 'Il punto chiave arriva con 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1: il Bianco sacrifica materiale, poi Qb8+ e Rd8# chiudono la partita.',
+    dictated: 'Dopo uno Empoli quattro Empoli 5 2 cavallo Firenze tre il nero gioca cavallo Como sei poi alfiere Bologna 5 e infine a Rocco corto',
+    dictatedEnd: 'Rocco corto', caption: 'La posizione finale: matto', exercise: 'Esercizio',
+    task1: 'Trova la mossa migliore.', task2: 'Come continua il Bianco?', manualPage: 'Diagrammi', search: 'promozione',
+  },
+  en: {
+    event: 'Paris', black: 'Duke of Brunswick and Count Isouard', passive: 'A passive choice.', solid: 'was more solid.',
+    bookTitle: 'The Immortal Games', author: 'Sample Author', heading: 'The Opera Game',
+    intro: 'Paris, 1858: Paul Morphy plays in a box at the Opera and shows the value of quick development and initiative.',
+    keyPoint: 'The key moment',
+    movesText: 'The key moment comes with 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1: White gives up material, then Qb8+ and Rd8# end the game.',
+    dictated: 'After one echo four echo five two knight foxtrot three Black plays knight charlie six then bishop bravo five and finally castles kingside',
+    dictatedEnd: 'castles kingside', caption: 'The final position: mate', exercise: 'Exercise',
+    task1: 'Find the best move.', task2: 'How does White continue?', manualPage: 'Diagrams', search: 'promotion',
+  },
+}[LANG]
+// Testo da cercare alla lettera dentro un'espressione regolare
+const re = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const PGN = `[Event "${TEXT.event}"]
 [White "Morphy, Paul"]
-[Black "Duca di Brunswick e Conte Isouard"]
+[Black "${TEXT.black}"]
 [Result "1-0"]
 
-1. e4 e5 2. Nf3 d6 3. d4 Bg4 {Una scelta passiva.} 4. dxe5 Bxf3 5. Qxf3 dxe5
-6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 (9... Qc7 {era più solida.}) 10. Nxb5 cxb5
+1. e4 e5 2. Nf3 d6 3. d4 Bg4 {${TEXT.passive}} 4. dxe5 Bxf3 5. Qxf3 dxe5
+6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 (9... Qc7 {${TEXT.solid}}) 10. Nxb5 cxb5
 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7
 16. Qb8+ Nxb8 17. Rd8# 1-0`
 
@@ -59,8 +89,10 @@ const QB3 = 12, BXB5 = 21
 
 const app = await electron.launch({
   executablePath: createRequire(path.join(desktopDir, 'package.json'))('electron'),
-  args: ['.', '--dist', '--no-sandbox', '--force-device-scale-factor=2', `--user-data-dir=${userData}`],
+  args: ['.', '--dist', '--no-sandbox', '--force-device-scale-factor=2', `--lang=${LANG}`, `--user-data-dir=${userData}`],
   cwd: desktopDir,
+  // Su Linux (workflow degli screenshot) Chromium prende la lingua dall'ambiente, non da --lang
+  env: { ...process.env, LANG: LANG === 'it' ? 'it_IT.UTF-8' : 'en_GB.UTF-8', LANGUAGE: LANG },
 })
 
 try {
@@ -70,18 +102,18 @@ try {
   page = await app.firstWindow()
   page.on('dialog', (d) => { console.log(`dialogo: ${d.message().slice(0, 90)}`); void d.accept() })
   await page.waitForLoadState('domcontentloaded')
-  await page.getByRole('button', { name: 'Crea un nuovo libro' }).waitFor()
+  await page.getByRole('button', { name: T('welcome.create') }).waitFor()
   await settle()
 
   await step('schermata-iniziale', () => clip('schermata-iniziale', { x: 0, y: 0, width: 1440, height: 800 }))
 
   await step('nuovo-libro', async () => {
-    await button('Crea un nuovo libro').click()
+    await button(T('welcome.create')).click()
     await settle()
     await clip('nuovo-libro', { x: 0, y: 0, width: 1440, height: 800 })
-    await page.getByPlaceholder('Es. Le mie Grandi Partite').fill('Le partite immortali')
-    await page.getByPlaceholder('Nome Cognome').fill('Autore di esempio')
-    await button('Inizia a scrivere').click()
+    await page.getByPlaceholder(T('welcome.titlePlaceholder')).fill(TEXT.bookTitle)
+    await page.getByPlaceholder(T('welcome.authorPlaceholder')).fill(TEXT.author)
+    await button(T('welcome.start')).click()
     await page.locator('.ProseMirror').first().waitFor()
     // Primo libro: parte il tour di benvenuto, che coprirebbe le altre schermate
     await page.locator('.driver-popover').waitFor({ timeout: 5000 })
@@ -94,57 +126,57 @@ try {
     const editor = page.locator('.ProseMirror').first()
     await editor.click()
     await page.keyboard.press('Control+A')
-    await page.keyboard.type('La partita dell’Opera')
-    await page.getByRole('button', { name: 'Stili del paragrafo' }).click()
-    await page.getByRole('menuitem', { name: 'Titolo 1' }).click()
+    await page.keyboard.type(TEXT.heading)
+    await page.getByRole('button', { name: T('toolbar.styles') }).click()
+    await page.getByRole('menuitem', { name: T('toolbar.heading1') }).click()
     await page.keyboard.press('End')
     await page.keyboard.press('Enter')
-    await page.getByRole('button', { name: 'Stili del paragrafo' }).click()
-    await page.getByRole('menuitem', { name: 'Testo normale' }).click()
-    await page.keyboard.type('Parigi, 1858: Paul Morphy gioca in un palco del teatro dell’Opera e mostra quanto valgano sviluppo rapido e iniziativa.')
+    await page.getByRole('button', { name: T('toolbar.styles') }).click()
+    await page.getByRole('menuitem', { name: T('toolbar.normal') }).click()
+    await page.keyboard.type(TEXT.intro)
     await page.keyboard.press('Enter')
     await settle()
   })
 
   await step('mosse-nel-testo', async () => {
-    await page.keyboard.type('Il punto chiave arriva con 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1: il Bianco sacrifica materiale, poi Qb8+ e Rd8# chiudono la partita.')
+    await page.keyboard.type(TEXT.movesText)
     await page.waitForTimeout(600)
-    await shot('mosse-nel-testo', page.locator('.ProseMirror p').filter({ hasText: 'Il punto chiave' }))
+    await shot('mosse-nel-testo', page.locator('.ProseMirror p').filter({ hasText: TEXT.keyPoint }))
     await page.keyboard.press('Enter')
     await settle()
   })
 
   await step('converti-mosse', async () => {
-    const text = 'Dopo uno Empoli quattro Empoli 5 2 cavallo Firenze tre il nero gioca cavallo Como sei poi alfiere Bologna 5 e infine a Rocco corto'
+    const text = TEXT.dictated
     await page.keyboard.type(text)
     // Finestra stretta: il pulsante può stare fra gli «Altri strumenti»
-    const more = page.getByRole('button', { name: 'Altri strumenti', exact: true })
+    const more = page.getByRole('button', { name: T('toolbar.more'), exact: true })
     if (await more.isVisible()) await more.click()
-    await button('Converti in notazione le mosse dettate (selezione o paragrafo)').click()
+    await button(T('toolbar.convert')).click()
     const dialog = page.getByRole('dialog')
     await dialog.waitFor()
     await settle()
     await shot('converti-mosse', dialog)
-    await dialog.getByRole('button', { name: 'Annulla', exact: true }).click()
-    const less = page.getByRole('button', { name: 'Mostra meno strumenti', exact: true })
+    await dialog.getByRole('button', { name: T('common.cancel'), exact: true }).click()
+    const less = page.getByRole('button', { name: T('toolbar.less'), exact: true })
     if (await less.isVisible()) await less.click()
     // Toglie la frase: il paragrafo resta vuoto, con il cursore, come prima di questo passo
-    await page.locator('.ProseMirror p').filter({ hasText: 'Rocco corto' }).click({ clickCount: 3 })
+    await page.locator('.ProseMirror p').filter({ hasText: TEXT.dictatedEnd }).click({ clickCount: 3 })
     await page.keyboard.press('Backspace')
     await settle()
   })
 
   await step('import-pgn', async () => {
-    await tab('Importa PGN')
+    await tab(T('console.tab.pgn'))
     await right().locator('textarea').fill(PGN)
     await settle()
     await resize(1290)
     await shot('import-pgn', right())
     await resize(900)
-    await button('Importa nel documento').click()
+    await button(T('pgnPanel.import')).click()
     await page.locator('.chess-tree-block-container').first().waitFor()
     // L'esito compare in un avviso in basso che resta 10 secondi: coprirebbe le schermate successive
-    await page.getByRole('button', { name: 'Chiudi l\'avviso' }).click()
+    await page.getByRole('button', { name: T('notice.close') }).click()
     await settle()
   })
 
@@ -152,14 +184,14 @@ try {
     const block = page.locator('.chess-tree-block-container').first()
     await moves().last().click()
     await settle()
-    await button('Inserisci Diagramma').click()
+    await button(T('console.insertDiagram')).click()
     const diagram = page.locator('.chess-diagram-container').first()
     await diagram.waitFor()
     await settle()
     const card = diagram.locator('.diagram-card')
     await card.hover()
     await diagram.locator('.diagram-caption').click()
-    await page.keyboard.type('La posizione finale: matto')
+    await page.keyboard.type(TEXT.caption)
     await page.keyboard.press('Enter')
     await settle()
     await card.hover()
@@ -172,22 +204,22 @@ try {
   await step('stile-diagramma', async () => {
     const diagram = page.locator('.chess-diagram-container').first()
     await diagram.locator('.board-wrapper').hover()
-    await diagram.getByRole('button', { name: /^Stile del diagramma/ }).click()
+    await diagram.getByRole('button', { name: new RegExp(`^${re(T('diagramStyle.title'))}`) }).click()
     const dialog = page.getByRole('dialog')
     await dialog.waitFor()
-    await dialog.getByLabel('Posizione del numero').selectOption('top')
+    await dialog.getByLabel(T('style.numberPosition')).selectOption('top')
     // Finestra alta: la finestra di stile mostra tutte le opzioni senza scorrere
     await resize(1250)
     await settle()
     await shot('stile-diagramma', dialog)
     await resize(900)
-    await dialog.getByRole('button', { name: 'Ripristina' }).click()
-    await dialog.getByRole('button', { name: 'Chiudi', exact: true }).last().click()
+    await dialog.getByRole('button', { name: T('diagramStyle.reset') }).click()
+    await dialog.getByRole('button', { name: T('common.close'), exact: true }).last().click()
     await settle()
   })
 
   await step('area-lavoro', async () => {
-    await tab('FEN') // l'importazione PGN aperta mostra un segnaposto nel documento
+    await tab(T('console.tab.fen')) // l'importazione PGN aperta mostra un segnaposto nel documento
     await moves().nth(BXB5).click()
     await settle()
     await page.mouse.move(5, 5)
@@ -203,44 +235,44 @@ try {
   })
 
   await step('simboli', async () => {
-    await tab('Simboli')
+    await tab(T('console.tab.nags'))
     await resize(1150)
     await shot('simboli', right())
   })
 
   await step('fen', async () => {
-    await tab('FEN')
+    await tab(T('console.tab.fen'))
     await shot('console-fen', right())
   })
 
   await step('editor-scacchiera', async () => {
-    await button('Scollega').click()
+    await button(T('status.unlink')).click()
     await settle()
-    await button('Editor scacchiera').click()
+    await button(T('fen.editor')).click()
     await settle()
     await resize(980)
     await shot('editor-scacchiera', right())
-    await button('Annulla').click()
+    await button(T('common.cancel')).click()
     await resize(900)
   })
 
   await step('proprieta', async () => {
-    await page.getByRole('button', { name: 'Proprietà Libro' }).click()
+    await page.getByRole('button', { name: T('organizer.properties') }).click()
     await settle()
     await shot('proprieta-libro')
     const dialog = page.getByRole('dialog')
-    await dialog.getByRole('tab', { name: 'Diagrammi' }).click()
+    await dialog.getByRole('tab', { name: T('props.tab.diagrams') }).click()
     // Finestra alta: la scheda mostra numerazione, tratto e coordinate senza scorrere
     await resize(1400)
     await settle()
     await shot('proprieta-diagrammi', dialog)
     await resize(900)
-    await button('Salva e Chiudi').click()
+    await button(T('props.saveClose')).click()
     await settle()
   })
 
   await step('impostazioni', async () => {
-    await page.getByRole('button', { name: /^Impostazioni/ }).click()
+    await page.getByRole('button', { name: new RegExp(`^${re(T('settings.title'))}`) }).click()
     await settle()
     await shot('impostazioni')
     await page.keyboard.press('Escape')
@@ -248,7 +280,7 @@ try {
   })
 
   await step('copertina', async () => {
-    await left().getByRole('button', { name: 'Copertina' }).click()
+    await left().getByRole('button', { name: T('organizer.cover') }).click()
     await settle()
     const png = await page.evaluate(() => {
       const c = document.createElement('canvas')
@@ -265,16 +297,16 @@ try {
     await page.locator('input[type=file][accept*="image/png"]').setInputFiles({
       name: 'sfondo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
     })
-    await page.getByText('Cambia immagine').waitFor()
-    await button('Aggiungi testo').click()
+    await page.getByText(T('cover.changeImage')).waitFor()
+    await button(T('cover.addText')).click()
     await settle()
-    const text = page.getByText('Testo', { exact: true }).last()
+    const text = page.getByText(T.book('book.cover.newText'), { exact: true }).last()
     await text.dblclick()
     await page.keyboard.press('Control+A')
-    await page.keyboard.type('Le partite immortali')
+    await page.keyboard.type(TEXT.bookTitle)
     await page.keyboard.press('Escape')
     await settle()
-    await page.locator('main input[aria-label="Colore"]').fill('#ffffff')
+    await page.locator(`main input[aria-label="${T('cover.colour')}"]`).fill('#ffffff')
     await page.locator('main input[max="300"]').fill('40')
     await page.keyboard.press('Tab')
     await settle()
@@ -285,29 +317,29 @@ try {
 
   await step('indice', async () => {
     // Il nome comprende il glifo dell'icona; «Rinomina voce indice» è minuscolo e resta escluso
-    await left().getByRole('button', { name: /Indice$/ }).click()
+    await left().getByRole('button', { name: new RegExp(`${re(T('organizer.index'))}$`) }).click()
     await settle()
     await shot('indice', page.locator('main'))
   })
 
   await step('sezioni', async () => {
-    await left().getByRole('button', { name: 'Nuovo Capitolo' }).click()
+    await left().getByRole('button', { name: T('organizer.newChapter') }).click()
     await settle()
-    await left().getByText('La partita dell’Opera').first().click()
+    await left().getByText(TEXT.heading).first().click()
     await settle()
-    await left().getByText('La partita dell’Opera').first().hover()
+    await left().getByText(TEXT.heading).first().hover()
     await settle()
     await shot('sezioni', left())
   })
 
   await step('menu-file', async () => {
-    await left().getByText('La partita dell’Opera').first().click()
+    await left().getByText(TEXT.heading).first().click()
     await settle()
-    await page.getByRole('button', { name: 'Scegli come salvare' }).click()
+    await page.getByRole('button', { name: T('save.choose') }).click()
     await settle()
     const width = page.viewportSize()?.width ?? await page.evaluate(() => innerWidth)
     await page.screenshot({ path: path.join(outDir, 'menu-salva.png'), clip: { x: width - 560, y: 0, width: 560, height: 170 } })
-    await page.getByRole('button', { name: 'Scegli come salvare' }).click()
+    await page.getByRole('button', { name: T('save.choose') }).click()
     await page.locator('header [aria-haspopup="true"]').first().click()
     await settle()
     await page.screenshot({ path: path.join(outDir, 'menu-esporta.png'), clip: { x: width - 620, y: 0, width: 620, height: 190 } })
@@ -316,14 +348,14 @@ try {
   })
 
   await step('motore', async () => {
-    await tab('Motore')
-    await button('Cerca Stockfish').click()
-    await right().getByRole('button', { name: 'Aggiungi', exact: true }).first().click({ timeout: 20000 })
+    await tab(T('console.tab.engine'))
+    await button(T('engine.search')).click()
+    await right().getByRole('button', { name: T('engine.add'), exact: true }).first().click({ timeout: 20000 })
     const toggle = right().getByRole('switch')
     await toggle.waitFor({ timeout: 20000 })
     if ((await toggle.getAttribute('aria-checked')) !== 'true') await toggle.click()
     await moves().nth(QB3).click()
-    await right().getByText(/Profondità \d/).waitFor({ timeout: 30000 })
+    await right().getByText(new RegExp(re(T('engine.depthOf', { depth: '0' })).replace('0', '\\d'))).waitFor({ timeout: 30000 })
     await page.waitForTimeout(4000)
     // Finestra alta quanto serve per tutta la colonna, senza spazio vuoto sotto la console
     const needed = await right().evaluate((el) => Math.ceil(el.getBoundingClientRect().top + el.scrollHeight))
@@ -340,21 +372,21 @@ try {
     await page.locator('.ProseMirror > p').last().click()
     await page.keyboard.press('Control+End')
     await page.keyboard.press('Enter')
-    const more = page.getByRole('button', { name: 'Altri strumenti', exact: true })
+    const more = page.getByRole('button', { name: T('toolbar.more'), exact: true })
     if (await more.isVisible()) await more.click()
-    await page.getByRole('button', { name: 'Tabella', exact: true }).click()
-    await page.getByLabel('1 riga e 2 colonne').click()
-    const less = page.getByRole('button', { name: 'Mostra meno strumenti', exact: true })
+    await page.getByRole('button', { name: T('table.menu'), exact: true }).click()
+    await page.getByLabel(T('table.size', { rows: T('table.rows', { n: 1 }), cols: T('table.cols', { n: 2 }) })).click()
+    const less = page.getByRole('button', { name: T('toolbar.less'), exact: true })
     if (await less.isVisible()) await less.click()
     const table = page.locator('.ProseMirror table').last()
     const cells = table.locator('td')
-    for (const [i, title] of [[0, 'Esercizio 1'], [1, 'Esercizio 2']]) {
+    for (const [i, title] of [[0, `${TEXT.exercise} 1`], [1, `${TEXT.exercise} 2`]]) {
       await cells.nth(i).click()
       await page.keyboard.type(title)
       await page.keyboard.press('Enter')
-      await button('Inserisci Diagramma').click()
+      await button(T('console.insertDiagram')).click()
       await settle()
-      await page.keyboard.type(i === 0 ? 'Trova la mossa migliore.' : 'Come continua il Bianco?')
+      await page.keyboard.type(i === 0 ? TEXT.task1 : TEXT.task2)
     }
     await cells.nth(0).locator('p').first().click()
     await page.mouse.move(5, 5)
@@ -368,7 +400,7 @@ try {
   // Prova del manuale nella finestra vera, con la CSP vera
   await step('manuale', async () => {
     const opened = app.waitForEvent('window')
-    await page.getByRole('button', { name: 'Manuale utente' }).click()
+    await page.getByRole('button', { name: T('header.manual') }).click()
     const manual = await opened
     await manual.setViewportSize({ width: 1100, height: 760 }).catch(() => {})
     const problems = []
@@ -378,10 +410,10 @@ try {
     await manual.waitForTimeout(1500)
     if (debugDir) await manual.screenshot({ path: path.join(debugDir, 'manuale-home.png') })
     await manual.locator('.VPSidebar').waitFor({ timeout: 15000 })
-    await manual.locator('.VPSidebar').getByRole('link', { name: 'Diagrammi' }).click({ timeout: 10000 })
-    await manual.getByRole('heading', { name: 'Diagrammi', level: 1 }).waitFor({ timeout: 15000 })
+    await manual.locator('.VPSidebar').getByRole('link', { name: TEXT.manualPage }).click({ timeout: 10000 })
+    await manual.getByRole('heading', { name: TEXT.manualPage, level: 1 }).waitFor({ timeout: 15000 })
     await manual.locator('.VPNavBarSearch button').first().click({ timeout: 10000 })
-    await manual.getByRole('searchbox').or(manual.locator('input[type=search], .search-input')).first().fill('promozione')
+    await manual.getByRole('searchbox').or(manual.locator('input[type=search], .search-input')).first().fill(TEXT.search)
     await manual.waitForTimeout(1500)
     console.log(`manuale: url ${manual.url()}, errori console ${problems.length}`)
     problems.slice(0, 10).forEach((p) => console.log(`  ${p}`))

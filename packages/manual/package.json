@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vitepress dev . --port 5175 --strictPort",
     "docs:build": "vitepress build .",
-    "screenshots": "node scripts/capture.mjs",
+    "screenshots": "node scripts/capture.mjs && node scripts/capture.mjs --lang=en",
     "libro-esempio": "node scripts/libro-esempio.mjs"
   },
   "devDependencies": {
