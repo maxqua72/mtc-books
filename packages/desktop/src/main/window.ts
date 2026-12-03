@@ -1,3 +1,4 @@
+// Finestra principale: creazione, chiusura con salvataggio, link esterni e manuale
 import { app, BrowserWindow, dialog, ipcMain, type IpcMainEvent } from 'electron'
 import path from 'node:path'
 import { IPC } from '@mtc/shared'
@@ -10,8 +11,10 @@ import { attachContextMenu } from './spellcheck.js'
 const DEV_URL = process.env.MTC_DEV_URL || 'http://localhost:5174'
 const FLUSH_TIMEOUT_MS = 6000
 
+/** Origine della pagina: app://mtc con la build, il server di sviluppo altrimenti */
 export const appOrigin = (useDist: boolean) => (useDist ? APP_ORIGIN : new URL(DEV_URL).origin)
 
+/** Crea la finestra principale: preload, permessi, link esterni nel browser, salvataggio prima della chiusura */
 export function createMainWindow(useDist: boolean): BrowserWindow {
     const win = new BrowserWindow({
         width: 1440,

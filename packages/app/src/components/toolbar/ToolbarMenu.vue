@@ -1,3 +1,4 @@
+<!-- Menu a discesa della barra degli strumenti, posizionato nel body per non essere tagliato dalla riga -->
 <template>
   <div class="inline-flex">
     <button ref="btn" type="button" @mousedown.prevent @click="toggle" v-tooltip="title"

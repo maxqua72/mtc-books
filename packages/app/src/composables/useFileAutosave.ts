@@ -1,3 +1,4 @@
+// Salvataggio automatico sul file associato (solo desktop), dopo 30 secondi senza modifiche e alla chiusura
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { platform } from '../platform'
 import { useChessBookStore } from '../stores/chessBookStore'

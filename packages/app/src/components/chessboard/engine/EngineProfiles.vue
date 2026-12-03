@@ -1,3 +1,4 @@
+<!-- Elenco dei motori configurati: aggiungere, cercare Stockfish, scegliere, rinominare ed eliminare un profilo -->
 <template>
   <div class="space-y-2">
     <p v-if="!engine.profiles.length" class="text-[11px] text-neutral-600 leading-snug">

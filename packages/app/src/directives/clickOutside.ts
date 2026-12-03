@@ -1,3 +1,4 @@
+// Direttiva v-click-outside: chiude menu e pannelli quando si clicca fuori
 import type { Directive } from 'vue'
 
 type Handler = () => void

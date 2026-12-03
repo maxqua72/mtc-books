@@ -1,3 +1,4 @@
+// Evidenziazione del blocco attivo che si ferma accanto ai diagrammi a margine invece di coprirli
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'

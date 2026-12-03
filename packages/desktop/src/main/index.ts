@@ -1,3 +1,4 @@
+// Avvio dell'app desktop: protocolli, finestra, IPC, motore, aggiornamenti e modalità da riga di comando
 import { app, BrowserWindow, dialog, Menu, shell } from 'electron'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

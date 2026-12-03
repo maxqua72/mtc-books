@@ -1,3 +1,4 @@
+// Test della scrittura atomica
 import assert from 'node:assert/strict'
 import { mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

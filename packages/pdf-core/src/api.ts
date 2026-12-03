@@ -1,3 +1,4 @@
+// API di pdf-core: createPdfEngine esporta un capitolo o il libro intero con il renderer e i font forniti
 import { renderPdf, type RenderHooks } from './render.js'
 import type { PdfRenderer } from './types.js'
 import type { ExportSection } from '@mtc/shared'
@@ -39,6 +40,7 @@ export const matterClass = (sections: Pick<SectionItem, 'type'>[], index: number
   return index === firstChapter ? 'body-matter body-start' : 'body-matter'
 }
 
+/** Motore PDF con renderer e font forniti da chi lo usa: `generateChapter` per un capitolo, `generateBook` per il libro intero con l'indice */
 export function createPdfEngine(deps: PdfEngineDeps) {
   const render = async (req: Omit<Parameters<typeof renderPdf>[1], 'fontCss'>) =>
     renderPdf(deps.renderer, { ...req, fontCss: await deps.getFontCss() },

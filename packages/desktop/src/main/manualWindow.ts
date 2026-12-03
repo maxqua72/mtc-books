@@ -1,9 +1,11 @@
+// Finestra separata del manuale utente
 import { app, BrowserWindow } from 'electron'
 import path from 'node:path'
 import { openExternalSafe } from './externalLinks.js'
 
 let manual: BrowserWindow | null = null
 
+/** L'indirizzo è una pagina del manuale servito dall'app? */
 export const isManualUrl = (url: string, origin: string): boolean => url.startsWith(`${origin}/manual/`)
 
 /** Finestra separata: nella principale il manuale sostituirebbe l'editor. Senza preload: non serve alcuna API */
@@ -40,4 +42,5 @@ export function openManualWindow(url: string, origin: string) {
   void manual.loadURL(url)
 }
 
+/** Chiude la finestra del manuale (alla chiusura dell'app) */
 export const closeManualWindow = () => manual?.destroy()

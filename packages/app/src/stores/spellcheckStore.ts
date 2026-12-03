@@ -1,3 +1,4 @@
+// Store del controllo ortografico: attivo o no, lingue scelte, stato del download dei dizionari
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { DEFAULT_SPELLCHECK, type SpellcheckSettings, type SpellcheckSnapshot, type SpellcheckStatus } from '@mtc/shared'

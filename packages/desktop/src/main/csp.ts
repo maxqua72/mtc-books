@@ -1,3 +1,4 @@
+// Content Security Policy dell'app e del manuale
 const directives = (scripts: string) => [
   'default-src \'self\'',
   `script-src ${scripts}`,
@@ -14,5 +15,6 @@ const APP_CSP = directives("'self'")
 // Il manuale è una build statica di VitePress, che genera script inline; non contiene dati dell'utente
 const MANUAL_CSP = directives("'self' 'unsafe-inline'")
 
+/** CSP per un percorso servito da app://mtc: quella del manuale ammette gli script inline di VitePress */
 export const cspFor = (pathname: string): string =>
   pathname.startsWith('/manual/') ? MANUAL_CSP : APP_CSP

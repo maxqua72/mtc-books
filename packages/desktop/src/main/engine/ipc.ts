@@ -1,8 +1,10 @@
+// Canali IPC del motore: crea EngineService e inoltra chiamate ed eventi tra pagina e processo principale
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { IPC, type EngineEvent } from '@mtc/shared'
 import { isTrusted } from '../files.js'
 import { EngineService } from './service.js'
 
+/** Crea il servizio del motore e registra i canali IPC: le chiamate arrivano solo dalla pagina dell'app, gli eventi vanno alla finestra principale */
 export async function setupEngine(getWindow: () => BrowserWindow | null): Promise<EngineService> {
   const service = new EngineService({
     userDataDir: app.getPath('userData'),

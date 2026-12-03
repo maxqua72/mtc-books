@@ -1,8 +1,10 @@
+// Comandi da riga di comando senza interfaccia: PDF da un payload salvato, prova di un motore
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createDesktopPdfEngine } from './pdf/engine.js'
 import { parseBook, parseChapter } from './pdf/validate.js'
 
+/** Genera un PDF da una richiesta salvata in un file JSON (per le prove di regressione). Restituisce il codice d'uscita */
 export async function runRenderCli(payloadFile?: string, kind?: string, out?: string): Promise<number> {
   if (!payloadFile || !out || (kind !== 'chapter' && kind !== 'book')) {
     console.error('Uso: --render-payload <payload.json> <chapter|book> <uscita.pdf>')

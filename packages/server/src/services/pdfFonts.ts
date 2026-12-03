@@ -1,3 +1,4 @@
+// Font del libro incorporati nel PDF come data URI, calcolati una sola volta
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { buildFontCss } from '@mtc/pdf-core';

@@ -1,3 +1,4 @@
+// Interfacce che il renderer deve offrire (PdfRenderer, PdfPage) e opzioni del PDF
 export interface PdfOptions {
   format?: string
   width?: string

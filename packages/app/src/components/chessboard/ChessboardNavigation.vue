@@ -1,3 +1,4 @@
+<!-- Pulsanti di navigazione tra le mosse (inizio, indietro, avanti, fine, varianti) e inversione della scacchiera -->
 <template>
   <div class="w-[402px]">
     <div class="flex gap-2">

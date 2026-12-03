@@ -1,3 +1,4 @@
+// PdfRenderer di pdf-core con il Chromium di Electron: finestra nascosta, printToPDF, lettura del PDF con pdf.js
 import { BrowserWindow } from 'electron'
 import type { PdfOptions, PdfPage, PdfRenderer } from '@mtc/pdf-core'
 import { RENDER_ORIGIN, dropDoc, dropPdf, getRenderSession, putDoc, putPdf } from './renderProtocol.js'
@@ -36,6 +37,7 @@ function toElectronOptions(o: PdfOptions): Electron.PrintToPDFOptions {
   }
 }
 
+/** Lanciata quando l'utente annulla: chi esporta la distingue da un errore vero e non mostra messaggi */
 export class PdfCancelled extends Error {
   constructor() { super('Esportazione annullata.') }
 }
@@ -43,8 +45,10 @@ export class PdfCancelled extends Error {
 const active = new Set<BrowserWindow>()
 let cancelled = false
 
+/** Da chiamare all'inizio di ogni esportazione: azzera l'annullamento precedente */
 export const beginExport = () => { cancelled = false }
 
+/** Annulla l'esportazione in corso chiudendo le finestre di rendering aperte */
 export function cancelActiveExports() {
   cancelled = true
   for (const win of active) if (!win.isDestroyed()) win.destroy()
@@ -92,6 +96,7 @@ function wrap(win: BrowserWindow): PdfPage {
   }
 }
 
+/** PdfRenderer di pdf-core: ogni pagina è una finestra nascosta che carica il documento dal protocollo mtc-render:// */
 export function createElectronRenderer(): PdfRenderer {
   return {
     async withPage(job) {

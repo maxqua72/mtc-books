@@ -1,3 +1,4 @@
+// PDF nel browser tramite il server HTTP (@mtc/server); oggi non attivo, al suo posto c'è webPdfNotice
 import { downloadBlob } from '../../utils/download'
 import type { PdfPlatform } from '../types'
 

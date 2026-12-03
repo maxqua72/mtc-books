@@ -1,3 +1,4 @@
+// Controllo ortografico: lingue scelte, download dei dizionari solo con il consenso, suggerimenti nel menu contestuale
 import { app, BrowserWindow, ipcMain, Menu, session, type MenuItemConstructorOptions } from 'electron'
 import path from 'node:path'
 import { IPC, type SpellcheckSnapshot, type SpellcheckStatus } from '@mtc/shared'
@@ -12,6 +13,7 @@ const MAX_SUGGESTIONS = 6
  */
 export const blockDictionaryDownload = () => session.defaultSession.setSpellCheckerLanguages([])
 
+/** Carica le impostazioni, applica le lingue scelte e registra i canali IPC del controllo ortografico */
 export async function setupSpellcheck(getWindow: () => BrowserWindow | null) {
   const store = new SpellcheckStore(path.join(app.getPath('userData'), 'spellcheck-settings.json'))
   const ses = session.defaultSession

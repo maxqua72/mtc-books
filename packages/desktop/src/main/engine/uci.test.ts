@@ -1,3 +1,4 @@
+// Test della lettura delle righe UCI e delle conversioni
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { LineBuffer, cmd, normalizeOptionValue, parseLine, toWhitePov } from './uci.js'

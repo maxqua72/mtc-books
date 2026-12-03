@@ -1,3 +1,4 @@
+// Protocollo mtc-render://: serve alla finestra di rendering il documento, i font e pdf.js, senza toccare il disco
 import { net, session, type Session } from 'electron'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
@@ -10,9 +11,13 @@ export const RENDER_ORIGIN = 'mtc-render://render'
 const docs = new Map<string, string>()
 const pdfs = new Map<string, Uint8Array>()
 
+/** Mette in memoria un documento HTML da servire alla finestra di rendering; restituisce il suo id */
 export const putDoc = (html: string) => { const id = randomUUID(); docs.set(id, html); return id }
+/** Libera un documento non più necessario */
 export const dropDoc = (id: string) => { docs.delete(id) }
+/** Mette in memoria un PDF da far leggere a pdf.js; restituisce il suo id */
 export const putPdf = (data: Uint8Array) => { const id = randomUUID(); pdfs.set(id, data); return id }
+/** Libera un PDF non più necessario */
 export const dropPdf = (id: string) => { pdfs.delete(id) }
 
 // Il documento da stampare non può eseguire script né caricare altro che font locali e immagini incorporate

@@ -1,3 +1,4 @@
+// Store del libro: metadati, sezioni, sezione attiva, numerazione e sezioni generate, salvataggio locale. Vedi docs/architettura.md
 import { defineStore } from 'pinia'
 import { ref, computed, nextTick } from 'vue'
 import { db, putAsset, getAsset, saveFullStateToIndexedDB } from '../db'

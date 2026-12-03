@@ -1,3 +1,4 @@
+// Direttiva v-tooltip: suggerimento al passaggio del mouse, sempre dentro la finestra; imposta anche aria-label
 import type { Directive } from 'vue'
 import { splitTooltip } from '../utils/tooltipText'
 

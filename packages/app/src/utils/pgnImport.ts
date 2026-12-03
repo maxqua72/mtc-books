@@ -1,3 +1,4 @@
+// Import PGN: lettura delle partite (chessops), costruzione degli alberi, commenti, frecce e diagrammi indicati nel PGN
 import { Chess } from 'chess.js'
 import { parsePgn, parseComment } from 'chessops/pgn'
 import { makeSquare } from 'chessops/util'

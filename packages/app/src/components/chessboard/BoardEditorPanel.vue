@@ -1,3 +1,4 @@
+<!-- Editor della scacchiera: posare e togliere pezzi, tratto e arrocchi, per creare una posizione di partenza -->
 <template>
   <div class="w-[400px] bg-white border border-neutral-200 rounded-lg p-4 shadow-sm space-y-3">
     <div class="flex items-center justify-between border-b border-neutral-100 pb-2">

@@ -19,6 +19,12 @@ Comandi per PowerShell, da eseguire nella cartella principale del progetto.
 | Desktop | `pnpm dev:app`, poi in un secondo terminale `pnpm dev:desktop` | Serve Vite già avviato; aggiornamento a caldo |
 | Server PDF (opzionale) | `pnpm dev:server` | Non serve al prodotto |
 
+## Documentazione tecnica
+
+In `docs/`: [architettura](docs/architettura.md) (pacchetti, dati, PDF, app desktop),
+[formato del file `.mtcbook`](docs/formato-mtcbook.md) e i requisiti delle singole funzioni. Ogni pacchetto ha un
+README con i suoi comandi.
+
 ## Manuale utente
 
 I testi sono file Markdown in `packages/manual`; il menu laterale è in `packages/manual/.vitepress/config.ts`.

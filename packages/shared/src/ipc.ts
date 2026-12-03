@@ -1,3 +1,4 @@
+// Nomi dei canali IPC e tipo del ponte window.mtcDesktop esposto dal preload
 import type { BookPdfRequest, ChapterPdfRequest } from './pdf.js'
 import type { EngineBridge } from './engine.js'
 import type { SpellcheckBridge } from './spellcheck.js'

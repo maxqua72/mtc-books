@@ -1,3 +1,4 @@
+// Protocollo UCI: lettura delle righe del motore (id, option, info, bestmove), comandi e conversioni di valori e punteggi
 import type { AnalysisScore, EngineOptionType, SearchMode } from '@mtc/shared'
 
 export interface ParsedOption {
@@ -39,6 +40,11 @@ const toInt = (s: string | undefined): number | undefined => {
   return Number.isFinite(n) ? n : undefined
 }
 
+/**
+ * «option name <nome> type <tipo> [default x] [min x] [max x] [var x]…».
+ * Nome e valori possono contenere spazi (per esempio «Skill Level», «var Very Fast»): ogni valore va fino alla
+ * parola chiave successiva. «<empty>» è la convenzione UCI per il valore vuoto.
+ */
 function parseOption(line: string): ParsedOption | null {
   const m = /^option\s+name\s+(.+?)\s+type\s+(check|spin|combo|button|string)\b(.*)$/.exec(line)
   if (!m) return null
@@ -61,6 +67,11 @@ function parseOption(line: string): ParsedOption | null {
   return opt
 }
 
+/**
+ * «info …»: coppie chiave-valore in qualunque ordine. Le chiavi che non servono si saltano con il numero giusto di
+ * parole (wdl ne ha tre); pv, string, refutation e currline vanno fino alla fine della riga.
+ * Le righe senza profondità, linea, punteggio o testo (per esempio solo «currmove») non servono e si scartano.
+ */
 function parseInfo(line: string): ParsedInfo | null {
   const t = line.split(/\s+/)
   const info: ParsedInfo = {}
@@ -97,6 +108,7 @@ function parseInfo(line: string): ParsedInfo | null {
   return useful ? info : null
 }
 
+/** Interpreta una riga inviata dal motore. Le righe non riconosciute diventano `{ kind: 'other' }` e si ignorano */
 export function parseLine(raw: string): UciMessage {
   const line = raw.trim()
   if (line === 'uciok') return { kind: 'uciok' }
@@ -112,6 +124,7 @@ export function parseLine(raw: string): UciMessage {
     if (info) return { kind: 'info', info }
   } else if (line.startsWith('bestmove')) {
     const m = /^bestmove\s+(\S+)(?:\s+ponder\s+(\S+))?/.exec(line)
+    // Senza mosse legali (matto o stallo) i motori scrivono «(none)» oppure «0000»
     if (m) return { kind: 'bestmove', move: m[1] === '(none)' || m[1] === '0000' ? null : m[1], ponder: m[2] ?? null }
   }
   return { kind: 'other', line }
@@ -129,6 +142,7 @@ export class LineBuffer {
   }
 }
 
+// Un a capo dentro un valore spezzerebbe il comando in due: il secondo pezzo arriverebbe al motore come comando a sé
 const clean = (s: string): string => {
   if (/[\r\n\0]/.test(s)) throw new Error('Carattere non valido nel comando.')
   return s
@@ -137,6 +151,7 @@ const clean = (s: string): string => {
 /** Il valore vuoto si scrive «<empty>», come prevede la convenzione UCI */
 export const encodeValue = (v: string): string => (v === '' ? '<empty>' : clean(v))
 
+/** Comandi da inviare al motore, con i valori controllati */
 export const cmd = {
   setOption: (name: string, value?: string) =>
     `setoption name ${clean(name)}${value === undefined ? '' : ` value ${encodeValue(value)}`}`,
@@ -181,6 +196,7 @@ export function normalizeOptionValue(
   }
 }
 
+/** Muove il Bianco nella posizione FEN? (serve a riportare i punteggi dal punto di vista del Bianco) */
 export const whiteToMove = (fen: string): boolean => fen.trim().split(/\s+/)[1] !== 'b'
 
 /** Il motore valuta dal punto di vista di chi muove: per l'interfaccia si usa sempre quello del Bianco */

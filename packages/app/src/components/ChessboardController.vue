@@ -1,3 +1,4 @@
+<!-- Colonna destra: scacchiera interattiva, navigazione, barra del motore e console; collega la scacchiera all'albero attivo -->
 <template>
   <div class="w-[400px] flex flex-col items-center gap-3" @mouseenter="isPointerOver = true"
     @mouseleave="isPointerOver = false">

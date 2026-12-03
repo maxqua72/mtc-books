@@ -1,3 +1,4 @@
+// Esportazioni pubbliche di @mtc/pdf-core
 export { createPdfEngine, matterClass } from './api.js'
 export { findHeadingPages, findRefPages, pageLabeler, toRoman } from './toc.js'
 export { pageNumberCss } from './documentHtml.js'

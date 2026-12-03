@@ -1,3 +1,4 @@
+<!-- Barra di valutazione accanto alla scacchiera, alimentata dall'analisi del motore -->
 <template>
   <div v-if="engine.isRunning" class="eval-bar" :class="{ stale }" role="img" :title="label" :aria-label="label">
     <div class="eval-white" :class="flipped ? 'top-0' : 'bottom-0'" :style="{ height: `${percent}%` }"></div>

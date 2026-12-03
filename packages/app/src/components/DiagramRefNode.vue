@@ -1,3 +1,4 @@
+<!-- Vista del riferimento a un diagramma nel testo: mostra il numero attuale, Ctrl+clic porta al diagramma -->
 <template>
   <node-view-wrapper
     as="span"

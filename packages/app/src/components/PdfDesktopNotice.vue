@@ -1,3 +1,4 @@
+<!-- Versione web: finestra che spiega che il PDF si esporta con l'app desktop e porta allo scaricamento -->
 <template>
   <BaseModal :is-open="pdfNoticeOpen" labelledby="pdf-notice-title" @close="pdfNoticeOpen = false">
     <div class="px-6 py-5 space-y-3">

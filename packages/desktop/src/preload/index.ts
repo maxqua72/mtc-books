@@ -1,3 +1,4 @@
+// Preload: espone alla pagina il ponte window.mtcDesktop (file, PDF, motore, ortografia), unica API disponibile
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC, type DesktopBridge, type OpenedFile, type PdfProgress, type EngineEvent, type SpellcheckStatus } from '@mtc/shared'
 

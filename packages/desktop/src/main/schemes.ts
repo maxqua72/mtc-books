@@ -1,3 +1,4 @@
+// Registrazione dei protocolli personalizzati (app:, mtc-render:) prima dell'avvio
 import { protocol } from 'electron'
 import { APP_SCHEME } from './appProtocol.js'
 import { RENDER_SCHEME } from './pdf/renderProtocol.js'

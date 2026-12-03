@@ -1,3 +1,4 @@
+// Copia locale in IndexedDB (Dexie): stato del libro, sezioni, immagini e impostazioni dell'app
 import Dexie, { type Table } from 'dexie'
 import type { BookMetadata, SectionIndexItem } from '../stores/chessBookStore'
 

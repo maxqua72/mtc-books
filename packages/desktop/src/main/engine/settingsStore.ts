@@ -1,3 +1,4 @@
+// Profili e preferenze del motore nella cartella dati dell'app, con pulizia dei valori letti
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { DEFAULT_ENGINE_PREFS, type EnginePrefs, type SearchMode } from '@mtc/shared'
@@ -24,6 +25,7 @@ const MODES: SearchMode[] = ['infinite', 'depth', 'time']
 const clampInt = (v: unknown, min: number, max: number, def: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : def
 
+/** Testo da dati non fidati: senza caratteri di controllo, ripulito e lungo al massimo `max` */
 export const cleanText = (v: unknown, max: number): string =>
   typeof v === 'string' ? v.replace(/[\x00-\x1f]/g, '').trim().slice(0, max) : ''
 
@@ -53,6 +55,7 @@ function cleanOptions(v: unknown): Record<string, string> {
   return out
 }
 
+/** Preferenze dell'analisi valide a partire da dati di qualunque provenienza: i valori fuori intervallo tornano ai predefiniti */
 export function cleanPrefs(v: unknown): EnginePrefs {
   const r = v && typeof v === 'object' ? (v as Record<string, unknown>) : {}
   return {
@@ -91,6 +94,7 @@ function sanitize(raw: unknown): StoredSettings {
   return { version: 1, activeProfileId: active, profiles, prefs: cleanPrefs(r.prefs) }
 }
 
+/** Profili e preferenze del motore in un file JSON nella cartella dati; scrittura atomica */
 export class SettingsStore {
   data: StoredSettings = defaults()
   constructor(private readonly file: string) {}

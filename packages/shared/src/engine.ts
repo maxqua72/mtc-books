@@ -1,3 +1,4 @@
+// Tipi del motore UCI condivisi tra app e desktop: stato, opzioni, profili, richieste e risultati dell'analisi
 export type EngineStatus = 'not-configured' | 'stopped' | 'starting' | 'ready' | 'analyzing' | 'error' | 'crashed'
 
 export type EngineErrorCode =

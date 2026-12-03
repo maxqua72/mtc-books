@@ -20,6 +20,7 @@ export function readFormatVersion(book: unknown): number {
   return Number.isInteger(v) && (v as number) >= 1 ? (v as number) : 1
 }
 
+/** Il file è stato scritto da una versione più recente dell'app? Allora non si apre, per non perdere dati salvandolo */
 export const isBookTooNew = (book: unknown): boolean => readFormatVersion(book) > BOOK_FORMAT_VERSION
 
 export const BOOK_TOO_NEW_MESSAGE = 'Questo libro è stato salvato con una versione più recente di MTC Books. Aggiorna l\'applicazione per aprirlo.'

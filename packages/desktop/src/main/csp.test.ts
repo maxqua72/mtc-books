@@ -1,3 +1,4 @@
+// Test della Content Security Policy
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cspFor } from './csp.js'

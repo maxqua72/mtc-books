@@ -1,3 +1,4 @@
+// Richieste, avanzamento e risultati dell'esportazione PDF
 export interface ExportSection {
   id: string
   title: string

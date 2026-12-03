@@ -105,6 +105,7 @@ export function findHeadingPages(pageTexts: string[]): Map<number, number> {
 const ROMAN: [number, string][] = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'],
   [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]
 
+/** Numero romano minuscolo (pagine iniziali: i, ii, iii…) */
 export const toRoman = (n: number): string => {
   let out = ''
   for (const [value, digits] of ROMAN) while (n >= value) { out += digits; n -= value }
@@ -126,6 +127,7 @@ export function pageLabeler(pageTexts: string[]): (page: number) => string {
   }
 }
 
+/** Scrive nelle voci dell'indice (`data-toc-n`) i numeri di pagina trovati nella prima passata */
 export async function fillTocPages(page: PdfPage, pages: Map<number, string>) {
   await page.evaluate((pairs: [number, string][]) => {
     const map = new Map(pairs);

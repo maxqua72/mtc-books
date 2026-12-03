@@ -1,3 +1,4 @@
+// Scelta della piattaforma (web o desktop) e capacità disponibili
 import type { Platform } from './types'
 import { createWebPlatform } from './web'
 import { createDesktopPlatform } from './desktop'

@@ -1,3 +1,4 @@
+// Canali IPC dell'esportazione PDF: validazione della richiesta, scelta del file, avanzamento, annullamento
 import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron'
 import path from 'node:path'
 import { IPC, type PdfExportResult, type PdfProgressStage } from '@mtc/shared'
@@ -49,6 +50,7 @@ async function runExport(event: IpcMainInvokeEvent, kind: 'chapter' | 'book', ra
   }
 }
 
+/** Registra i canali IPC dell'esportazione: una sola esportazione alla volta, file scelto dall'utente, PDF aperto alla fine */
 export function registerPdfIpc() {
   ipcMain.handle(IPC.pdfExportChapter, (event, req: unknown) => runExport(event, 'chapter', req))
   ipcMain.handle(IPC.pdfExportBook, (event, req: unknown) => runExport(event, 'book', req))

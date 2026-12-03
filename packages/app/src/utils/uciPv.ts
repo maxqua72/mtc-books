@@ -1,3 +1,4 @@
+// Conversione delle linee del motore da UCI a SAN e quota della barra di valutazione
 import { Chess } from 'chess.js'
 import type { AnalysisScore } from '@mtc/shared'
 

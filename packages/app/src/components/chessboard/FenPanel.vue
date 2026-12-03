@@ -1,3 +1,4 @@
+<!-- Scheda FEN: posizione corrente, copia, editor della scacchiera e comandi per inserire diagrammi e nuovi alberi -->
 <template>
   <div class="space-y-1">
     <div class="flex justify-between items-center">

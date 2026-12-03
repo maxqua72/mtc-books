@@ -1,3 +1,4 @@
+// Riquadro tratteggiato che indica dove andranno le partite dell'import PGN o un diagramma da inserire
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'

@@ -1,3 +1,4 @@
+<!-- Disegno ricorsivo di un albero di mosse: linea principale, varianti tra parentesi, commenti modificabili e simboli -->
 <template>
   <div class="chess-tree-render-container">
     <template v-if="nodes && nodes.length > 0">

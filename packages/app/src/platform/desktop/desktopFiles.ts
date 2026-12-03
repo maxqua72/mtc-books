@@ -1,3 +1,4 @@
+// File nel desktop: apertura, salvataggio e salvataggio automatico tramite il ponte window.mtcDesktop
 import { ref } from 'vue'
 import type { OpenedFile, SaveMode, SaveResult } from '@mtc/shared'
 import type { AutosaveOutcome, CurrentFile, FilesPlatform, PickedBook, ReopenOutcome } from '../types'

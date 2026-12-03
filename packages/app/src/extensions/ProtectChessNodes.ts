@@ -1,3 +1,4 @@
+// Protegge diagrammi e blocchi di mosse da cancellazioni e digitazione accidentali con la tastiera
 import { Extension, type Editor } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state'
 import type { Node as PMNode } from '@tiptap/pm/model'

@@ -1,3 +1,4 @@
+// Logica pura dell'editor della scacchiera: posizione, strumenti, tratto e arrocchi, FEN risultante
 import { Chess } from 'chess.js'
 import type { Color, Role } from 'chessground/types'
 import { STANDARD_FEN } from './fen'

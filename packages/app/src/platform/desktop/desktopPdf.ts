@@ -1,3 +1,4 @@
+// PDF nel desktop: invia la richiesta al processo principale, riceve l'avanzamento e può annullare
 import type { PdfProgress } from '@mtc/shared'
 import type { PdfPlatform } from '../types'
 

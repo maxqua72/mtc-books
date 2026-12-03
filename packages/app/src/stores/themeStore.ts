@@ -1,3 +1,4 @@
+// Store del tema dell'interfaccia, salvato nelle impostazioni locali
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getSetting, putSetting } from '../db'

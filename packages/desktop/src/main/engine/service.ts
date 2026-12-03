@@ -1,3 +1,4 @@
+// Servizio del motore: profili salvati, scelta dell'eseguibile, un EngineManager attivo alla volta
 import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -26,6 +27,10 @@ const obj = (x: unknown): Record<string, unknown> => {
   return x as Record<string, unknown>
 }
 
+/**
+ * Servizio del motore visto dalla pagina: profili salvati, ricerca e scelta degli eseguibili, avvio e analisi.
+ * Tiene un solo EngineManager attivo e lo ferma quando si cambia profilo.
+ */
 export class EngineService {
   private readonly settings: SettingsStore
   private readonly manager: EngineManager

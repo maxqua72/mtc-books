@@ -1,3 +1,4 @@
+// Store degli alberi di mosse della sezione aperta: mosse, varianti, commenti, simboli, frecce, divisione e unione dei blocchi
 import { defineStore } from 'pinia'
 import { Chess } from 'chess.js'
 import { STANDARD_FEN, isLegalFen, normalizeFen } from '../utils/fen'

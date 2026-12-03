@@ -1,3 +1,4 @@
+<!-- Scheda Importa PGN: interfaccia sopra usePgnImportForm (sorgente, partite, destinazione, esito) -->
 <template>
   <div class="space-y-3">
     <p v-if="!canUse" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">

@@ -1,3 +1,4 @@
+// Nodo Tiptap del blocco di mosse: nel testo c'è solo l'id dell'albero, le mosse stanno in chessTreeStore
 import { Node, mergeAttributes } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'

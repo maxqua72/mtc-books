@@ -1,3 +1,4 @@
+<!-- Vista del nodo diagramma nell'editor: scacchiera, numero, segno del tratto, didascalia e barra dei comandi. Lo stesso HTML va nel PDF -->
 <template>
   <node-view-wrapper class="chess-diagram-container avoid-break" :class="[styleClasses, { 'has-number-title': !!numberTitle }]" :data-align="align" :style="containerStyle">
     <div class="diagram-card" :style="{ '--diagram-size': currentSizePx + 'px' }">

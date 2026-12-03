@@ -1,3 +1,4 @@
+// FEN della posizione iniziale e controlli di validità con chess.js
 import { Chess } from 'chess.js'
 
 export const STANDARD_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'

@@ -1,3 +1,4 @@
+<!-- Finestra Impostazioni: tema, controllo ortografico, tour di benvenuto -->
 <template>
   <BaseModal :is-open="isOpen" width-class="max-w-lg" labelledby="settings-title" @close="emit('close')">
 

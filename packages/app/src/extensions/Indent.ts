@@ -1,3 +1,4 @@
+// Rientro a livelli di paragrafi e titoli (Ctrl+] e Ctrl+[), salvato come data-indent
 import { Extension, type CommandProps } from '@tiptap/core'
 
 declare module '@tiptap/core' {

@@ -1,3 +1,4 @@
+// File nel browser: apertura con il selettore di file e salvataggio come download
 import { downloadBlob } from '../../utils/download'
 import type { FilesPlatform, PickedBook } from '../types'
 

@@ -1,3 +1,4 @@
+<!-- Finestra «Stile del diagramma»: stile di un singolo diagramma, con anteprima ed eredità dal capitolo -->
 <template>
   <BaseModal :is-open="isOpen" labelledby="diagram-style-title" width-class="max-w-xl" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">

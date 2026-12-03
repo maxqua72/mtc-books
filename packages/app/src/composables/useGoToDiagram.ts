@@ -1,3 +1,4 @@
+// Porta in vista un diagramma citato da un riferimento, aprendo il suo capitolo se serve
 import { nextTick } from 'vue'
 import type { Editor } from '@tiptap/core'
 import { useChessBookStore } from '../stores/chessBookStore'

@@ -1,3 +1,4 @@
+// Controllo ortografico nel browser: si ricorda solo se è attivo, le lingue sono quelle del browser
 import { DEFAULT_SPELLCHECK, cleanSpellcheckSettings, type SpellcheckSnapshot } from '@mtc/shared'
 import type { SpellcheckPlatform } from '../types'
 

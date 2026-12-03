@@ -1,3 +1,4 @@
+// Rotte HTTP dell'esportazione PDF: capitolo e libro intero
 import { Router, Request, Response } from 'express';
 import { generatePdfFromHtml, generateFullBookPdf } from '../services/pdfEngine.js';
 import { mkdir, writeFile } from 'node:fs/promises';

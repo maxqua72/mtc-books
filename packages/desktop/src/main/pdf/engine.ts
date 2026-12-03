@@ -1,3 +1,4 @@
+// Motore PDF del desktop: pdf-core con il renderer Electron e i font serviti in locale
 import { readdir } from 'node:fs/promises'
 import { buildFontCss, createPdfEngine, type PdfStage } from '@mtc/pdf-core'
 import { fontsDir } from './assets.js'
@@ -19,6 +20,7 @@ async function loadFontCss(): Promise<string> {
 
 const getFontCss = () => (fontCss ??= loadFontCss())
 
+/** Motore PDF di pdf-core con il renderer Electron e i font locali; `onProgress` riceve le fasi (caricamento, indice, finale) */
 export function createDesktopPdfEngine(onProgress?: (stage: PdfStage) => void) {
   return createPdfEngine({ renderer: createElectronRenderer(), getFontCss, onProgress })
 }

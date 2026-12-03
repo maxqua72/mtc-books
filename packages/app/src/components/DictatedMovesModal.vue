@@ -1,3 +1,4 @@
+<!-- Finestra «Converti mosse»: elenco delle mosse dettate trovate, da confermare una per una prima di sostituirle -->
 <template>
   <BaseModal :is-open="isOpen" width-class="max-w-xl" labelledby="dictated-moves-title" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">

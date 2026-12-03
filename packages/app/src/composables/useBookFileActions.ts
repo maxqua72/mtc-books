@@ -1,3 +1,4 @@
+// Aprire, salvare e creare libri: dialoghi, conflitti con il file su disco, stato condiviso del salvataggio
 import { ref } from 'vue'
 import { BOOK_TOO_NEW_MESSAGE } from '@mtc/shared'
 import { useChessBookStore } from '../stores/chessBookStore'

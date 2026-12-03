@@ -1,3 +1,4 @@
+<!-- Colonna centrale: barra degli strumenti e foglio dell'editor (oppure l'editor della copertina), zoom e clic nei margini -->
 <template>
     <div
         class="th-frame flex-1 bg-white border border-neutral-200 rounded-xl flex flex-col shadow-sm overflow-hidden relative">

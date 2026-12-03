@@ -1,3 +1,4 @@
+<!-- Scheda Motore: avvio dell'analisi sulla posizione mostrata, linee, impostazioni (solo desktop; sul web spiega dove trovarlo) -->
 <template>
   <div class="space-y-3">
     <EngineProfiles v-if="!engine.profiles.length" />

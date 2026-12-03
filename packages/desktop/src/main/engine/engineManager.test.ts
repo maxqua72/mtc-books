@@ -1,3 +1,4 @@
+// Test di EngineManager con un finto motore UCI
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'

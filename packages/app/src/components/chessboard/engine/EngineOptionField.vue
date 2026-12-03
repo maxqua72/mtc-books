@@ -1,3 +1,4 @@
+<!-- Campo di una singola opzione UCI del motore (casella, numero, scelta o testo), con il valore confermato dal motore -->
 <template>
   <div class="space-y-0.5">
     <div v-if="option.type !== 'button'" class="flex items-center justify-between gap-2">

@@ -1,3 +1,4 @@
+// Interfacce che ogni piattaforma deve offrire: file, PDF, sessione, ortografia, motore
 import type { Ref } from 'vue'
 import type { PlatformCapabilities, BookPdfRequest, ChapterPdfRequest } from '@mtc/shared'
 import type { EngineBridge, SpellcheckSettings, SpellcheckSnapshot, SpellcheckStatus } from '@mtc/shared'

@@ -1,3 +1,4 @@
+<!-- Schermata iniziale senza libro aperto: crea un nuovo libro, apri un file, riprendi il lavoro -->
 <template>
   <div class="flex-1 flex flex-col items-center justify-center bg-neutral-50 th-main px-4 py-12 select-none">
     <div class="max-w-md w-full text-center space-y-8">

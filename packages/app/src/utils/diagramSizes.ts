@@ -1,3 +1,4 @@
+// Misure dei diagrammi per formato di pagina e dimensione, e spazio laterale per numero e tratto
 import { MM_TO_PX } from './pageFormats'
 import type { DiagramStyle } from './diagramStyle'
 

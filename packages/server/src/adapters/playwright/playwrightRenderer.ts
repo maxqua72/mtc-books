@@ -1,3 +1,4 @@
+// PdfRenderer di pdf-core con un Chromium headless di Playwright, condiviso da tutte le richieste
 import { chromium, type Browser, type Page } from 'playwright'
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { PdfPage, PdfRenderer } from '@mtc/pdf-core'
@@ -46,6 +47,7 @@ async function extractPageTexts(pdf: Uint8Array): Promise<string[]> {
   }
 }
 
+/** PdfRenderer di pdf-core: ogni lavoro apre un contesto isolato nel Chromium condiviso e lo chiude sempre */
 export function createPlaywrightRenderer(): PdfRenderer {
   return {
     async withPage(job) {

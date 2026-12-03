@@ -1,3 +1,4 @@
+// Punto d'ingresso dell'app: stili globali, Pinia, tema letto prima del montaggio di App.vue
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css'

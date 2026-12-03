@@ -1,3 +1,4 @@
+// Esportazioni pubbliche di @mtc/shared
 export * from './capabilities.js'
 export * from './pdf.js'
 export * from './pageFormats.js'

@@ -9,6 +9,7 @@ export interface PageNumberOptions {
   outer?: boolean
 }
 
+/** Regole @page dei numeri di pagina: in basso al centro, oppure sul lato esterno con il fronte/retro */
 export function pageNumberCss({ outer = false }: PageNumberOptions = {}): string {
   const boxes = (page: string, content: string) => outer
     ? `@page ${page}:right { @bottom-right { content: ${content}; ${NUMBER_STYLE} } }
@@ -27,6 +28,7 @@ export function pageNumberCss({ outer = false }: PageNumberOptions = {}): string
 `
 }
 
+/** Documento HTML completo per Chromium: font, CSS del libro, numeri di pagina e sezioni */
 export function buildFullDocumentHtml(sectionsHtml: string, customCss: string, fontCss: string, numbers: PageNumberOptions = {}): string {
   return `
     <!DOCTYPE html>

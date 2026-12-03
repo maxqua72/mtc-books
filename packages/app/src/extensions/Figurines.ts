@@ -1,3 +1,4 @@
+// Mostra con le figurine le mosse scritte nel testo (Nf3 → ♘f3) tramite decorazioni: il testo salvato resta in lettere
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'

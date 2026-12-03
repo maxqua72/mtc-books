@@ -1,3 +1,4 @@
+<!-- Console sotto la scacchiera: schede FEN, Importa PGN, Motore e Simboli, comandi dell'albero attivo -->
 <template>
   <div class="w-[400px] bg-white border border-neutral-200 rounded-lg p-4 shadow-sm space-y-4">
 

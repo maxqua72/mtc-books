@@ -1,3 +1,4 @@
+// Store dell'import PGN: partite scelte, destinazione e richiesta di inserimento per l'editor
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useChessTreeStore, type ChessTree } from './chessTreeStore'

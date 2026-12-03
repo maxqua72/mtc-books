@@ -1,3 +1,4 @@
+// Impostazioni del controllo ortografico nella cartella dati dell'app
 import { readFile } from 'node:fs/promises'
 import { DEFAULT_SPELLCHECK, cleanSpellcheckSettings, type SpellcheckSettings } from '@mtc/shared'
 import { writeAtomic } from './fsUtil.js'

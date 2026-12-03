@@ -1,3 +1,4 @@
+// File .mtcbook: apertura, salvataggio (anche automatico), file aperti dal sistema, ultimo libro; controllo dell'origine delle chiamate IPC
 import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { copyFile, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -5,6 +6,10 @@ import { IPC, type OpenedFile, type ReopenLastResult, type SaveResult } from '@m
 import { message, writeAtomic } from './fsUtil.js'
 import { LastBookStore } from './lastBook.js'
 
+// I percorsi dei file restano nel processo principale: la pagina riceve solo nome e contenuto e chiede di salvare
+// «sul file corrente», così non può leggere o scrivere file che l'utente non ha scelto in un dialogo.
+
+// Limite contro file anomali o dati sbagliati dalla pagina: un libro con immagini resta molto al di sotto
 const MAX_BYTES = 500 * 1024 * 1024
 const EXT = '.mtcbook'
 const FILTERS = [{ name: 'Libro MTC Books', extensions: ['mtcbook'] }]
@@ -81,8 +86,10 @@ export async function openPath(filePath: string) {
   }
 }
 
+/** La pagina si sta ricaricando: i file aperti dal sistema aspettano che sia di nuovo pronta */
 export const resetRendererReady = () => { rendererReady = false }
 
+/** Registra i canali IPC dei file: apri, salva (anche in automatico e con nome), ultimo libro, cartella del file */
 export function registerFileIpc(d: Deps) {
   deps = d
   lastBook = new LastBookStore(path.join(app.getPath('userData'), 'last-book.json'))

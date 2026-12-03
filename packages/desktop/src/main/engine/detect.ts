@@ -1,3 +1,4 @@
+// Ricerca di eseguibili di Stockfish nel PATH e nelle cartelle comuni
 import { readdir, stat } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'

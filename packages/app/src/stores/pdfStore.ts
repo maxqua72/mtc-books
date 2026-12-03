@@ -1,3 +1,4 @@
+// Store dell'esportazione PDF: richiesta alla piattaforma, avanzamento, annullamento
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { platform } from '../platform'

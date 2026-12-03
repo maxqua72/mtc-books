@@ -1,3 +1,4 @@
+// Store del motore di analisi: stato, profili, linee della posizione mostrata (solo desktop)
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { Chess } from 'chess.js'

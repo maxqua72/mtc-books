@@ -1,3 +1,4 @@
+// Gestione di un processo motore UCI: avvio e handshake, opzioni, analisi con MultiPV, timeout, arresto e crash
 import { spawn, type ChildProcessByStdio } from 'node:child_process'
 import type { Readable, Writable } from 'node:stream'
 import type {
@@ -11,6 +12,7 @@ import {
 type Proc = ChildProcessByStdio<Writable, Readable, Readable>
 type Timer = ReturnType<typeof setTimeout>
 
+/** Errore del motore con un codice (EngineErrorCode) che la pagina sa tradurre in un messaggio */
 export class EngineError extends Error {
   readonly code: EngineErrorCode
   constructor(code: EngineErrorCode, message: string) {
@@ -69,6 +71,10 @@ interface Job {
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const toEngineError = (e: unknown, fallback: EngineErrorCode) => (e instanceof EngineError ? e : new EngineError(fallback, msg(e)))
 
+/**
+ * Un processo motore UCI. Gestisce l'handshake (uci/uciok, isready/readyok), le opzioni, una ricerca alla volta
+ * (le nuove richieste sostituiscono quella in corso dopo lo stop) e i timeout; un crash porta lo stato a «crashed».
+ */
 export class EngineManager {
   private readonly t: Timeouts
   private proc: Proc | null = null

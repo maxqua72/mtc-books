@@ -1,3 +1,4 @@
+// Piattaforma desktop: capacità e adattatori che usano il ponte del preload
 import type { Platform } from '../types'
 import { desktopFiles } from './desktopFiles'
 import { desktopPdf } from './desktopPdf'

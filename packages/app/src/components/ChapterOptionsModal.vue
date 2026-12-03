@@ -1,3 +1,4 @@
+<!-- Finestra «Opzioni del capitolo» (o della sezione): nome collegato al primo titolo e stile dei diagrammi del capitolo -->
 <template>
   <BaseModal :is-open="isOpen" labelledby="chapter-options-title" width-class="max-w-lg" panel-class="max-h-[92vh]" @close="emit('close')">
     <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">

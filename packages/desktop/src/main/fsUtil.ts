@@ -40,4 +40,5 @@ export async function writeAtomic(target: string, data: Uint8Array, rename: type
   }
 }
 
+/** Messaggio leggibile di un errore qualunque */
 export const message = (e: unknown) => (e instanceof Error ? e.message : String(e))

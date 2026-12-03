@@ -1,3 +1,4 @@
+// Blocco di scrittura tra schede del browser (Web Locks): una sola scheda alla volta modifica il libro
 import type { SessionPlatform } from '../types'
 
 const LOCK_NAME = 'mtc-book-write'

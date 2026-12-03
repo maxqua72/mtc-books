@@ -1,3 +1,4 @@
+<!-- Barra degli strumenti dell'editor: carattere, paragrafo, elenchi, link, tabelle, blocchi scacchistici e riferimenti -->
 <template>
     <div ref="root"
         class="th-toolbar border-b border-neutral-200 px-2 py-1 bg-neutral-50 flex items-start gap-1 shrink-0">

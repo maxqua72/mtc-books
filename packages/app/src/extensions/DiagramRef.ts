@@ -1,3 +1,4 @@
+// Nodo Tiptap del riferimento a un diagramma («4.1»), inline e atomico
 import { Node, mergeAttributes } from '@tiptap/core'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'
 import DiagramRefNode from '../components/DiagramRefNode.vue'

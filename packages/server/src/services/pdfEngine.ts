@@ -1,3 +1,4 @@
+// Motore PDF del server: pdf-core con il renderer Playwright e i font incorporati
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createPdfEngine, type BookRequest, type ChapterRequest } from '@mtc/pdf-core'
@@ -26,6 +27,7 @@ export async function generatePdfFromHtml(req: ChapterRequest): Promise<Buffer> 
   return Buffer.from(await engine.generateChapter(req))
 }
 
+/** PDF del libro intero, con l'indice */
 export async function generateFullBookPdf(req: BookRequest): Promise<Buffer> {
   return Buffer.from(await engine.generateBook(req))
 }

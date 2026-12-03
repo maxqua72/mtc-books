@@ -1,3 +1,4 @@
+// Capacità della piattaforma corrente: l'interfaccia mostra solo le funzioni disponibili
 export interface PlatformCapabilities {
   cloudPdf: boolean     // PDF via servizio HTTP
   localPdf: boolean     // PDF locale (desktop)

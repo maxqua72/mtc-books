@@ -1,3 +1,4 @@
+// Pulizia dei dati letti da un .mtcbook: indice delle sezioni, alberi, commenti, FEN. Vedi docs/formato-mtcbook.md
 import DOMPurify from 'dompurify'
 import { Chess } from 'chess.js'
 import type { ChessMoveNode, ChessTree } from '../stores/chessTreeStore'

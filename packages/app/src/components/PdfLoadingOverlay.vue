@@ -1,3 +1,4 @@
+<!-- Velo mostrato durante l'esportazione PDF, con l'avanzamento e, nel desktop, il pulsante per annullare -->
 <template>
   <div class="absolute inset-0 bg-white/95 backdrop-blur-sm z-[99999] flex flex-col items-center justify-center gap-4">
     <div class="w-12 h-12 border-4 border-neutral-800 border-t-transparent rounded-full animate-spin"></div>

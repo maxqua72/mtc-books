@@ -1,3 +1,4 @@
+// Rendering del PDF: documento completo, prima passata per trovare le pagine (indice), seconda passata definitiva
 import { buildFullDocumentHtml } from './documentHtml.js'
 import { pdfPageOptions } from './pageFormats.js'
 import { fillPageRefs, fillTocPages, findHeadingPages, findRefPages, pageLabeler, prepareToc } from './toc.js'

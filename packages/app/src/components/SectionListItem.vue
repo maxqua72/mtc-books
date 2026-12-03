@@ -1,3 +1,4 @@
+<!-- Una voce dell'elenco delle sezioni: icona, nome, trascinamento e azioni rapide (opzioni, rinomina, elimina) -->
 <template>
   <div @click="emit('select')" :draggable="draggable" @dragstart="emit('dragStart')" @dragend="emit('dragEnd')"
     @dragover.prevent="emit('dragOver')" @dragleave="emit('dragLeave')" @drop="emit('drop')" :class="[
