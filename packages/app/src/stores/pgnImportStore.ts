@@ -9,6 +9,7 @@ import {
 import { samePosition } from '../utils/fen'
 import { splitForDiagrams, type InsertItem } from '../utils/pgnDiagrams'
 import { shouldShowHeaderByDefault } from '../utils/pgnHeader'
+import { t } from '../i18n'
 
 export type PgnPlacement = 'after-active' | 'cursor' | 'end'
 export type PgnImportMode = 'new-tree' | 'into-active'
@@ -63,14 +64,14 @@ export const usePgnImportStore = defineStore('pgnImport', () => {
       return {
         treeId: tree.id,
         text: tree.rootNodes.length === 0
-          ? 'Il PGN diventa il contenuto di questo albero'
+          ? t('pgnImport.badge.content')
           : node
-            ? `Il PGN si aggancia qui, dopo ${nodeLabel(node)}`
-            : 'Il PGN si aggancia qui, all’inizio dell’albero'
+            ? t('pgnImport.badge.after', { move: nodeLabel(node) })
+            : t('pgnImport.badge.start')
       }
     }
     if (placement.value === 'after-active') {
-      return { treeId: tree.id, text: 'I nuovi alberi verranno inseriti subito dopo questo' }
+      return { treeId: tree.id, text: t('pgnImport.badge.newTrees') }
     }
     return null
   })
@@ -99,18 +100,18 @@ export const usePgnImportStore = defineStore('pgnImport', () => {
     let total = 0
 
     for (const g of games) {
-      const label = `partita ${g.index + 1}`
+      const label = t('pgnImport.game', { n: g.index + 1 })
       if (g.problem) { skipped.push(`${label}: ${g.problem}`); continue }
-      if (total >= MAX_TOTAL_NODES) { skipped.push(`${label}: limite di mosse per importazione raggiunto`); continue }
+      if (total >= MAX_TOTAL_NODES) { skipped.push(t('pgnImport.limit', { label })); continue }
       const { tree, stats, marks } = buildTreeFromGame(g)
-      if (stats.moves === 0) { skipped.push(`${label}: nessuna mossa valida`); continue }
+      if (stats.moves === 0) { skipped.push(t('pgnImport.noValid', { label })); continue }
       total += stats.moves
       trees.push(tree)
       if (stats.diagrams > 0) marksByTree.set(tree.id, marks)
     }
-    if (ignoredEmpty > 0) skipped.push(`${ignoredEmpty} senza mosse`)
+    if (ignoredEmpty > 0) skipped.push(t('pgnImport.empty', { n: ignoredEmpty }))
 
-    if (trees.length === 0) return fail(`Nessun albero creato. ${skipped.join('; ')}`)
+    if (trees.length === 0) return fail(t('pgnImport.noneCreated', { details: skipped.join('; ') }))
 
     let diagrams = 0
     let unplaced = 0
@@ -125,39 +126,35 @@ export const usePgnImportStore = defineStore('pgnImport', () => {
     }) : undefined)
 
     const head = trees.length === 1
-      ? `Creato l'albero «${trees[0].title}».`
-      : `Importati ${trees.length} alberi su ${games.length + ignoredEmpty} partite.`
-    const withDiagramsText = diagrams
-      ? ` Inseriti ${diagrams === 1 ? '1 diagramma' : `${diagrams} diagrammi`} indicati nel PGN.`
-      : ''
-    const unplacedText = unplaced
-      ? ` ${unplaced === 1 ? '1 diagramma non è stato inserito' : `${unplaced} diagrammi non sono stati inseriti`}: cadono in un blocco che lascia varianti aperte.`
-      : ''
+      ? t('pgnImport.created', { title: trees[0].title })
+      : t('pgnImport.importedMany', { trees: trees.length, games: games.length + ignoredEmpty })
+    const withDiagramsText = diagrams ? t('pgnImport.diagrams', { n: diagrams }) : ''
+    const unplacedText = unplaced ? t('pgnImport.unplaced', { n: unplaced }) : ''
     const tail = skipped.length
-      ? ` Saltate: ${skipped.slice(0, 3).join('; ')}${skipped.length > 3 ? ` … e altre ${skipped.length - 3}` : ''}.`
+      ? t('pgnImport.skipped', { list: skipped.slice(0, 3).join('; '), more: skipped.length > 3 ? t('pgnImport.skippedMore', { n: skipped.length - 3 }) : '' })
       : ''
     return { ok: true, message: head + withDiagramsText + unplacedText + tail }
   }
 
   function importIntoActive(game: PgnGameInfo): ImportOutcome {
     const tree = treeStore.currentTree
-    if (!tree) return fail('Nessun albero attivo.')
+    if (!tree) return fail(t('pgnImport.noActive'))
 
     const empty = tree.rootNodes.length === 0
     const parent = empty ? null : treeStore.currentNode
     const targetFen = empty ? game.startFen : (parent ? parent.fen : tree.startingFen)
 
     if (!empty && !samePosition(game.startFen, targetFen)) {
-      return fail('La posizione di partenza del PGN non coincide con quella della mossa selezionata.')
+      return fail(t('pgnForm.startMismatch'))
     }
 
     // Si costruisce tutto prima di toccare l'albero: l'aggancio è atomico
     const { nodes, stats } = buildBranch(targetFen, parent ? parent.id : null, game)
-    if (stats.moves === 0) return fail('Nessuna mossa valida da importare.')
-    if (stats.warnings.length > 0) return fail(`Importazione annullata: ${stats.warnings[0]}`)
+    if (stats.moves === 0) return fail(t('pgnImport.noValidMoves'))
+    if (stats.warnings.length > 0) return fail(t('pgnImport.cancelled', { reason: stats.warnings[0] }))
 
     if (empty) {
-      if (treeStore.setBoardFen(targetFen) !== 'ok') return fail('Posizione iniziale del PGN non valida.')
+      if (treeStore.setBoardFen(targetFen) !== 'ok') return fail(t('pgnImport.badStart'))
       if (!tree.header && Object.keys(game.header).length) {
         tree.header = { ...game.header }
         tree.showHeader = shouldShowHeaderByDefault(game.header)
@@ -170,16 +167,16 @@ export const usePgnImportStore = defineStore('pgnImport', () => {
 
     return {
       ok: true,
-      message: `Aggiunte ${added} mosse all'albero «${tree.title}» (${stats.variations} varianti, ${stats.comments} commenti).`
+      message: t('pgnImport.added', { n: added, title: tree.title, variations: stats.variations, comments: stats.comments })
     }
   }
 
   function runImport(games: PgnGameInfo[], ignoredEmpty = 0): ImportOutcome {
     const valid = games.filter(g => !g.problem)
-    if (valid.length === 0) return fail(games[0]?.problem ?? 'Nessuna partita importabile.')
+    if (valid.length === 0) return fail(games[0]?.problem ?? t('pgnImport.noGames'))
 
     if (mode.value === 'new-tree') return importAsNewTrees(games, ignoredEmpty)
-    if (valid.length !== 1) return fail('Con più partite si creano solo nuovi alberi.')
+    if (valid.length !== 1) return fail(t('pgnForm.multiNewOnly'))
     return importIntoActive(valid[0])
   }
 

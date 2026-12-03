@@ -6,6 +6,7 @@ import { useChessTreeStore } from '../stores/chessTreeStore'
 import { usePgnImportStore, type PgnPlacement } from '../stores/pgnImportStore'
 import { findTreeBlockPos } from '../utils/editorDoc'
 import { newDiagramNode } from '../utils/diagramDefaults'
+import { t } from '../i18n'
 
 type EditorRef = ShallowRef<Editor | undefined>
 
@@ -33,18 +34,18 @@ export function useTreePlacement(editor: EditorRef) {
   const describePlacement = (placement: PgnPlacement): string => {
     const ed = editor.value
     if (!ed) return ''
-    if (placement === 'end') return 'in fondo al capitolo'
+    if (placement === 'end') return t('placement.end')
     if (placement === 'after-active') {
       const tree = treeStore.currentTree
-      return tree ? `subito dopo il blocco «${tree.title}»` : ''
+      return tree ? t('placement.afterBlock', { title: tree.title }) : ''
     }
     const pos = resolveInsertPos('cursor')
-    if (pos === null) return 'alla posizione del cursore'
+    if (pos === null) return t('placement.cursor')
     const before = ed.state.doc.resolve(pos).nodeBefore
-    if (!before) return 'all’inizio del capitolo'
+    if (!before) return t('placement.chapterStart')
     const text = before.textContent.trim()
-    if (!text) return 'dopo l’elemento precedente (diagramma o partita)'
-    return `dopo il paragrafo «${text.length > 50 ? text.slice(0, 50) + '…' : text}»`
+    if (!text) return t('placement.afterElement')
+    return t('placement.afterParagraph', { text: text.length > 50 ? text.slice(0, 50) + '…' : text })
   }
 
   pgnStore.registerPlacementApi({ resolve: resolveInsertPos, describe: describePlacement })

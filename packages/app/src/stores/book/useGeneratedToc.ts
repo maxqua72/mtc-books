@@ -4,6 +4,7 @@ import { escapeHtml } from '../../utils/html'
 import { scanChapter, type ScanSources } from './sectionScan'
 import { isContentSection, isGeneratedSection } from '../../utils/sectionOrder'
 import type { BookMetadata, SectionIndexItem } from './types'
+import { bt } from '../../i18n'
 
 const FONT = 'font-family: Lora, Georgia, serif;'
 
@@ -20,15 +21,15 @@ export function useGeneratedToc(
     if (sections.length === 0) {
       return `
   <div class="toc-container">
-    <h2>Indice Generale</h2>
-    <p style="color: #a3a3a3; font-style: italic;">Nessun capitolo inserito nel libro.</p>
+    <h2>${escapeHtml(bt('book.section.index'))}</h2>
+    <p style="color: #a3a3a3; font-style: italic;">${escapeHtml(bt('book.toc.empty'))}</p>
   </div>
 `
     }
 
     // Gli !important in linea battono le regole degli elenchi di book-typography.css (pallini, rientro e spazi
     // degli elenchi del testo), che nel PDF valgono anche qui
-    let html = `<div class="toc-container"><h2 style="${FONT} font-size: 2rem; margin-bottom: 1.5rem;">Indice Generale</h2><ul style="list-style: none !important; padding: 0 !important; margin: 0 !important; ${FONT}">`
+    let html = `<div class="toc-container"><h2 style="${FONT} font-size: 2rem; margin-bottom: 1.5rem;">${escapeHtml(bt('book.section.index'))}</h2><ul style="list-style: none !important; padding: 0 !important; margin: 0 !important; ${FONT}">`
 
     let entryIndex = 0   // progressivo globale: corrisponde all'id toc-h-N assegnato da pdf-core (prepareToc)
     let mainCounter = 0
@@ -42,7 +43,7 @@ export function useGeneratedToc(
       const headings = isGeneratedSection(sec.type) ? [{ level: '1', text: sec.title }] : scanChapter(sec.id, src).headings
       for (const h of headings) {
         if (!isChapter && h.level !== '1') continue
-        const text = escapeHtml(h.text || 'Titolo senza testo')
+        const text = escapeHtml(h.text || bt('book.toc.untitled'))
         let numbering: string
         let paddingLeft: string
         let fontSize: string

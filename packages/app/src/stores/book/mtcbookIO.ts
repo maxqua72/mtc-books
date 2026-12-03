@@ -1,6 +1,7 @@
 // Lettura e scrittura del pacchetto .mtcbook (ZIP). Funzioni pure: non toccano lo store.
 import JSZip from 'jszip'
-import { BOOK_TOO_NEW_MESSAGE, formatVersionFor, isBookTooNew } from '@mtc/shared'
+import { formatVersionFor, isBookTooNew } from '@mtc/shared'
+import { t } from '../../i18n'
 import { sanitizeSectionIndex } from '../../utils/sanitize'
 import { COVER_EXT_BY_MIME, COVER_MIME_BY_EXT } from '../../utils/cover'
 import { normalizeMetadata, type BookMetadata, type SectionIndexItem } from './types'
@@ -15,14 +16,14 @@ export interface BookPackage {
 }
 
 export class BookTooNewError extends Error {
-  constructor() { super(BOOK_TOO_NEW_MESSAGE) }
+  constructor() { super(t('file.tooNew')) }
 }
 
 export async function parseMtcBook(fileBuffer: ArrayBuffer | Blob): Promise<BookPackage> {
   const zip = await JSZip.loadAsync(fileBuffer)
 
   const bookJsonRaw = await zip.file('book.json')?.async('string')
-  if (!bookJsonRaw) throw new Error('File book.json non trovato nell\'archivio.')
+  if (!bookJsonRaw) throw new Error(t('file.noBookJson'))
   const bookData = JSON.parse(bookJsonRaw)
   if (isBookTooNew(bookData)) throw new BookTooNewError()   // salvandolo si perderebbero i dati che non conosciamo
 

@@ -14,6 +14,7 @@ import { showPdfDesktopNotice } from '../platform/pdfNotice'
 import { COLUMN_GAP_MM } from '../utils/twoColumns'
 import { bindingPageCss } from '../utils/binding'
 import { isCoverSection, isGeneratedSection } from '../utils/sectionOrder'
+import { t } from '../i18n'
 
 type EditorRef = ShallowRef<Editor | undefined>
 
@@ -125,7 +126,7 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
 
     const active = store.activeSectionInfo
     if (active?.type === 'index' || active?.type === 'games' || active?.type === 'players') {
-      alert("Gli indici si esportano solo con il libro intero: i numeri di pagina si calcolano lì.")
+      alert(t('pdf.indexesOnlyBook'))
       return
     }
     const pageSize = store.metadata.pageFormat || 'a4'
@@ -142,7 +143,7 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
           outerPageNumbers: outerPageNumbers()
         })
       } catch {
-        alert("Si è verificato un errore durante l'esportazione della sezione.")
+        alert(t('pdf.sectionError'))
       }
       return
     }
@@ -154,12 +155,12 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
         await pdfStore.exportCurrentChapter({
           htmlContent: await store.buildCoverHtml(store.activeSectionId!),
           customCss: buildCss(1),
-          title: store.activeSectionInfo?.title || 'copertina',
+          title: store.activeSectionInfo?.title || t('pdf.fileCover'),
           chapterNumber: 1,
           pageSize
         })
       } catch {
-        alert("Si è verificato un errore durante l'esportazione della copertina.")
+        alert(t('pdf.coverError'))
       }
       return
     }
@@ -167,7 +168,7 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
     if (!editor.value) return
     const htmlContent = captureEditorHtml()
     if (htmlContent === null) {
-      alert("Impossibile trovare il contenuto dell'editor da esportare.")
+      alert(t('pdf.noEditor'))
       return
     }
 
@@ -176,13 +177,13 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
       await pdfStore.exportCurrentChapter({
         htmlContent,
         customCss: buildCss(chapterNumber),
-        title: store.activeSectionInfo?.title || 'capitolo',
+        title: store.activeSectionInfo?.title || t('pdf.fileChapter'),
         chapterNumber,
         pageSize,
         outerPageNumbers: outerPageNumbers()
       })
     } catch {
-      alert("Si è verificato un errore durante l'esportazione del capitolo.")
+      alert(t('pdf.chapterError'))
     }
   }
 
@@ -193,13 +194,13 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
     
     if (isAssembling.value) return   // evita due export concorrenti (doppio click)
     if (store.sectionIndex.length === 0) {
-      alert('Nessun capitolo presente da esportare.')
+      alert(t('pdf.noChapters'))
       return
     }
 
     const orphans = store.unresolvedDiagramRefs.length
     if (orphans > 0 && !confirm(
-      `Ci sono ${orphans} riferimenti a diagrammi che non esistono più o non sono numerati (compaiono come "?"). Esportare comunque?`
+      t('pdf.orphans', { n: orphans })
     )) return
 
     isAssembling.value = true
@@ -225,7 +226,7 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
       let chapterCounter = 0
 
       for (const section of store.sectionIndex) {
-        assemblyLabel.value = `Sezione ${store.sectionIndex.indexOf(section) + 1} di ${store.sectionIndex.length}: ${section.title}`
+        assemblyLabel.value = t('pdf.progressSection', { i: store.sectionIndex.indexOf(section) + 1, total: store.sectionIndex.length, title: section.title })
         if (section.type === 'chapter') chapterCounter++
 
         let html = ''
@@ -250,13 +251,13 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
       await pdfStore.exportFullBook({
         sections,
         customCss: buildCss(1),
-        bookTitle: store.metadata.title || 'libro',
+        bookTitle: store.metadata.title || t('pdf.fileBook'),
         pageSize: store.metadata.pageFormat || 'a4',
         outerPageNumbers: outerPageNumbers()
       })
     } catch (err) {
       console.error('Errore esportazione libro:', err)
-      alert("Si è verificato un errore durante l'esportazione del libro completo.")
+      alert(t('pdf.bookError'))
     } finally {
       await restoreOriginalSection()   // se qualcosa è fallito a metà, ripristina comunque
       isAssembling.value = false

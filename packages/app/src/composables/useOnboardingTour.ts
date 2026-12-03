@@ -5,14 +5,16 @@ import { expandAllPanels } from '../utils/panelPreference'
 import { getSetting, putSetting } from '../db'
 import { capabilities } from '../platform'
 import { useChessBookStore } from '../stores/chessBookStore'
+import { t, type UiKey } from '../i18n'
+import { escapeHtml } from '../utils/html'
 
 const SETTING_ID = 'onboardingTour'
 const WAIT_MS = 3000
 
 interface TourStep {
   target: string
-  title: string
-  description: string
+  title: UiKey
+  description: UiKey   // **testo** diventa grassetto (vedi rich)
   side?: 'top' | 'right' | 'bottom' | 'left'
   onlyLocked?: boolean       // solo con il libro in sola lettura
   onlyIfHidden?: string[]    // solo se almeno uno di questi passi non si può mostrare
@@ -22,56 +24,21 @@ const canExportPdf = capabilities.localPdf || capabilities.cloudPdf
 
 // Ogni passo indica l'elemento con data-tour="…"; i testi usano le etichette dell'interfaccia
 const STEPS: TourStep[] = [
-  {
-    target: 'sections', side: 'right', title: 'Sezioni del libro',
-    description: 'Qui trovi copertina, indice e capitoli. Con <b>Nuovo Capitolo</b> aggiungi un capitolo; '
-      + 'con <b>Copertina</b> e <b>Indice</b> la pagina iniziale e l’indice generato dai titoli; '
-      + 'con <b>Altro</b> le sezioni senza numero, come la prefazione.',
-  },
-  {
-    target: 'lock', side: 'bottom', title: 'Sola lettura', onlyLocked: true,
-    description: 'Il libro è in sola lettura: i comandi di scrittura sono nascosti. '
-      + 'Clicca l’interruttore, che diventa <b>Modifica attiva</b>, per modificarlo.',
-  },
-  {
-    target: 'styles', side: 'bottom', title: 'Titoli',
-    description: 'Da <b>Stili del paragrafo</b> scegli <b>Titolo 1</b>, <b>Titolo 2</b> o <b>Titolo 3</b>. '
-      + 'Il Titolo 1 dà il nome al capitolo e i titoli formano l’indice.',
-  },
-  {
-    target: 'tree-block', side: 'bottom', title: 'Blocco mosse',
-    description: '<b>Inserisci blocco mosse</b> crea, dopo il paragrafo del cursore, un albero di mosse '
-      + 'che parte dalla posizione della scacchiera.',
-  },
-  {
-    target: 'more-tools', side: 'bottom', title: 'Altri strumenti', onlyIfHidden: ['styles', 'tree-block'],
-    description: 'Con la finestra stretta alcuni strumenti, come <b>Stili del paragrafo</b> e '
-      + '<b>Inserisci blocco mosse</b>, sono qui: il pulsante li mostra tutti.',
-  },
-  {
-    target: 'board', side: 'left', title: 'Scacchiera',
-    description: 'Con un blocco mosse selezionato, le mosse che giochi qui vengono registrate nel blocco. '
-      + 'I pulsanti sotto la scacchiera, o i tasti freccia, scorrono la partita.',
-  },
-  {
-    target: 'insert-diagram', side: 'top', title: 'Diagrammi',
-    description: '<b>Inserisci Diagramma</b> stampa nel testo la posizione della scacchiera, con numero e didascalia.',
-  },
-  {
-    target: 'properties', side: 'right', title: 'Proprietà del libro',
-    description: 'Formato di stampa, spaziatura, numerazione dei titoli e layout a due colonne.',
-  },
-  {
-    target: 'file-actions', side: 'bottom', title: 'Salvare ed esportare',
-    description: canExportPdf
-      ? '<b>Salva Lavoro</b> salva il libro in un file .mtcbook. Il pulsante di esportazione crea il PDF del capitolo o del libro intero.'
-      : '<b>Salva Lavoro</b> salva il libro in un file .mtcbook. Il PDF si crea aprendo il file con l’app desktop.',
-  },
-  {
-    target: 'settings', side: 'bottom', title: 'Rivedere il tour',
-    description: 'Puoi rivedere questo tour da <b>Impostazioni</b>. Per tutti i dettagli c’è il <b>Manuale utente</b>, qui accanto.',
-  },
+  { target: 'sections', side: 'right', title: 'tour.sections.title', description: 'tour.sections.text' },
+  { target: 'lock', side: 'bottom', title: 'tour.lock.title', description: 'tour.lock.text', onlyLocked: true },
+  { target: 'styles', side: 'bottom', title: 'tour.styles.title', description: 'tour.styles.text' },
+  { target: 'tree-block', side: 'bottom', title: 'tour.tree.title', description: 'tour.tree.text' },
+  { target: 'more-tools', side: 'bottom', title: 'tour.more.title', description: 'tour.more.text', onlyIfHidden: ['styles', 'tree-block'] },
+  { target: 'board', side: 'left', title: 'tour.board.title', description: 'tour.board.text' },
+  { target: 'insert-diagram', side: 'top', title: 'tour.diagram.title', description: 'tour.diagram.text' },
+  { target: 'properties', side: 'right', title: 'tour.properties.title', description: 'tour.properties.text' },
+  { target: 'file-actions', side: 'bottom', title: 'tour.files.title', description: canExportPdf ? 'tour.files.textPdf' : 'tour.files.textWeb' },
+  { target: 'settings', side: 'bottom', title: 'tour.settings.title', description: 'tour.settings.text' },
 ]
+
+// driver.js mostra la descrizione come HTML: il testo tradotto si protegge e solo **…** diventa grassetto.
+// Così anche un pacchetto lingua (che non può contenere markup) può avere il grassetto
+const rich = (key: UiKey) => escapeHtml(t(key)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
 
 // Tagliato da un contenitore che non scorre (la riga compressa della toolbar): l'utente non lo vede.
 // Dopo un contenitore che scorre ci si ferma: il tour lo porta in vista da solo.
@@ -105,7 +72,7 @@ const visibleSteps = (): DriveStep[] =>
     if (s.onlyLocked && !useChessBookStore().isLocked) return []
     if (s.onlyIfHidden && s.onlyIfHidden.every((t) => visibleTarget(t))) return []
     const element = visibleTarget(s.target)
-    return element ? [{ element, popover: { title: s.title, description: s.description, side: s.side, align: 'start' as const } }] : []
+    return element ? [{ element, popover: { title: escapeHtml(t(s.title)), description: rich(s.description), side: s.side, align: 'start' as const } }] : []
   })
 
 let running = false
@@ -128,11 +95,11 @@ export async function startTour(): Promise<boolean> {
     steps,
     popoverClass: 'mtc-tour',
     showProgress: true,
-    progressText: '{{current}} di {{total}}',
-    nextBtnText: 'Avanti',
-    prevBtnText: 'Indietro',
-    doneBtnText: 'Fine',
-    closeBtnLabel: 'Chiudi il tour',
+    progressText: t('tour.progress', { current: '{{current}}', total: '{{total}}' }),
+    nextBtnText: t('tour.next'),
+    prevBtnText: t('tour.prev'),
+    doneBtnText: t('tour.done'),
+    closeBtnLabel: t('tour.close'),
     overlayOpacity: 0.55,
     stagePadding: 6,
     stageRadius: 8,

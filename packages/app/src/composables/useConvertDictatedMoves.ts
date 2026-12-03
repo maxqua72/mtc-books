@@ -3,15 +3,13 @@ import { ref, type ShallowRef } from 'vue'
 import type { Editor } from '@tiptap/vue-3'
 import type { Node as PMNode } from '@tiptap/pm/model'
 import { findDictatedMoves } from '../utils/dictatedMoves'
+import { t } from '../i18n'
 
 type EditorRef = ShallowRef<Editor | undefined>
 
 const PROTECTED_NODES = ['chessDiagram', 'chessTreeBlock']   // come ProtectChessNodes: mai analizzati
 const CONTEXT = 30                                            // caratteri di contesto nell'anteprima
 
-export const NO_MOVES_MESSAGE = 'Nessuna mossa dettata trovata'
-export const DOC_CHANGED_MESSAGE =
-  'Il testo è cambiato dopo l’apertura dell’anteprima: le mosse non sono state convertite. Usa di nuovo «Converti mosse».'
 
 export interface DictatedMoveItem {
   id: number
@@ -90,7 +88,7 @@ export function useConvertDictatedMoves(editor: EditorRef) {
     const ed = editor.value
     if (!ed || !ed.isEditable) return
     const found = findItems(ed)
-    if (!found.length) { alert(NO_MOVES_MESSAGE); return }
+    if (!found.length) { alert(t('dictated.none')); return }
     items.value = found
     docAtOpen = ed.state.doc
     isOpen.value = true
@@ -102,7 +100,7 @@ export function useConvertDictatedMoves(editor: EditorRef) {
     if (!ed) return close()
     if (ed.state.doc !== docAtOpen) {
       close()
-      alert(DOC_CHANGED_MESSAGE)
+      alert(t('dictated.docChanged'))
       return
     }
     const chosen = items.value.filter(i => ids.includes(i.id)).sort((x, y) => y.from - x.from)

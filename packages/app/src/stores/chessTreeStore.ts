@@ -9,6 +9,7 @@ import {
   findNode, cloneTree, countNodes, splitPoints, variationDepth, canMergeInto, printedEnd, renumberFrom,
   promoteTarget, demoteTarget, moveSibling, makeMainLine, reorderBlockedReason, splitFamily
 } from '../utils/treeOps'
+import { t } from '../i18n'
 
 export interface ChessMoveNode {
   id: string
@@ -222,7 +223,7 @@ export const useChessTreeStore = defineStore('chessTree', {
 
     /** Nuova cronologia temporanea che parte da `fen` (modalità libera) */
     startScratch(fen: string) {
-      this.scratch = this.buildTree('Cronologia temporanea', fen)
+      this.scratch = this.buildTree(t('tree.scratch'), fen)
       this.activeNodeId = null
     },
 

@@ -6,6 +6,7 @@ import { usePgnImportStore } from '../stores/pgnImportStore'
 import { parsePgnText, buildTreeFromGame, nodeLabel, type PgnGameInfo, type ImportStats } from '../utils/pgnImport'
 import { samePosition } from '../utils/fen'
 import { isContentSection } from '../utils/sectionOrder'
+import { t } from '../i18n'
 
 const CONFIRM_THRESHOLD = 50          // oltre questo numero di alberi si chiede conferma
 const PREVIEW_LIMIT = 30              // oltre questo numero di partite non si calcolano le statistiche per riga
@@ -70,7 +71,7 @@ export function usePgnImportForm() {
   })
 
   const loadFile = async (file: File) => {
-    if (file.size > MAX_FILE_BYTES) fileError.value = 'Il file è troppo grande (massimo 5 MB).'
+    if (file.size > MAX_FILE_BYTES) fileError.value = t('pgnForm.tooBig')
     else text.value = await file.text()
   }
 
@@ -120,13 +121,13 @@ export function usePgnImportForm() {
   // --- Destinazione: albero attivo ---
   const intoActiveReason = computed<string | null>(() => {
     const tree = treeStore.currentTree
-    if (!tree) return 'Nessun albero attivo: cliccane uno nel documento.'
-    if (selectedGames.value.length > 1) return 'Con più partite si creano solo nuovi alberi.'
+    if (!tree) return t('pgnForm.noActive')
+    if (selectedGames.value.length > 1) return t('pgnForm.multiNewOnly')
     if (selectedGames.value.length === 0 || tree.rootNodes.length === 0) return null
     const targetFen = treeStore.currentNode?.fen ?? tree.startingFen
     return samePosition(selectedGames.value[0].startFen, targetFen)
       ? null
-      : 'La posizione di partenza del PGN non coincide con quella della mossa selezionata.'
+      : t('pgnForm.startMismatch')
   })
   watch(intoActiveReason, (reason) => {
     if (reason && pgn.mode === 'into-active') pgn.mode = 'new-tree'
@@ -136,11 +137,11 @@ export function usePgnImportForm() {
     const tree = treeStore.currentTree
     if (!tree) return ''
     if (tree.rootNodes.length === 0) {
-      return `Il PGN diventa il contenuto dell’albero «${tree.title}» e ne fissa la posizione iniziale.`
+      return t('pgnForm.becomesContent', { title: tree.title })
     }
     const node = treeStore.currentNode
-    const where = node ? `dopo la mossa ${nodeLabel(node)}` : 'all’inizio'
-    return `Si aggancia ${where} dell’albero «${tree.title}», evidenziato nel documento. Le mosse già presenti vengono unite.`
+    const where = node ? t('pgnForm.afterMove', { move: nodeLabel(node) }) : t('pgnForm.atStart')
+    return t('pgnForm.attaches', { where, title: tree.title })
   })
 
   // --- Importazione ---
@@ -152,7 +153,7 @@ export function usePgnImportForm() {
     if (!canImport.value) return null
     const n = selectedGames.value.length
     if (pgn.mode === 'new-tree' && n > CONFIRM_THRESHOLD &&
-      !confirm(`Stai per creare ${n} alberi di mosse nel capitolo: l’editor potrebbe rallentare. Continuare?`)) return null
+      !confirm(t('pgnForm.manyTrees', { n }))) return null
     result.value = pgn.runImport(selectedGames.value, parsed.value.empty ?? 0)
     importedTreeId = treeStore.activeTreeId
     // Riuscita: il PGN non serve più. Fallita: resta tutto, così si corregge senza reincollare.

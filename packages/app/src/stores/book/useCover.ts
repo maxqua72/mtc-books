@@ -8,6 +8,7 @@ import {
 import { getPageSizeMm } from '../../utils/pageFormats'
 import { isCoverSection } from '../../utils/sectionOrder'
 import type { BookMetadata, SectionIndexItem } from './types'
+import { t } from '../../i18n'
 
 interface CoverDeps {
   sectionIndex: Ref<SectionIndexItem[]>
@@ -55,12 +56,12 @@ export function useCover({ sectionIndex, activeSectionId, zippedSectionsCache, m
   /** Salva l'immagine scelta come asset e la collega alla copertina attiva */
   async function setCoverImage(file: File) {
     if (!coverModel.value) return
-    if (!(file.type in COVER_EXT_BY_MIME)) throw new Error('Formato non supportato: usa PNG, JPEG o WebP.')
-    if (file.size > MAX_COVER_IMAGE_BYTES) throw new Error('Immagine troppo grande (massimo 25 MB).')
+    if (!(file.type in COVER_EXT_BY_MIME)) throw new Error(t('cover.unsupported'))
+    if (file.size > MAX_COVER_IMAGE_BYTES) throw new Error(t('cover.tooBig'))
     try {
       (await createImageBitmap(file)).close() // verifica che sia un'immagine leggibile
     } catch {
-      throw new Error("Impossibile leggere l'immagine.")
+      throw new Error(t('cover.unreadable'))
     }
 
     const id = newCoverId('img')

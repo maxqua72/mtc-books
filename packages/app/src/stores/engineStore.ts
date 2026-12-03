@@ -8,6 +8,7 @@ import {
   type EngineProfile, type EngineResult, type EngineSnapshot, type EngineState, type EngineSystemInfo,
 } from '@mtc/shared'
 import { platform } from '../platform'
+import { t } from '../i18n'
 
 const EMPTY: EngineState = { status: 'not-configured', profileId: null, engineName: null, engineAuthor: null, error: null }
 
@@ -67,7 +68,7 @@ export const useEngineStore = defineStore('engine', () => {
   }
 
   async function run<T>(job: () => Promise<EngineResult<T>>): Promise<EngineResult<T>> {
-    if (!api) return { ok: false, message: 'Motore non disponibile.' }
+    if (!api) return { ok: false, message: t('engine.unavailable') }
     const r = await job()
     lastError.value = r.ok ? null : r.message
     return r
@@ -110,11 +111,11 @@ export const useEngineStore = defineStore('engine', () => {
     let note: string | null = null
     try {
       const game = new Chess(fen)
-      if (game.isCheckmate()) note = 'Scacco matto'
-      else if (game.isStalemate()) note = 'Stallo'
-      else if (game.isDraw()) note = 'Patta'
+      if (game.isCheckmate()) note = t('engine.checkmate')
+      else if (game.isStalemate()) note = t('engine.stalemate')
+      else if (game.isDraw()) note = t('engine.draw')
     } catch {
-      note = 'Posizione non valida'
+      note = t('engine.invalidPosition')
     }
     positionNote.value = note
     if (note) {

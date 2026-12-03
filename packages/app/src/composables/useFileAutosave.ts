@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { platform } from '../platform'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { autosaveError, autosavePaused, useBookFileActions } from './useBookFileActions'
+import { t } from '../i18n'
 
 export const FILE_AUTOSAVE_MS = 30_000
 
@@ -26,7 +27,7 @@ export function useFileAutosave(canWrite: () => boolean) {
     const outcome = await saveToFile('auto')
     if (outcome === 'conflict') {
       autosavePaused.value = true
-      alert('Il file è stato modificato da un altro programma dopo l’ultimo salvataggio di MTC Books.\n\nIl salvataggio automatico su file è sospeso per non sovrascrivere quelle modifiche. Usa «Salva Lavoro» o «Salva con nome» per scegliere come procedere.')
+      alert(t('file.autosavePaused'))
     }
   }
 

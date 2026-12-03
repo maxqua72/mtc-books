@@ -14,12 +14,10 @@ import { isContentSection } from '../utils/sectionOrder'
 import { describeBlocks, diagramReplacesEmptyParagraph } from '../utils/diagramRows'
 import { newDiagramNode } from '../utils/diagramDefaults'
 import { cellInsertPos } from '../utils/tables'
+import { t } from '../i18n'
 
 type EditorRef = ShallowRef<Editor | undefined>
 
-const MERGE_CONFIRM =
-  'I due blocchi verranno uniti in uno solo. L’operazione non è annullabile: la cronologia di annulla/ripristina dell’editor verrà azzerata. Continuare?'
-const HISTORY_NOTE = 'Ctrl+Z non torna alle modifiche precedenti.'
 
 // Un secondo clic su «Inserisci Diagramma» entro questo tempo è un doppio clic: non inserisce un altro diagramma
 const REPEAT_GUARD_MS = 600
@@ -118,7 +116,7 @@ export function useBlockInsertion(editor: EditorRef) {
   // Toolbar: nuovo albero dopo il paragrafo del cursore, che parte dalla posizione corrente della scacchiera
   const insertNewChessTreeBlock = () => {
     if (!editor.value || !isContentSection(store.activeSectionInfo?.type)) return
-    const tree = treeStore.buildTree(`Albero #${treeStore.trees.length + 1}`)
+    const tree = treeStore.buildTree(t('tree.defaultName', { n: treeStore.trees.length + 1 }))
     pgnStore.addTrees([tree], 'cursor')
   }
 
@@ -187,9 +185,9 @@ export function useBlockInsertion(editor: EditorRef) {
     store.activeSectionHtml = ed.getHTML()
 
     notices.show({
-      message: newIds.length > 1 ? `Blocco diviso in ${newIds.length + 1} parti` : 'Blocco diviso in due',
-      detail: HISTORY_NOTE,
-      action: { label: 'Annulla', run: () => undoSplit(treeId, newIds, diagramId, addedParagraph) },
+      message: newIds.length > 1 ? t('blocks.splitInto', { n: newIds.length + 1 }) : t('blocks.splitInTwo'),
+      detail: t('blocks.historyNote'),
+      action: { label: t('blocks.undo'), run: () => undoSplit(treeId, newIds, diagramId, addedParagraph) },
     })
     return true
   }
@@ -213,7 +211,7 @@ export function useBlockInsertion(editor: EditorRef) {
     if (!b) return
     const blockB = findTreeBlockPos(ed.state.doc, b.id)
     if (!blockB) return
-    if (!confirm(MERGE_CONFIRM)) return
+    if (!confirm(t('blocks.mergeConfirm'))) return
 
     ed.chain().deleteRange({ from: blockB.pos, to: blockB.pos + blockB.size })
       .setMeta('addToHistory', false).run()
@@ -232,7 +230,7 @@ export function useBlockInsertion(editor: EditorRef) {
     // Negli altri casi è un riquadro tra i blocchi del documento
     const split = target?.kind === 'split' ? target : null
     store.diagramPreviewSplitAt = split?.nodeId ?? null
-    ed.commands.setInsertMarker(split ? null : target?.pos ?? null, 'Il diagramma andrà qui')
+    ed.commands.setInsertMarker(split ? null : target?.pos ?? null, t('blocks.diagramHere'))
   })
 
   // "Inserisci Diagramma" dalla console: la posizione è sempre treeStore.activeFen

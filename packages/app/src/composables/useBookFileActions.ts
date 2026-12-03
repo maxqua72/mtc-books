@@ -1,6 +1,6 @@
 // Aprire, salvare e creare libri: dialoghi, conflitti con il file su disco, stato condiviso del salvataggio
 import { ref } from 'vue'
-import { BOOK_TOO_NEW_MESSAGE } from '@mtc/shared'
+import { bt, t, uiLocale } from '../i18n'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { platform } from '../platform'
 import type { PickedBook } from '../platform/types'
@@ -21,7 +21,7 @@ const serialize = <T>(job: () => Promise<T>): Promise<T> => {
   return run
 }
 
-const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('it-IT') : 'data sconosciuta')
+const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString(uiLocale.value) : t('file.unknownDate'))
 
 export function useBookFileActions() {
   const store = useChessBookStore()
@@ -30,9 +30,9 @@ export function useBookFileActions() {
 
   const handleNewBook = async () => {
     if (!confirm(store.fileDirty
-      ? 'Il libro corrente ha modifiche non salvate su file (.mtcbook): se continui andranno perse. Creare un nuovo libro?'
-      : 'Vuoi creare un nuovo libro?')) return
-    await store.startNewBook('Nuovo Libro di Scacchi', 'Autore')
+      ? t('file.newConfirmDirty')
+      : t('file.newConfirm'))) return
+    await store.startNewBook(bt('book.newTitle'), bt('book.defaultAuthor'))
   }
 
   /** Testo della conferma prima di sostituire il libro aperto (null = nessuna conferma) */
@@ -41,20 +41,20 @@ export function useBookFileActions() {
     const sameBook = !!peek?.bookId && peek.bookId === store.metadata.bookId
 
     if (sameBook && peek.revision < (store.metadata.revision ?? 0)) {
-      return `ATTENZIONE: il file che stai aprendo è una versione PIÙ VECCHIA dello stesso libro (salvata il ${fmt(peek.savedAt)}) rispetto a quello aperto ora (salvato il ${fmt(store.metadata.savedAt)}). Aprirlo sostituirà il libro corrente. Continuare?`
+      return t('file.olderVersion', { fileDate: fmt(peek.savedAt), openDate: fmt(store.metadata.savedAt) })
     }
     if (sameBook && store.fileDirty) {
-      return 'Il file è una copia dello stesso libro, ma il libro aperto ora ha modifiche non salvate su file: se continui andranno perse. Per conservarle, annulla e usa «Salva con nome». Continuare?'
+      return t('file.sameBookDirty')
     }
     return store.fileDirty
-      ? 'Il libro corrente ha modifiche non salvate su file (.mtcbook): se continui andranno perse. Aprire un altro libro?'
-      : 'Aprire un altro libro? Il libro corrente verrà sostituito.'
+      ? t('file.openConfirmDirty')
+      : t('file.openConfirm')
   }
 
   /** Carica un libro già letto (dal selettore o aperto dal sistema) */
   const openPicked = async (picked: PickedBook) => {
     const peek = await store.peekBookFile(picked.data)
-    if (peek?.tooNew) { alert(BOOK_TOO_NEW_MESSAGE); return }
+    if (peek?.tooNew) { alert(t('file.tooNew')); return }
 
     const question = confirmationFor(peek)
     if (question && !confirm(question)) return
@@ -62,10 +62,10 @@ export function useBookFileActions() {
     try {
       await store.loadMtcBook(picked.data)
       platform.files.commitOpen?.(picked.name)
-      alert(`Libro "${store.metadata.title}" caricato in sola lettura: usa l'interruttore in alto per modificarlo.`)
+      alert(t('file.openedReadOnly', { title: store.metadata.title }))
     } catch (error) {
       console.error(error)
-      alert('Errore durante il caricamento del file .mtcbook')
+      alert(t('file.loadError'))
     }
   }
 
@@ -76,7 +76,7 @@ export function useBookFileActions() {
       if (!result || result.status === 'none') return
 
       if (result.status === 'missing') {
-        alert(`Il file «${result.name}» non è stato trovato: il libro è stato ripreso dalla copia interna e il salvataggio automatico su file non è attivo. Ricollega il disco che lo contiene e riavvia, oppure usa «Salva con nome».`)
+        alert(t('file.missing', { name: result.name }))
         return
       }
 
@@ -84,7 +84,7 @@ export function useBookFileActions() {
       const peek = await store.peekBookFile(book.data)
       if (peek?.tooNew) {
         platform.files.forgetCurrentFile?.()   // non va sovrascritto: si perderebbero i dati del formato nuovo
-        alert(`${BOOK_TOO_NEW_MESSAGE} Il libro è stato ripreso dalla copia interna, senza file associato.`)
+        alert(t('file.tooNewRestored', { message: t('file.tooNew') }))
         return
       }
       // Un file senza bookId (versioni precedenti) lo riceve al primo salvataggio: vale il dato del main
@@ -94,7 +94,7 @@ export function useBookFileActions() {
       }
 
       if (changed) {
-        const reload = confirm(`Il file «${book.name}» è stato modificato da un altro programma dopo l'ultimo salvataggio di MTC Books.\n\nOK: carica il libro dal file (le differenze nella copia interna andranno perse).\nAnnulla: resta sulla copia interna, senza file associato (per conservarla usa «Salva con nome»).`)
+        const reload = confirm(t('file.changedOutside', { name: book.name }))
         if (!reload) { platform.files.forgetCurrentFile?.(); return }
         await store.loadMtcBook(book.data)
       }
@@ -142,7 +142,7 @@ export function useBookFileActions() {
     } catch (error) {
       console.error(error)
       if (mode === 'auto') { autosaveError.value = true; return 'error' }
-      alert('Errore durante il salvataggio.')
+      alert(t('file.saveError'))
       return 'error'
     }
   })
