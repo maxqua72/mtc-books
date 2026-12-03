@@ -1,6 +1,7 @@
 // PDF nel browser tramite il server HTTP (@mtc/server); oggi non attivo, al suo posto c'è webPdfNotice
 import { downloadBlob } from '../../utils/download'
 import type { PdfPlatform } from '../types'
+import { t } from '../../i18n'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001'
 const CHAPTER_TIMEOUT_MS = 2 * 60_000
@@ -24,7 +25,7 @@ async function requestPdf(path: string, body: unknown, timeoutMs: number, failur
     return await response.blob()
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error(`Il server PDF non ha risposto entro ${Math.round(timeoutMs / 60_000)} minuti.`)
+      throw new Error(t('pdfWeb.timeout', { min: Math.round(timeoutMs / 60_000) }))
     }
     throw err
   } finally {
@@ -42,7 +43,7 @@ export const webPdf: PdfPlatform = {
       chapterNumber: req.chapterNumber || 1,
       pageSize: req.pageSize || 'A4',
       outerPageNumbers: req.outerPageNumbers === true
-    }, CHAPTER_TIMEOUT_MS, 'Errore nella generazione del capitolo PDF.')
+    }, CHAPTER_TIMEOUT_MS, t('pdfWeb.chapterError'))
     downloadBlob(blob, `${fileName(req.title)}.pdf`)
   },
 
@@ -53,7 +54,7 @@ export const webPdf: PdfPlatform = {
       bookTitle: req.bookTitle,
       pageSize: req.pageSize || 'A4',
       outerPageNumbers: req.outerPageNumbers === true
-    }, BOOK_TIMEOUT_MS, 'Errore nella generazione del libro completo.')
+    }, BOOK_TIMEOUT_MS, t('pdfWeb.bookError'))
     downloadBlob(blob, `${fileName(req.bookTitle)}_completo.pdf`)
   }
 }

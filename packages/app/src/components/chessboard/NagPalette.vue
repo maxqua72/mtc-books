@@ -2,12 +2,12 @@
   <!-- Simboli di valutazione della mossa attiva: una riga per gruppo, etichetta a sinistra -->
   <div class="space-y-1">
     <div v-for="g in NAG_GROUPS" :key="g.id" class="flex items-start gap-2">
-      <span :title="g.title"
+      <span :title="nagGroupTitle(g.id)"
         class="w-12 shrink-0 text-[10px] font-medium text-neutral-400 leading-6 truncate cursor-default">
         {{ t(SHORT_TITLES[g.id]) }}
       </span>
       <div class="flex flex-wrap gap-0.5 min-w-0">
-        <button v-for="n in g.items" :key="n.code" @click="emit('toggle', n.code)" v-tooltip="n.label"
+        <button v-for="n in g.items" :key="n.code" @click="emit('toggle', n.code)" v-tooltip="nagLabel(n.code)"
           :aria-pressed="activeNags.includes(n.code)"
           class="min-w-[26px] h-6 px-1 rounded border text-[11px] font-bold transition"
           :class="activeNags.includes(n.code)
@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { NAG_GROUPS, type NagGroup } from '../../utils/nags'
+import { NAG_GROUPS, nagGroupTitle, nagLabel, type NagGroup } from '../../utils/nags'
 import { vTooltip } from '../../directives/tooltip'
 import { t, type UiKey } from '../../i18n'
 

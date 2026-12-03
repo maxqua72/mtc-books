@@ -2,7 +2,8 @@
 // si perdono) e nel PDF (dove gli !important in linea battono le regole degli elenchi del testo).
 import type { ChessMoveNode, ChessTree } from '../stores/chessTreeStore'
 import { escapeHtml } from './html'
-import { NAG_GROUPS } from './nags'
+import { NAG_GROUPS, nagBookGroupTitle, nagBookLabel } from './nags'
+import { bt, bookLanguage } from '../i18n'
 
 export const FONT = 'font-family: Lora, Georgia, serif;'
 const LIST = `list-style: none !important; padding: 0 !important; margin: 0 0 2mm 0 !important; ${FONT}`
@@ -44,15 +45,15 @@ const row = (symbol: string, label: string) =>
 /** Legenda dei simboli: solo quelli usati nel libro, nei gruppi della palette dei simboli */
 export function symbolsLegendHtml(title: string, used: UsedSymbols): string {
   const groups: { title: string; rows: string[] }[] = []
-  const moves = [used.check && row('+', 'Scacco'), used.mate && row('#', 'Scacco matto')].filter(Boolean) as string[]
-  if (moves.length) groups.push({ title: 'Mosse', rows: moves })
+  const moves = [used.check && row('+', bt('book.nag.check')), used.mate && row('#', bt('book.nag.mate'))].filter(Boolean) as string[]
+  if (moves.length) groups.push({ title: bt('book.nag.group.moves'), rows: moves })
   for (const g of NAG_GROUPS) {
-    const rows = g.items.filter((i) => used.nags.has(i.code)).map((i) => row(i.symbol, i.label))
-    if (rows.length) groups.push({ title: g.title, rows })
+    const rows = g.items.filter((i) => used.nags.has(i.code)).map((i) => row(i.symbol, nagBookLabel(i.code)))
+    if (rows.length) groups.push({ title: nagBookGroupTitle(g.id), rows })
   }
   const body = groups.length
     ? groups.map((g) => `<p style="${GROUP}">${escapeHtml(g.title)}</p><ul style="${LIST}">${g.rows.join('')}</ul>`).join('')
-    : `<p style="${EMPTY}">Nel libro non ci sono ancora simboli: compaiono qui quando li usi nelle mosse.</p>`
+    : `<p style="${EMPTY}">${escapeHtml(bt('book.legend.empty'))}</p>`
   return `<div class="generated-section symbol-legend">${sectionTitleHtml(title)}${body}</div>`
 }
 
@@ -94,7 +95,8 @@ export function collectGames(trees: ChessTree[]): BookGame[] {
   return [...games.values()]
 }
 
-const byName = (a: string, b: string) => a.localeCompare(b, 'it', { sensitivity: 'base' })
+// Ordine alfabetico secondo la lingua del libro
+const byName = (a: string, b: string) => a.localeCompare(b, bookLanguage.value, { sensitivity: 'base' })
 
 /** Anno di una data PGN (1851.06.21 → 1851) */
 const year = (date: string) => date.match(/^\d{4}/)?.[0] ?? date
@@ -115,7 +117,7 @@ export function gamesIndexHtml(title: string, games: BookGame[]): string {
       const label = `<strong>${escapeHtml(g.white || '?')} – ${escapeHtml(g.black || '?')}</strong>${details ? `, ${escapeHtml(details)}` : ''}`
       return indexEntry(label, g.refs)
     }).join('')}</ul>`
-    : `<p style="${EMPTY}">Nel libro non ci sono ancora partite: compaiono qui le partite importate da PGN con i nomi dei giocatori.</p>`
+    : `<p style="${EMPTY}">${escapeHtml(bt('book.games.empty'))}</p>`
   return `<div class="generated-section games-index">${sectionTitleHtml(title)}${body}</div>`
 }
 
@@ -131,6 +133,6 @@ export function playersIndexHtml(title: string, games: BookGame[]): string {
   const sorted = [...players.entries()].sort(([a], [b]) => byName(a, b))
   const body = sorted.length
     ? `<ul style="${LIST}">${sorted.map(([name, refs]) => indexEntry(escapeHtml(name), refs)).join('')}</ul>`
-    : `<p style="${EMPTY}">Nel libro non ci sono ancora giocatori: compaiono qui i nomi delle partite importate da PGN.</p>`
+    : `<p style="${EMPTY}">${escapeHtml(bt('book.players.empty'))}</p>`
   return `<div class="generated-section players-index">${sectionTitleHtml(title)}${body}</div>`
 }

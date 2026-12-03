@@ -10,6 +10,7 @@ import { escapeHtml } from './html'
 import { countNodes } from './treeOps'
 import { shouldShowHeaderByDefault } from './pgnHeader'
 import { cleanShapes, normalizeBrush, type BoardShape } from './shapes'
+import { t } from '../i18n'
 
 export { normalizeFen, samePosition } from './fen'
 
@@ -62,12 +63,12 @@ function toInfo(game: Game<PgnNodeData>, index: number): PgnGameInfo {
   const black = clean(header('Black'))
   const event = clean(header('Event'))
   const players = white || black ? `${white || '?'} – ${black || '?'}` : ''
-  const title = [players, event].filter(Boolean).join(', ') || `Albero ${index + 1}`
+  const title = [players, event].filter(Boolean).join(', ') || t('pgnParse.tree', { n: index + 1 })
 
   let problem: string | undefined
   const variant = header('Variant').toLowerCase()
   if (variant && !['standard', 'chess', 'from position'].includes(variant)) {
-    problem = `La variante «${header('Variant')}» non è supportata.`
+    problem = t('pgnParse.variant', { name: header('Variant') })
   }
 
   let startFen = STANDARD_FEN
@@ -76,7 +77,7 @@ function toInfo(game: Game<PgnNodeData>, index: number): PgnGameInfo {
     try {
       startFen = new Chess(fenHeader).fen()
     } catch {
-      problem = problem ?? 'La posizione iniziale (FEN) del PGN non è valida.'
+      problem = problem ?? t('pgnParse.badFen')
     }
   }
 
@@ -90,14 +91,14 @@ function toInfo(game: Game<PgnNodeData>, index: number): PgnGameInfo {
 
 export function parsePgnText(text: string): { games: PgnGameInfo[]; empty?: number; error?: string } {
   if (text.length > MAX_TEXT_LENGTH) {
-    return { games: [], error: 'Il testo è troppo grande (massimo 5 MB).' }
+    return { games: [], error: t('pgnParse.tooBig') }
   }
 
   let games: Game<PgnNodeData>[]
   try {
     games = parsePgn(text)
   } catch {
-    return { games: [], error: 'Il testo non è un PGN leggibile.' }
+    return { games: [], error: t('pgnParse.unreadable') }
   }
 
   const infos: PgnGameInfo[] = []
@@ -106,7 +107,7 @@ export function parsePgnText(text: string): { games: PgnGameInfo[]; empty?: numb
     if (game.moves.children.length === 0) { empty++; continue }   // partite senza mosse: contate, non importate
     infos.push(toInfo(game, infos.length))
   }
-  if (infos.length === 0) return { games: [], error: 'Nessuna mossa trovata nel testo.' }
+  if (infos.length === 0) return { games: [], error: t('pgnParse.noMoves') }
   return { games: infos, empty }
 }
 
@@ -162,7 +163,7 @@ function buildNodes(
 
   pgnChildren.forEach((child, i) => {
     if (depth > MAX_DEPTH || ctx.count >= MAX_NODES) {
-      warn(ctx, 'Il PGN supera i limiti di dimensione: la parte restante è stata ignorata.')
+      warn(ctx, t('pgnParse.limits'))
       return
     }
 
@@ -177,7 +178,7 @@ function buildNodes(
       played = null
     }
     if (!played) {
-      warn(ctx, `Mossa non valida «${child.data.san}» dopo ${where}: ${i === 0 ? 'la prosecuzione' : 'la variante'} è stata ignorata.`)
+      warn(ctx, t(i === 0 ? 'pgnParse.badMoveMain' : 'pgnParse.badMoveVar', { san: child.data.san, where }))
       return
     }
 
@@ -240,7 +241,7 @@ function attachGameComment(nodes: ChessMoveNode[], info: PgnGameInfo, stats: Imp
 /** Nuovo albero completo, a partire dalla posizione iniziale del PGN */
 export function buildTreeFromGame(info: PgnGameInfo): { tree: ChessTree; stats: ImportStats; marks: PgnDiagramMarks } {
   const ctx = newCtx()
-  const rootNodes = buildNodes(info.startFen, null, info.game.moves.children, ctx, 0, 'la posizione iniziale')
+  const rootNodes = buildNodes(info.startFen, null, info.game.moves.children, ctx, 0, t('pgnParse.whereStart'))
   attachGameComment(rootNodes, info, ctx.stats)
   if (hasDiagramMark(info.game.comments)) ctx.marks.atStart = true
   ctx.stats.diagrams = ctx.marks.afterNodeIds.length + (ctx.marks.atStart ? 1 : 0)
@@ -265,7 +266,7 @@ export function buildBranch(
   info: PgnGameInfo
 ): { nodes: ChessMoveNode[]; stats: ImportStats } {
   const ctx = newCtx()   // aggancio a un albero esistente: i marcatori di diagramma si tolgono e basta
-  const nodes = buildNodes(startFen, parentId, info.game.moves.children, ctx, 0, 'la posizione di aggancio')
+  const nodes = buildNodes(startFen, parentId, info.game.moves.children, ctx, 0, t('pgnParse.whereAttach'))
   attachGameComment(nodes, info, ctx.stats)
   return { nodes, stats: ctx.stats }
 }

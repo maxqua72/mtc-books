@@ -2,6 +2,7 @@
 import { Chess } from 'chess.js'
 import type { Color, Role } from 'chessground/types'
 import { STANDARD_FEN } from './fen'
+import { t } from '../i18n'
 
 export const EMPTY_PLACEMENT = '8/8/8/8/8/8/8/8'
 export const STANDARD_PLACEMENT = STANDARD_FEN.split(' ')[0]
@@ -59,14 +60,14 @@ export function positionError(fen: string): string | null {
   const [placement, turn] = fen.split(' ')
   const count = (piece: string) => placement.split(piece).length - 1
 
-  if (count('K') === 0) return 'Manca il re bianco.'
-  if (count('k') === 0) return 'Manca il re nero.'
-  if (count('K') > 1) return 'C\'è più di un re bianco.'
-  if (count('k') > 1) return 'C\'è più di un re nero.'
+  if (count('K') === 0) return t('boardEditor.err.noWhiteKing')
+  if (count('k') === 0) return t('boardEditor.err.noBlackKing')
+  if (count('K') > 1) return t('boardEditor.err.twoWhiteKings')
+  if (count('k') > 1) return t('boardEditor.err.twoBlackKings')
 
   const rows = placement.split('/')
   if (/[pP]/.test(rows[0] ?? '') || /[pP]/.test(rows[7] ?? '')) {
-    return 'I pedoni non possono stare sulla prima o sull\'ottava traversa.'
+    return t('boardEditor.err.pawnRank')
   }
 
   try {
@@ -74,10 +75,10 @@ export function positionError(fen: string): string | null {
     // chess.js accetta anche il re sotto scacco di chi non ha il tratto: si prova a passare la mossa all'altro
     const other = turn === 'w' ? 'b' : 'w'
     if (new Chess(`${placement} ${other} - - 0 1`).isCheck()) {
-      return `Il re ${other === 'w' ? 'bianco' : 'nero'} è sotto scacco ma il tratto è dell\'altro giocatore.`
+      return t(other === 'w' ? 'boardEditor.err.whiteInCheck' : 'boardEditor.err.blackInCheck')
     }
   } catch {
-    return 'La posizione non è valida.'
+    return t('boardEditor.err.invalid')
   }
   return null
 }

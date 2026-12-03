@@ -1,52 +1,60 @@
 // Simboli di annotazione PGN (NAG): quali offre l'interfaccia e come si scrivono nel testo.
 // Per aggiungerne uno basta una riga qui: console, rendering e PDF lo seguono.
 // Si usano caratteri ASCII dove possibile; ∞ □ ∆ ∇ vanno verificati nel PDF (font Lora + fallback di Chromium).
+import { bt, t, type BookKey, type UiKey } from '../i18n'
 
-export interface NagDef { code: number; symbol: string; label: string }
+// I significati sono testi tradotti: «nag.<codice>» nell'interfaccia, «book.nag.<codice>» nella legenda del libro
+export interface NagDef { code: number; symbol: string }
 export interface NagGroup {
   id: 'quality' | 'eval' | 'other'
-  title: string
   exclusive: boolean   // al massimo un simbolo del gruppo per mossa
   items: NagDef[]
 }
 
 export const NAG_GROUPS: NagGroup[] = [
   {
-    id: 'quality', title: 'Qualità della mossa', exclusive: true,
+    id: 'quality', exclusive: true,
     items: [
-      { code: 1, symbol: '!', label: 'Buona mossa' },
-      { code: 2, symbol: '?', label: 'Errore' },
-      { code: 3, symbol: '!!', label: 'Mossa eccellente' },
-      { code: 4, symbol: '??', label: 'Grave errore' },
-      { code: 5, symbol: '!?', label: 'Mossa interessante' },
-      { code: 6, symbol: '?!', label: 'Mossa dubbia' },
-      { code: 7, symbol: '□', label: 'Mossa obbligata' },
+      { code: 1, symbol: '!' },
+      { code: 2, symbol: '?' },
+      { code: 3, symbol: '!!' },
+      { code: 4, symbol: '??' },
+      { code: 5, symbol: '!?' },
+      { code: 6, symbol: '?!' },
+      { code: 7, symbol: '□' },
     ],
   },
   {
-    id: 'eval', title: 'Valutazione della posizione', exclusive: true,
+    id: 'eval', exclusive: true,
     items: [
-      { code: 10, symbol: '=', label: 'Posizione pari' },
-      { code: 13, symbol: '∞', label: 'Posizione poco chiara' },
-      { code: 14, symbol: '+=', label: 'Il Bianco sta leggermente meglio' },
-      { code: 15, symbol: '=+', label: 'Il Nero sta leggermente meglio' },
-      { code: 16, symbol: '+/-', label: 'Il Bianco sta meglio' },
-      { code: 17, symbol: '-/+', label: 'Il Nero sta meglio' },
-      { code: 18, symbol: '+-', label: 'Vantaggio decisivo del Bianco' },
-      { code: 19, symbol: '-+', label: 'Vantaggio decisivo del Nero' },
-      { code: 20, symbol: '+--', label: 'Vantaggio schiacciante del Bianco' },
-      { code: 21, symbol: '--+', label: 'Vantaggio schiacciante del Nero' },
+      { code: 10, symbol: '=' },
+      { code: 13, symbol: '∞' },
+      { code: 14, symbol: '+=' },
+      { code: 15, symbol: '=+' },
+      { code: 16, symbol: '+/-' },
+      { code: 17, symbol: '-/+' },
+      { code: 18, symbol: '+-' },
+      { code: 19, symbol: '-+' },
+      { code: 20, symbol: '+--' },
+      { code: 21, symbol: '--+' },
     ],
   },
   {
-    id: 'other', title: 'Altri simboli', exclusive: false,
+    id: 'other', exclusive: false,
     items: [
-      { code: 140, symbol: '∆', label: 'Con l’idea' },
-      { code: 141, symbol: '∇', label: 'Contro l’idea' },
-      { code: 146, symbol: 'N', label: 'Novità teorica' },
+      { code: 140, symbol: '∆' },
+      { code: 141, symbol: '∇' },
+      { code: 146, symbol: 'N' },
     ],
   },
 ]
+
+/** Significato di un simbolo nell'interfaccia (palette) */
+export const nagLabel = (code: number) => t(`nag.${code}` as UiKey)
+/** Significato di un simbolo nella legenda del libro, nella lingua del libro */
+export const nagBookLabel = (code: number) => bt(`book.nag.${code}` as BookKey)
+export const nagGroupTitle = (id: NagGroup['id']) => t(`nag.group.${id}` as UiKey)
+export const nagBookGroupTitle = (id: NagGroup['id']) => bt(`book.nag.group.${id}` as BookKey)
 
 const GROUP_BY_CODE = new Map<number, NagGroup>()
 NAG_GROUPS.forEach(g => g.items.forEach(i => GROUP_BY_CODE.set(i.code, g)))

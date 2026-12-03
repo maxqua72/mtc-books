@@ -2,6 +2,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { t } from '../i18n'
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
@@ -17,7 +18,7 @@ declare module '@tiptap/core' {
 interface MarkerState { pos: number; text: string }
 
 const markerKey = new PluginKey<MarkerState | null>('pgnInsertMarker')
-const PGN_TEXT = 'Il PGN verrà inserito qui'
+const pgnText = () => t('pgnMarker.text')
 
 // Disegna un riquadro tratteggiato nel punto in cui verrà inserito ciò che si sta per importare o inserire.
 // È una decorazione: non entra mai nel documento salvato
@@ -26,11 +27,11 @@ export const PgnInsertMarker = Extension.create({
 
   addCommands() {
     return {
-      setInsertMarker: (pos, text = PGN_TEXT) => ({ tr }) => {
+      setInsertMarker: (pos, text = pgnText()) => ({ tr }) => {
         tr.setMeta(markerKey, { marker: pos === null ? null : { pos, text } })
         return true
       },
-      setPgnInsertMarker: (pos) => ({ commands }) => commands.setInsertMarker(pos, PGN_TEXT),
+      setPgnInsertMarker: (pos) => ({ commands }) => commands.setInsertMarker(pos, pgnText()),
     }
   },
 

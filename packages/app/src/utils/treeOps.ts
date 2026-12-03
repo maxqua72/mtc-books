@@ -3,6 +3,7 @@ import type { ChessMoveNode, ChessTree } from '../stores/chessTreeStore'
 import { newId } from './ids'
 import { samePosition } from './fen'
 import { Chess } from 'chess.js'
+import { t } from '../i18n'
 
 /** Cerca un nodo per id (visita iterativa: nessun rischio di stack overflow su alberi profondi) */
 export const findNode = (nodes: ChessMoveNode[] | undefined, id: string): ChessMoveNode | null => {
@@ -252,7 +253,7 @@ export const makeMainLine = (rootNodes: ChessMoveNode[], id: string): number => 
 export const reorderBlockedReason = (tree: ChessTree, trees: ChessTree[]): string | null => {
   const split = tree.endNodeId || tree.closeParens || tree.depthStart || tree.parentTreeId || tree.splitAtNodeId
   if (split || trees.some(t => t.parentTreeId === tree.id)) {
-    return 'Albero diviso in più blocchi: unisci prima i blocchi per riordinare le varianti.'
+    return t('tree.splitBlocked')
   }
   return null
 }

@@ -7,6 +7,7 @@ import { STANDARD_FEN, isLegalFen, normalizeFen } from './fen'
 import { cleanShapes } from './shapes'
 import { newId } from './ids'
 import { cleanDiagramStyle, isEmptyStyle } from './diagramStyle'
+import { bt, t as translate } from '../i18n'
 
 const SAFE_ID = /^[\w.-]{1,80}$/
 const SECTION_TYPES = new Set(['cover', 'index', 'chapter', 'text', 'symbols', 'games', 'players', 'backcover'])
@@ -188,7 +189,7 @@ export function sanitizeTrees(raw: unknown): ChessTree[] {
 
     out.push({
       id: t.id,
-      title: (typeof t.title === 'string' ? t.title : '').slice(0, 200) || 'Albero',
+      title: (typeof t.title === 'string' ? t.title : '').slice(0, 200) || translate('treeBlock.defaultTitle'),
       startingFen,
       ...(header ? { header, showHeader: t.showHeader === true } : {}),
       rootNodes,
@@ -227,7 +228,7 @@ export function sanitizeSectionIndex(raw: unknown): SectionIndexItem[] {
     seen.add(id)
     out.push({
       id, type: type as SectionIndexItem['type'],
-      title: (typeof title === 'string' ? title : '').slice(0, 200) || 'Senza titolo',
+      title: (typeof title === 'string' ? title : '').slice(0, 200) || bt('book.untitled'),
       ...((type === 'chapter' || type === 'text') && syncTitle === false ? { syncTitle: false } : {}),
       ...sectionDiagramStyle(type, diagramStyle),
     })
