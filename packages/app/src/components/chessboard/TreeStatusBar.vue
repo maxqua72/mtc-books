@@ -4,25 +4,25 @@
     :class="tree ? 'border-blue-300 bg-blue-50' : 'border-neutral-200 bg-neutral-50'">
     <div class="min-w-0">
       <div class="text-xs font-bold truncate" :class="tree ? 'text-blue-800' : 'text-neutral-600'">
-        {{ tree ? `Albero: ${tree.title}` : 'Posizione libera' }}
+        {{ tree ? t('status.tree', { title: tree.title }) : t('status.free') }}
       </div>
       <div class="text-[11px]" :class="tree ? 'text-blue-700' : 'text-neutral-500'"><MoveText :text="subtitle" /></div>
       <label v-if="tree && hasHeader"
         class="mt-1.5 flex items-center gap-1.5 text-[11px] text-blue-800 cursor-pointer select-none"
-        v-tooltip.desc="'Mostra sopra il blocco giocatori, risultato, evento e apertura presi dal PGN'">
+        v-tooltip.desc="t('status.headerHint')">
         <input type="checkbox" :checked="!!tree.showHeader" :disabled="locked" @change="onToggleHeader" />
-        Mostra intestazione nel documento
+        {{ t('status.header') }}
       </label>
       <label v-if="tree" class="mt-1.5 flex items-center gap-1.5 text-[11px] text-blue-800 cursor-pointer select-none"
-        v-tooltip.desc="'Le mosse si stampano come in una variante fin dalla prima: senza grassetto, con i commenti nel testo e senza parentesi attorno al blocco. Vale per tutti i blocchi dell\'albero diviso'">
+        v-tooltip.desc="t('status.variationHint')">
         <input type="checkbox" :checked="!!tree.asVariation" :disabled="locked" @change="onToggleVariation" />
-        Stampa come variante
+        {{ t('status.variation') }}
       </label>
     </div>
     <button v-if="tree" @click="treeStore.deactivateTree()"
       class="shrink-0 text-[11px] font-semibold text-blue-800 underline underline-offset-2 hover:text-blue-950"
-      v-tooltip.desc="'Scollega dall\'albero: la posizione resta sulla scacchiera e le mosse non vengono più registrate'">
-      Scollega
+      v-tooltip.desc="t('status.unlinkHint')">
+      {{ t('status.unlink') }}
     </button>
   </div>
 </template>
@@ -34,6 +34,7 @@ import { useChessBookStore } from '../../stores/chessBookStore'
 import { hasDisplayableHeader } from '../../utils/pgnHeader'
 import { vTooltip } from '../../directives/tooltip'
 import MoveText from './MoveText.vue'
+import { t } from '../../i18n'
 
 const treeStore = useChessTreeStore()
 const bookStore = useChessBookStore()
@@ -51,10 +52,10 @@ const onToggleVariation = (event: Event) => {
 }
 
 const subtitle = computed(() => {
-  if (!tree.value) return 'Mosse temporanee, non salvate nel documento'
+  if (!tree.value) return t('status.trial')
   const node = treeStore.currentNode
   return node
-    ? `dopo ${node.moveNumber}${node.color === 'w' ? '.' : '...'} ${node.san}`
-    : 'Posizione iniziale dell’albero'
+    ? t('status.after', { move: `${node.moveNumber}${node.color === 'w' ? '.' : '...'} ${node.san}` })
+    : t('status.start')
 })
 </script>

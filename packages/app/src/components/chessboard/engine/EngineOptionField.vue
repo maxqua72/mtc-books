@@ -3,8 +3,8 @@
   <div class="space-y-0.5">
     <div v-if="option.type !== 'button'" class="flex items-center justify-between gap-2">
       <label :for="id" class="text-[11px] font-medium text-neutral-600" :title="tooltip">{{ label }}</label>
-      <button v-if="changed" type="button" @click="restore" title="Ripristina il valore predefinito"
-        class="text-[10px] text-neutral-400 hover:text-neutral-800">↺ predefinito</button>
+      <button v-if="changed" type="button" @click="restore" :title="t('engine.optRestore')"
+        class="text-[10px] text-neutral-400 hover:text-neutral-800">{{ t('engine.optRestoreShort') }}</button>
     </div>
 
     <input v-if="option.type === 'check'" :id="id" type="checkbox" :checked="option.value === 'true'" @change="commit" />
@@ -34,6 +34,7 @@
 import { computed, nextTick } from 'vue'
 import type { EngineOption } from '@mtc/shared'
 import { useEngineStore } from '../../../stores/engineStore'
+import { t } from '../../../i18n'
 
 const props = defineProps<{ option: EngineOption; label: string; hint?: string }>()
 const engine = useEngineStore()
@@ -43,8 +44,8 @@ const changed = computed(() => props.option.default !== null && props.option.val
 const tooltip = computed(() => {
   const o = props.option
   const parts = [o.name]
-  if (o.type === 'spin') parts.push(`da ${o.min} a ${o.max}`)
-  if (o.default !== null) parts.push(`predefinito: ${o.default === '' ? '(vuoto)' : o.default}`)
+  if (o.type === 'spin') parts.push(t('engine.optRange', { min: String(o.min), max: String(o.max) }))
+  if (o.default !== null) parts.push(t('engine.optDefault', { value: o.default === '' ? t('engine.optEmpty') : o.default }))
   return parts.join(' · ')
 })
 

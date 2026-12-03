@@ -6,7 +6,7 @@
     <template v-else>
       <div class="flex items-center gap-2">
         <button type="button" role="switch" :aria-checked="engine.isRunning" :disabled="starting || !engine.activeProfile"
-          v-tooltip="engine.isRunning ? 'Spegni il motore' : 'Avvia il motore'" @click="toggle"
+          v-tooltip="engine.isRunning ? t('engine.turnOff') : t('engine.turnOn')" @click="toggle"
           class="relative inline-block w-9 h-5 rounded-full shrink-0 transition-colors disabled:opacity-40 cursor-pointer"
           :class="engine.isRunning ? 'bg-blue-600' : 'bg-neutral-300'">
           <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform"
@@ -34,11 +34,11 @@
       <EngineAnalysis v-if="engine.isRunning" />
       <EngineSettings v-if="engine.isRunning" />
       <p v-else-if="!starting" class="text-[11px] text-neutral-500">
-        Avvia il motore per vedere l'analisi e modificarne le impostazioni.
+        {{ t('engine.startToSee') }}
       </p>
 
       <details class="rounded border border-neutral-200">
-        <summary class="px-2 py-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer select-none">Motori configurati</summary>
+        <summary class="px-2 py-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer select-none">{{ t('engine.configured') }}</summary>
         <div class="p-2"><EngineProfiles /></div>
       </details>
     </template>
@@ -55,24 +55,25 @@ import EngineProfiles from './engine/EngineProfiles.vue'
 import EngineAnalysis from './engine/EngineAnalysis.vue'
 import EngineSettings from './engine/EngineSettings.vue'
 import { vTooltip } from '../../directives/tooltip'
+import { t, type UiKey } from '../../i18n'
 
 const engine = useEngineStore()
 const treeStore = useChessTreeStore()
 const bookStore = useChessBookStore()
 
 const starting = computed(() => engine.state.status === 'starting')
-const title = computed(() => engine.state.engineName ?? engine.activeProfile?.name ?? 'Motore')
+const title = computed(() => engine.state.engineName ?? engine.activeProfile?.name ?? t('engine.defaultTitle'))
 
-const LABELS = {
-  'not-configured': 'Nessun motore configurato',
-  stopped: 'Spento',
-  starting: 'Avvio in corso…',
-  ready: 'Pronto',
-  analyzing: 'In analisi',
-  error: 'Errore',
-  crashed: 'Interrotto',
-} as const
-const statusLabel = computed(() => LABELS[engine.state.status])
+const LABELS: Record<typeof engine.state.status, UiKey> = {
+  'not-configured': 'engine.status.notConfigured',
+  stopped: 'engine.status.stopped',
+  starting: 'engine.status.starting',
+  ready: 'engine.status.ready',
+  analyzing: 'engine.status.analyzing',
+  error: 'engine.status.error',
+  crashed: 'engine.status.crashed',
+}
+const statusLabel = computed(() => t(LABELS[engine.state.status]))
 
 const toggle = () => void (engine.isRunning ? engine.disable() : engine.enable())
 

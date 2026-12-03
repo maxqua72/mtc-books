@@ -4,12 +4,12 @@
       <!-- Una riga per linea, tagliata con «…»: il clic sulle mosse la mostra per intero e la richiude -->
       <li v-for="slot in slots" :key="slot.n" class="flex items-start gap-2"
         :class="expanded.has(slot.n) ? 'min-h-6' : 'h-6'">
-        <span class="shrink-0 w-16 pt-px" :title="slot.row ? `Profondità ${slot.row.line.depth}` : undefined">
+        <span class="shrink-0 w-16 pt-px" :title="slot.row ? t('engine.depthOf', { depth: slot.row.line.depth }) : undefined">
           <span v-if="slot.row" class="inline-block px-1.5 rounded font-mono font-bold leading-[20px]"
             :class="scoreClass(slot.n)">{{ formatScore(slot.row.line.score) }}</span>
         </span>
         <button type="button" :disabled="!slot.row" @click="toggle(slot.n)" :aria-expanded="expanded.has(slot.n)"
-          :title="expanded.has(slot.n) ? 'Clic per ridurre a una riga' : 'Clic per vedere tutta la linea'"
+          :title="expanded.has(slot.n) ? t('engine.collapse') : t('engine.expand')"
           class="min-w-0 flex-1 text-left text-[12px] rounded px-1 -mx-1 hover:bg-neutral-100 cursor-pointer disabled:cursor-default disabled:hover:bg-transparent"
           :class="expanded.has(slot.n) ? 'break-words leading-5 py-0.5' : 'truncate leading-6'">
           <MoveText v-if="slot.row" :text="slot.row.pv.text" /><span v-if="slot.row && !slot.row.pv.complete">…</span>
@@ -21,19 +21,19 @@
 
     <div class="flex items-center justify-between gap-2 h-6 text-[10px] text-neutral-500">
       <span class="truncate" :class="engine.positionNote ? 'text-xs font-semibold text-neutral-700' : ''">{{ infoText }}</span>
-      <label class="flex items-center gap-1 shrink-0">Aggiungi
+      <label class="flex items-center gap-1 shrink-0">{{ t('engine.addPlies') }}
         <select v-model.number="plies" class="border border-neutral-200 rounded px-1 py-0.5 bg-white">
-          <option :value="4">4 mezze mosse</option>
-          <option :value="8">8 mezze mosse</option>
-          <option :value="12">12 mezze mosse</option>
-          <option :value="24">tutta la linea</option>
+          <option :value="4">{{ t('engine.plies', { n: 4 }) }}</option>
+          <option :value="8">{{ t('engine.plies', { n: 8 }) }}</option>
+          <option :value="12">{{ t('engine.plies', { n: 12 }) }}</option>
+          <option :value="24">{{ t('engine.wholeLine') }}</option>
         </select>
       </label>
     </div>
 
     <button type="button" :disabled="!canSaveArrow" @click="saveArrow"
       class="w-full py-1 text-[11px] font-semibold border border-neutral-300 rounded hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
-      v-tooltip.desc="'Salva la freccia della mossa migliore tra le frecce di questa posizione'">Salva freccia nella posizione</button>
+      v-tooltip.desc="t('engine.saveArrowHint')">{{ t('engine.saveArrow') }}</button>
 
     <p class="h-4 text-[11px] truncate" :class="feedback ? 'text-blue-700' : 'text-neutral-500'"
       :title="hint" aria-live="polite">{{ hint }}</p>
@@ -51,6 +51,7 @@ import { cleanShapes } from '../../../utils/shapes'
 import type { AnalysisLine } from '@mtc/shared'
 import { vTooltip } from '../../../directives/tooltip'
 import MoveText from '../MoveText.vue'
+import { t } from '../../../i18n'
 
 const MAX_ROWS = 10   // righe riservate al massimo
 const EVEN_CP = 15    // entro questo valore (centesimi di pedone) la posizione è «pari»
@@ -117,34 +118,34 @@ const scoreClass = (n: number) =>
 const speed = computed(() => {
   const nps = top.value?.nps
   if (!nps) return ''
-  return nps >= 1e6 ? `${(nps / 1e6).toFixed(1)} Mnodi/s` : `${Math.round(nps / 1e3)} knodi/s`
+  return nps >= 1e6 ? t('engine.mnps', { n: (nps / 1e6).toFixed(1) }) : t('engine.knps', { n: Math.round(nps / 1e3) })
 })
 
 const infoText = computed(() => {
   if (engine.positionNote) return engine.positionNote
-  const t = top.value
-  if (!t) return 'In attesa del motore…'
-  return `Profondità ${t.depth}${speed.value ? ' · ' + speed.value : ''}`
+  const best = top.value
+  if (!best) return t('engine.waiting')
+  return `${t('engine.depthOf', { depth: best.depth })}${speed.value ? ' · ' + speed.value : ''}`
 })
 
 // Perché non si può aggiungere (null = si può)
 const addBlocker = computed<string | null>(() => {
   const tree = treeStore.currentTree
-  if (bookStore.isLocked) return 'Documento in sola lettura.'
-  if (!tree) return 'Seleziona una mossa di un albero del documento per aggiungere la linea.'
+  if (bookStore.isLocked) return t('engine.readOnly')
+  if (!tree) return t('engine.selectMove')
   return reorderBlockedReason(tree, treeStore.trees)
 })
 const canAdd = computed(() => addBlocker.value === null)
-const addTitle = computed(() => addBlocker.value ?? 'Aggiungi questa linea come variante nell\'albero')
+const addTitle = computed(() => addBlocker.value ?? t('engine.addLine'))
 
 const hint = computed(() => feedback.value ?? (rows.value.length && !canAdd.value ? addBlocker.value ?? '' : ''))
 
 function add(row: { pv: PvResult }) {
   const sans = row.pv.sans.slice(0, plies.value)
   const added = treeStore.addLine(sans)
-  if (added === null) say('Impossibile aggiungere la linea.')
-  else if (added === 0) say('La linea è già presente nell\'albero.')
-  else say(`Aggiunte ${added} mosse all'albero.`)
+  if (added === null) say(t('engine.addFailed'))
+  else if (added === 0) say(t('engine.lineExists'))
+  else say(t('engine.linesAdded', { n: added }))
 }
 
 const canSaveArrow = computed(() =>
@@ -155,6 +156,6 @@ function saveArrow() {
   const uci = top.value?.pv[0]
   if (!node || !uci) return
   treeStore.setNodeShapes(cleanShapes([...(node.shapes ?? []), { orig: uci.slice(0, 2), dest: uci.slice(2, 4), brush: 'green' }]))
-  say('Freccia salvata nella posizione.')
+  say(t('engine.arrowSaved'))
 }
 </script>

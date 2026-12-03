@@ -2,53 +2,52 @@
 <template>
   <div class="space-y-2">
     <p v-if="!engine.profiles.length" class="text-[11px] text-neutral-600 leading-snug">
-      Nessun motore configurato. Indica dove si trova il programma di un motore UCI (ad esempio Stockfish) già
-      installato sul computer: MTC Books lo avvia e lo ferma da solo. Non viene scaricato nulla.
+      {{ t('engine.none') }}
       <a href="https://stockfishchess.org/download/" target="_blank" rel="noopener noreferrer"
-        class="underline">Pagina di download di Stockfish</a>
+        class="underline">{{ t('engine.stockfishDownload') }}</a>
     </p>
 
     <ul v-if="engine.profiles.length" class="space-y-2">
       <li v-for="p in engine.profiles" :key="p.id" class="rounded border border-neutral-200 p-2 space-y-1.5">
         <div class="flex items-center gap-2">
           <input type="radio" name="engine-profile" :checked="p.id === engine.activeProfileId" :disabled="busy"
-            :title="'Usa questo motore'" @change="select(p.id)" />
-          <input type="text" :value="p.name" @change="rename(p, $event)" aria-label="Nome del profilo"
+            :title="t('engine.useThis')" @change="select(p.id)" />
+          <input type="text" :value="p.name" @change="rename(p, $event)" :aria-label="t('engine.profileName')"
             class="flex-1 min-w-0 text-xs font-semibold border border-neutral-200 rounded px-1.5 py-0.5 bg-white" />
-          <button type="button" @click="remove(p)" class="text-[11px] text-red-600 hover:underline">Rimuovi</button>
+          <button type="button" @click="remove(p)" class="text-[11px] text-red-600 hover:underline">{{ t('engine.removeProfile') }}</button>
         </div>
         <div class="text-[10px] font-mono text-neutral-500 break-all">{{ p.path }}</div>
-        <label class="block text-[10px] text-neutral-500">Argomenti di avvio (valgono dal prossimo avvio)
-          <input type="text" :value="formatArgs(p.args)" placeholder="(nessuno)" @change="setArgs(p, $event)"
+        <label class="block text-[10px] text-neutral-500">{{ t('engine.args') }}
+          <input type="text" :value="formatArgs(p.args)" :placeholder="t('engine.argsNone')" @change="setArgs(p, $event)"
             class="w-full font-mono text-[11px] border border-neutral-200 rounded px-1.5 py-0.5 bg-white" />
         </label>
       </li>
     </ul>
 
     <div class="space-y-1.5">
-      <label class="block text-[11px] text-neutral-500">Argomenti di avvio del nuovo motore (facoltativo)
-        <input v-model="newArgs" type="text" placeholder="es. --weights &quot;C:\Reti\rete.pb&quot;"
+      <label class="block text-[11px] text-neutral-500">{{ t('engine.newArgs') }}
+        <input v-model="newArgs" type="text" :placeholder="t('engine.newArgsPlaceholder')"
           class="w-full font-mono text-[11px] border border-neutral-200 rounded px-2 py-1 bg-white" />
       </label>
       <div class="flex gap-2">
         <button type="button" :disabled="busy" @click="add"
           class="flex-1 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white disabled:bg-neutral-200 disabled:text-neutral-400 rounded text-xs font-medium transition">
-          Scegli motore…
+          {{ t('engine.choose') }}
         </button>
         <button type="button" :disabled="busy" @click="search"
           class="flex-1 py-1.5 border border-neutral-300 hover:bg-neutral-100 disabled:opacity-40 rounded text-xs font-medium transition">
-          Cerca Stockfish
+          {{ t('engine.search') }}
         </button>
       </div>
-      <p v-if="busy" class="text-[11px] text-neutral-500">Verifica del motore in corso…</p>
+      <p v-if="busy" class="text-[11px] text-neutral-500">{{ t('engine.checking') }}</p>
       <p v-if="message" class="text-[11px] text-neutral-600">{{ message }}</p>
 
       <ul v-if="candidates" class="space-y-1">
-        <li v-if="!candidates.length" class="text-[11px] text-neutral-500">Nessun Stockfish trovato nelle cartelle comuni.</li>
+        <li v-if="!candidates.length" class="text-[11px] text-neutral-500">{{ t('engine.noneFound') }}</li>
         <li v-for="c in candidates" :key="c.token" class="flex items-center gap-2">
           <span class="flex-1 min-w-0 text-[10px] font-mono text-neutral-600 break-all">{{ c.path }}</span>
           <button type="button" :disabled="busy" @click="addFound(c.token)"
-            class="shrink-0 text-[11px] font-semibold underline">Aggiungi</button>
+            class="shrink-0 text-[11px] font-semibold underline">{{ t('engine.add') }}</button>
         </li>
       </ul>
     </div>
@@ -60,6 +59,7 @@ import { ref } from 'vue'
 import type { EngineCandidate, EngineProfile } from '@mtc/shared'
 import { useEngineStore } from '../../../stores/engineStore'
 import { formatArgs, parseArgs } from '../../../utils/engineArgs'
+import { t } from '../../../i18n'
 
 const engine = useEngineStore()
 const newArgs = ref('')
@@ -75,7 +75,7 @@ async function guarded(job: () => Promise<void>) {
 
 const add = () => guarded(async () => {
   const r = await engine.addProfile(parseArgs(newArgs.value))
-  if (r.ok && r.value) { newArgs.value = ''; message.value = `Aggiunto: ${r.value.name}` }
+  if (r.ok && r.value) { newArgs.value = ''; message.value = t('engine.added', { name: r.value.name }) }
 })
 
 const search = () => guarded(async () => {
@@ -85,7 +85,7 @@ const search = () => guarded(async () => {
 
 const addFound = (token: string) => guarded(async () => {
   const r = await engine.addDetected(token, parseArgs(newArgs.value))
-  if (r.ok) { candidates.value = null; newArgs.value = ''; message.value = `Aggiunto: ${r.value.name}` }
+  if (r.ok) { candidates.value = null; newArgs.value = ''; message.value = t('engine.added', { name: r.value.name }) }
 })
 
 const select = (id: string) => guarded(async () => { await engine.setActiveProfile(id) })
@@ -102,7 +102,7 @@ const setArgs = async (p: EngineProfile, event: Event) => {
 }
 
 const remove = (p: EngineProfile) => {
-  if (!confirm(`Rimuovere il motore «${p.name}» dall'elenco? Il programma non viene cancellato dal computer.`)) return
+  if (!confirm(t('engine.removeConfirm', { name: p.name }))) return
   void engine.removeProfile(p.id)
 }
 </script>

@@ -3,11 +3,11 @@
   <div class="space-y-1.5">
     <div class="flex items-center justify-between">
       <span class="text-[11px] font-medium text-neutral-500">
-        2. Partite nel file ({{ selectedCount }}/{{ games.length }} selezionate)
+        {{ t('pgnList.title', { selected: selectedCount, total: games.length }) }}
       </span>
       <button v-if="games.length > 1" class="text-[11px] font-semibold text-neutral-700 underline"
         @click="emit('toggleAll')">
-        {{ allSelected ? 'Deseleziona tutte' : 'Seleziona tutte' }}
+        {{ allSelected ? t('pgnList.none') : t('pgnList.all') }}
       </button>
     </div>
 
@@ -21,8 +21,7 @@
             </div>
             <div v-if="g.problem" class="text-red-600">{{ g.problem }}</div>
             <div v-else-if="previews.get(g.index)" class="text-neutral-500">
-              {{ previews.get(g.index)!.moves }} mosse · {{ previews.get(g.index)!.variations }} varianti ·
-              {{ previews.get(g.index)!.comments }} commenti
+              {{ t('pgnList.stats', { moves: previews.get(g.index)!.moves, variations: previews.get(g.index)!.variations, comments: previews.get(g.index)!.comments }) }}
             </div>
           </div>
         </label>
@@ -30,18 +29,19 @@
     </ul>
 
     <p v-if="emptyCount" class="text-[11px] text-amber-700">
-      {{ emptyCount }} {{ emptyCount === 1 ? 'partita senza mosse ignorata' : 'partite senza mosse ignorate' }}.
+      {{ t('pgnList.empty', { n: emptyCount }) }}
     </p>
     <ul v-if="singlePreview && singlePreview.warnings.length"
       class="text-[11px] text-amber-700 list-disc pl-4 space-y-0.5">
       <li v-for="w in singlePreview.warnings.slice(0, 3)" :key="w">{{ w }}</li>
-      <li v-if="singlePreview.warnings.length > 3">… e altri {{ singlePreview.warnings.length - 3 }} avvisi</li>
+      <li v-if="singlePreview.warnings.length > 3">{{ t('pgnList.moreWarnings', { n: singlePreview.warnings.length - 3 }) }}</li>
     </ul>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { PgnGameInfo, ImportStats } from '../../../utils/pgnImport'
+import { t } from '../../../i18n'
 
 const selected = defineModel<number[]>('selected', { required: true })
 

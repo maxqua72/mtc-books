@@ -10,8 +10,8 @@
 
       <!-- Inverti scacchiera: quadrato, al centro -->
       <button @click="treeStore.toggleBoardFlip()"
-        v-tooltip.desc="treeStore.boardFlipped ? 'Scacchiera invertita: clic per riportare il Bianco in basso' : 'Inverti la scacchiera'"
-        aria-label="Inverti la scacchiera" :aria-pressed="treeStore.boardFlipped"
+        v-tooltip.desc="treeStore.boardFlipped ? t('nav.flipped') : t('nav.flip')"
+        :aria-label="t('nav.flip')" :aria-pressed="treeStore.boardFlipped"
         class="shrink-0 w-8 h-8 flex items-center justify-center rounded-md border text-base transition active:scale-95
                focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
         :class="treeStore.boardFlipped
@@ -33,6 +33,7 @@
 import { computed } from 'vue'
 import { useChessTreeStore } from '../../stores/chessTreeStore'
 import { vTooltip } from '../../directives/tooltip'
+import { t } from '../../i18n'
 
 const treeStore = useChessTreeStore()
 
@@ -52,12 +53,12 @@ const hasNextVariant = computed(() =>
 )
 
 const navButtons = computed(() => [
-  { icon: 'fa-backward-step', title: 'Inizio (Home)', action: () => treeStore.goToStart(), disabled: atStart.value },
-  { icon: 'fa-chevron-up', title: 'Variante precedente (↑)', action: () => treeStore.goToSibling(-1), disabled: !hasPrevVariant.value },
-  { icon: 'fa-chevron-left', title: 'Mossa precedente (←)', action: () => treeStore.goBack(), disabled: atStart.value },
-  { icon: 'fa-chevron-right', title: 'Mossa successiva (→)', action: () => treeStore.goForward(), disabled: atEnd.value },
-  { icon: 'fa-chevron-down', title: 'Variante successiva (↓)', action: () => treeStore.goToSibling(1), disabled: !hasNextVariant.value },
-  { icon: 'fa-forward-step', title: 'Fine della linea (Fine)', action: () => treeStore.goToEnd(), disabled: atEnd.value },
+  { icon: 'fa-backward-step', title: t('nav.start'), action: () => treeStore.goToStart(), disabled: atStart.value },
+  { icon: 'fa-chevron-up', title: t('nav.prevVariation'), action: () => treeStore.goToSibling(-1), disabled: !hasPrevVariant.value },
+  { icon: 'fa-chevron-left', title: t('nav.prev'), action: () => treeStore.goBack(), disabled: atStart.value },
+  { icon: 'fa-chevron-right', title: t('nav.next'), action: () => treeStore.goForward(), disabled: atEnd.value },
+  { icon: 'fa-chevron-down', title: t('nav.nextVariation'), action: () => treeStore.goToSibling(1), disabled: !hasNextVariant.value },
+  { icon: 'fa-forward-step', title: t('nav.end'), action: () => treeStore.goToEnd(), disabled: atEnd.value },
 ])
 
 const leftButtons = computed(() => navButtons.value.slice(0, 3))

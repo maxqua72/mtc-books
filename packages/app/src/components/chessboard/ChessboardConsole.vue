@@ -5,16 +5,16 @@
     <TreeStatusBar />
 
     <div class="flex items-center justify-between border-b border-neutral-100 pb-2">
-      <span class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Console Scacchiera</span>
+      <span class="text-xs font-bold text-neutral-400 uppercase tracking-wider">{{ t('console.title') }}</span>
       <div class="flex items-center gap-3">
         <button @click="emit('clearShapes')"
           class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition underline underline-offset-4"
-          v-tooltip.desc="'Frecce, cerchi e X: tasto destro sulla scacchiera (nero nel libro); con Maiusc o Ctrl (grigio nel libro). Un secondo clic destro sulla casa trasforma il cerchio in X, un terzo la toglie'">
-          Cancella frecce
+          v-tooltip.desc="t('console.shapesHint')">
+          {{ t('console.clearShapes') }}
         </button>
         <button v-if="showReset" @click="emit('reset')" v-tooltip.desc="resetTitle"
           class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition underline underline-offset-4">
-          Resetta Posizione
+          {{ t('console.reset') }}
         </button>
       </div>
     </div>
@@ -23,18 +23,18 @@
       <div class="flex border-b border-neutral-200 text-xs font-semibold">
         <button @click="activeTab = 'fen'"
           :class="activeTab === 'fen' ? 'border-b-2 border-black text-black' : 'text-neutral-400 hover:text-neutral-600'"
-          class="pb-1.5 px-2 transition">FEN</button>
+          class="pb-1.5 px-2 transition">{{ t('console.tab.fen') }}</button>
         <button @click="activeTab = 'pgn'"
           :class="activeTab === 'pgn' ? 'border-b-2 border-black text-black' : 'text-neutral-400 hover:text-neutral-600'"
-          class="pb-1.5 px-2 transition">Importa PGN</button>
+          class="pb-1.5 px-2 transition">{{ t('console.tab.pgn') }}</button>
         <!-- Anche sul web, dove spiega che il motore è nell'app desktop: così la funzione si scopre -->
         <button @click="activeTab = 'engine'"
           :class="activeTab === 'engine' ? 'border-b-2 border-black text-black' : 'text-neutral-400 hover:text-neutral-600'"
-          class="pb-1.5 px-2 transition">Motore</button>
+          class="pb-1.5 px-2 transition">{{ t('console.tab.engine') }}</button>
         <button v-if="showNags" @click="activeTab = 'nags'"
           :class="activeTab === 'nags' ? 'border-b-2 border-black text-black' : 'text-neutral-400 hover:text-neutral-600'"
           class="pb-1.5 px-2 transition">
-          Simboli
+          {{ t('console.tab.nags') }}
           <span v-if="activeNags.length"
             class="ml-1 inline-block min-w-[16px] px-1 rounded-full bg-neutral-900 text-white text-[10px] leading-4 text-center">
             {{ activeNags.length }}
@@ -49,11 +49,11 @@
       <NagPalette v-else-if="activeTab === 'nags'" :active-nags="activeNags" @toggle="toggleNag" />
       <component :is="EnginePanel" v-if="EnginePanel" v-show="activeTab === 'engine'" />
       <div v-else-if="activeTab === 'engine'" class="space-y-2 text-xs text-neutral-600">
-        <p>L'analisi con un motore scacchistico, ad esempio Stockfish, è disponibile nell'app desktop di MTC Books.</p>
-        <p>Puoi continuare a scrivere qui: salva il libro in un file .mtcbook e aprilo con l'app desktop.</p>
+        <p>{{ t('console.engineWeb') }}</p>
+        <p>{{ t('console.engineWebContinue') }}</p>
         <a :href="DOWNLOAD_URL" target="_blank" rel="noopener noreferrer"
           class="inline-block font-semibold text-neutral-900 underline underline-offset-4 hover:text-neutral-600">
-          Scarica l'app desktop
+          {{ t('welcome.download') }}
         </a>
       </div>
     </div>
@@ -64,28 +64,28 @@
       <button @click="emit('insertDiagram')" :disabled="!inChapter || locked" v-tooltip.desc="diagramTitle" data-tour="insert-diagram"
         @mouseenter="setPreview(true)" @mouseleave="setPreview(false)" @focus="setPreview(true)" @blur="setPreview(false)"
         class="flex-1 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded text-xs tracking-wide transition uppercase font-bold shadow-sm border border-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed">
-        Inserisci Diagramma
+        {{ t('console.insertDiagram') }}
       </button>
 
       <button v-if="tree && treeStore.activeNodeId && !locked" @click="emit('deleteBranch')"
         class="py-2 px-3 bg-red-50 hover:bg-red-100 text-red-600 rounded text-xs transition uppercase font-bold border border-red-200"
-        v-tooltip.desc="'Elimina la mossa selezionata e tutto ciò che la segue'">
-        Elimina da qui
+        v-tooltip.desc="t('console.deleteFromHereHint')">
+        {{ t('console.deleteFromHere') }}
       </button>
 
       <!-- Riordino delle varianti: agisce sulla linea che contiene la mossa selezionata -->
       <div v-if="showReorder" class="w-full flex gap-2">
         <button @click="emit('promoteVariation')" :disabled="!canPromote" v-tooltip.desc="promoteTitle" class="reorder-btn"><i
-            class="fa-solid fa-arrow-up"></i> Promuovi</button>
+            class="fa-solid fa-arrow-up"></i> {{ t('console.promote') }}</button>
         <button @click="emit('makeMainLine')" :disabled="!canPromote" v-tooltip.desc="mainTitle" class="reorder-btn"><i
-            class="fa-solid fa-angles-up"></i> Rendi principale</button>
+            class="fa-solid fa-angles-up"></i> {{ t('console.makeMain') }}</button>
         <button @click="emit('demoteVariation')" :disabled="!canDemote" v-tooltip.desc="demoteTitle" class="reorder-btn"><i
-            class="fa-solid fa-arrow-down"></i> Abbassa</button>
+            class="fa-solid fa-arrow-down"></i> {{ t('console.demote') }}</button>
       </div>
 
       <button v-if="!tree || fenLocked" @click="emit('newTree')" :disabled="!inChapter || locked" v-tooltip.desc="newTreeTitle"
         class="w-full py-2 bg-white hover:bg-neutral-50 text-neutral-700 rounded text-xs transition font-semibold border border-neutral-300 disabled:opacity-40 disabled:cursor-not-allowed">
-        + Nuovo albero da questa posizione
+        {{ t('console.newTree') }}
       </button>
     </div>
   </div>
@@ -104,6 +104,7 @@ import { DOWNLOAD_URL } from '@mtc/shared'
 import { vTooltip } from '../../directives/tooltip'
 import { canSplitAt } from '../../utils/treeOps'
 import { isContentSection } from '../../utils/sectionOrder'
+import { t } from '../../i18n'
 
 defineProps<{
   currentFen: string
@@ -139,20 +140,20 @@ const locked = computed(() => bookStore.isLocked)
 
 // Tooltip dei comandi: dove finisce ciò che si inserisce, oppure perché il comando è disattivato
 const blockedReason = computed(() =>
-  !inChapter.value ? 'Apri un capitolo o una sezione di testo: copertina e indice non contengono diagrammi e alberi'
-    : locked.value ? 'Documento in sola lettura: abilita le modifiche dall’intestazione'
+  !inChapter.value ? t('console.noChapter')
+    : locked.value ? t('console.readOnly')
       : null)
 
 // Stesse regole dell'inserimento (useBlockInsertion)
 const diagramTitle = computed(() => {
   if (blockedReason.value) return blockedReason.value
-  const t = tree.value
+  const tr = tree.value
   const node = treeStore.currentNode
-  const where = !t ? 'dopo il paragrafo del cursore'
-    : t.rootNodes.length > 0 && !node ? 'prima del blocco attivo'
-      : node && canSplitAt(t, node.id) ? 'dopo la mossa selezionata: il blocco viene diviso'
-        : 'dopo il blocco attivo'
-  return `Inserisce un diagramma della posizione sulla scacchiera, ${where}`
+  const where = !tr ? t('console.where.cursor')
+    : tr.rootNodes.length > 0 && !node ? t('console.where.beforeBlock')
+      : node && canSplitAt(tr, node.id) ? t('console.where.split')
+        : t('console.where.afterBlock')
+  return t('console.insertDiagramHint', { where })
 })
 
 // Anteprima della destinazione nel documento (riquadro tratteggiato), solo se il pulsante è utilizzabile
@@ -161,11 +162,11 @@ watch(activeTab, () => setPreview(false))
 onBeforeUnmount(() => setPreview(false))
 
 const newTreeTitle = computed(() => blockedReason.value ??
-  `Crea un nuovo albero di mosse che parte da questa posizione, ${tree.value ? 'subito dopo il blocco attivo' : 'dopo il paragrafo del cursore'}`)
+  t('console.newTreeHint', { where: tree.value ? t('console.where.rightAfterBlock') : t('console.where.cursor') }))
 
 const resetTitle = computed(() => tree.value
-  ? 'Riporta questo albero vuoto alla posizione iniziale standard'
-  : 'Torna alla posizione iniziale standard e cancella le mosse di prova')
+  ? t('console.resetTree')
+  : t('console.resetFree'))
 
 // Riordino varianti: la riga compare solo se la mossa attiva ha qualcosa da spostare;
 // se l'albero è diviso in blocchi i pulsanti restano visibili ma disabilitati, con il motivo nel tooltip
@@ -179,14 +180,14 @@ const moveLabel = (n: { moveNumber: number; color: 'w' | 'b'; san: string }) =>
 const reorderTitle = (target: typeof moves.value.promote, text: (label: string) => string, none: string) =>
   moves.value.blocked ?? (target ? text(moveLabel(target)) : none)
 const promoteTitle = computed(() => reorderTitle(moves.value.promote,
-  l => `Promuovi ${l}: sale di un posto tra le alternative (la prima diventa linea principale)`,
-  'La mossa è già nella linea principale'))
+  l => t('console.promoteHint', { move: l }),
+  t('console.alreadyMain')))
 const mainTitle = computed(() => reorderTitle(moves.value.promote,
-  l => `Rendi principale la linea di ${l}, a ogni livello di annidamento`,
-  'La mossa è già nella linea principale'))
+  l => t('console.makeMainHint', { move: l }),
+  t('console.alreadyMain')))
 const demoteTitle = computed(() => reorderTitle(moves.value.demote,
-  l => `Abbassa ${l}: scende di un posto (la principale diventa variante)`,
-  'Nessuna alternativa dopo questa linea'))
+  l => t('console.demoteHint', { move: l }),
+  t('console.noAlternative')))
 
 // I simboli si assegnano alla mossa attiva di un albero del documento
 const showNags = computed(() => !!tree.value && !!treeStore.currentNode && !locked.value)
