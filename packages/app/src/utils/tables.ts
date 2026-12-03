@@ -1,5 +1,6 @@
 // Tabelle del libro: stile delle celle, diagrammi di cella, punto di inserimento nella cella
 import type { ResolvedPos } from '@tiptap/pm/model'
+import type { UiKey } from '../i18n'
 
 // --- Stile delle celle ---
 
@@ -15,21 +16,21 @@ export const BORDER_WIDTHS: Record<Exclude<CellBorderWidth, 'none'>, string> = {
 /** Colore del bordo quando la cella non ne ha uno suo */
 export const DEFAULT_BORDER_COLOR = '#000000'
 
-export const CELL_BACKGROUNDS: { value: string; label: string }[] = [
-  { value: '#f5f5f5', label: 'Grigio chiaro' },
-  { value: '#e5e5e5', label: 'Grigio' },
-  { value: '#fef9c3', label: 'Giallo' },
-  { value: '#dcfce7', label: 'Verde' },
-  { value: '#dbeafe', label: 'Azzurro' },
-  { value: '#fee2e2', label: 'Rosa' },
+export const CELL_BACKGROUNDS: { value: string; label: UiKey }[] = [
+  { value: '#f5f5f5', label: 'colour.lightGrey' },
+  { value: '#e5e5e5', label: 'colour.grey' },
+  { value: '#fef9c3', label: 'colour.yellow' },
+  { value: '#dcfce7', label: 'colour.green' },
+  { value: '#dbeafe', label: 'colour.lightBlue' },
+  { value: '#fee2e2', label: 'colour.pink' },
 ]
 
-export const CELL_BORDER_COLORS: { value: string; label: string }[] = [
-  { value: '#000000', label: 'Nero' },
-  { value: '#737373', label: 'Grigio scuro' },
-  { value: '#d4d4d4', label: 'Grigio chiaro' },
-  { value: '#1d4ed8', label: 'Blu' },
-  { value: '#b91c1c', label: 'Rosso' },
+export const CELL_BORDER_COLORS: { value: string; label: UiKey }[] = [
+  { value: '#000000', label: 'colour.black' },
+  { value: '#737373', label: 'colour.darkGrey' },
+  { value: '#d4d4d4', label: 'colour.lightGrey' },
+  { value: '#1d4ed8', label: 'colour.blue' },
+  { value: '#b91c1c', label: 'colour.red' },
 ]
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i

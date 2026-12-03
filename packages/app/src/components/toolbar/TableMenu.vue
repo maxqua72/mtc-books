@@ -1,11 +1,11 @@
 <template>
   <!-- Menu «Tabella»: fuori da una tabella la inserisce, dentro la modifica (righe, colonne, stile delle celle) -->
-  <ToolbarMenu title="Tabella" :active="inTable" :disabled="!canEdit" panel-class="w-64 py-1">
+  <ToolbarMenu :title="t('table.menu')" :active="inTable" :disabled="!canEdit" panel-class="w-64 py-1">
     <template #button><i class="fa-solid fa-table-cells"></i></template>
     <template #default="{ close }">
       <!-- Inserimento: griglia per scegliere righe e colonne -->
       <div v-if="!inTable" class="px-3 py-2" @mouseleave="hover = { rows: 0, cols: 0 }">
-        <p class="text-[11px] font-medium text-neutral-500 mb-1.5">Inserisci tabella</p>
+        <p class="text-[11px] font-medium text-neutral-500 mb-1.5">{{ t('table.insert') }}</p>
         <div class="grid gap-0.5" :style="{ gridTemplateColumns: `repeat(${GRID}, 18px)` }">
           <template v-for="r in GRID" :key="r">
             <button v-for="c in GRID" :key="c" type="button" @mousedown.prevent
@@ -16,60 +16,60 @@
           </template>
         </div>
         <p class="text-[11px] text-neutral-500 mt-1.5 h-4">
-          {{ hover.rows ? sizeLabel(hover.rows, hover.cols) : 'Scegli righe e colonne' }}
+          {{ hover.rows ? sizeLabel(hover.rows, hover.cols) : t('table.pick') }}
         </p>
       </div>
 
       <template v-else>
-        <p :class="heading">Righe e colonne</p>
+        <p :class="heading">{{ t('table.rowsAndCols') }}</p>
         <button v-for="a in STRUCTURE" :key="a.label" role="menuitem" :class="item" @mousedown.prevent
           @click="a.run(); close()">
-          <i :class="['fa-solid', a.icon, 'w-4 text-center text-neutral-500']"></i> {{ a.label }}
+          <i :class="['fa-solid', a.icon, 'w-4 text-center text-neutral-500']"></i> {{ t(a.label) }}
         </button>
         <button role="menuitem" :class="item" @mousedown.prevent @click="run(c => c.toggleHeaderRow()); close()">
-          <i class="fa-solid fa-heading w-4 text-center text-neutral-500"></i> Riga di intestazione
+          <i class="fa-solid fa-heading w-4 text-center text-neutral-500"></i> {{ t('table.headerRow') }}
           <i v-if="firstRowIsHeader" class="fa-solid fa-check ml-auto text-[10px]"></i>
         </button>
 
         <div :class="divider"></div>
-        <p :class="heading">Seleziona</p>
+        <p :class="heading">{{ t('table.select') }}</p>
         <div class="flex gap-1 px-3 pb-1">
-          <button v-for="s in SELECT" :key="s.label" :class="chip" @mousedown.prevent @click="s.run()">{{ s.label }}</button>
+          <button v-for="s in SELECT" :key="s.label" :class="chip" @mousedown.prevent @click="s.run()">{{ t(s.label) }}</button>
         </div>
 
         <div :class="divider"></div>
-        <p :class="heading">Stile celle <span class="font-normal">({{ selectionLabel }})</span></p>
+        <p :class="heading">{{ t('table.cellStyle') }} <span class="font-normal">({{ selectionLabel }})</span></p>
 
-        <p :class="label">Sfondo</p>
+        <p :class="label">{{ t('table.background') }}</p>
         <div class="flex items-center gap-1 px-3 pb-1.5">
           <button :class="[swatch, !current.background ? swatchOn : '']" @mousedown.prevent
-            v-tooltip="'Nessuno sfondo'" @click="setAttr('background', null)">
+            v-tooltip="t('table.noBackground')" @click="setAttr('background', null)">
             <i class="fa-solid fa-slash text-[9px] text-neutral-400"></i>
           </button>
           <button v-for="c in CELL_BACKGROUNDS" :key="c.value" :class="[swatch, current.background === c.value ? swatchOn : '']"
-            :style="{ backgroundColor: c.value }" @mousedown.prevent v-tooltip="`Sfondo ${c.label.toLowerCase()}`"
+            :style="{ backgroundColor: c.value }" @mousedown.prevent v-tooltip="t('table.backgroundOf', { colour: t(c.label) })"
             @click="setAttr('background', c.value)"></button>
         </div>
 
-        <p :class="label">Bordo</p>
+        <p :class="label">{{ t('table.border') }}</p>
         <div class="flex gap-1 px-3 pb-1.5">
           <button v-for="w in WIDTHS" :key="w.value" :class="[chip, current.borderWidth === w.value ? chipOn : '']"
-            @mousedown.prevent @click="setBorderWidth(w.value)">{{ w.label }}</button>
+            @mousedown.prevent @click="setBorderWidth(w.value)">{{ t(w.label) }}</button>
         </div>
         <div class="flex items-center gap-1 px-3 pb-2">
           <button v-for="c in CELL_BORDER_COLORS" :key="c.value"
             :class="[swatch, current.borderColor === c.value ? swatchOn : '']" @mousedown.prevent
-            v-tooltip="`Bordo ${c.label.toLowerCase()}`" @click="setBorderColor(c.value)">
+            v-tooltip="t('table.borderOf', { colour: t(c.label) })" @click="setBorderColor(c.value)">
             <span class="block w-3 h-3 rounded-sm border-2" :style="{ borderColor: c.value }"></span>
           </button>
-          <button :class="chip" class="ml-auto" @mousedown.prevent v-tooltip="'Bordo sottile nero, come nelle tabelle nuove'"
-            @click="resetBorder">Predefinito</button>
+          <button :class="chip" class="ml-auto" @mousedown.prevent v-tooltip="t('table.borderDefaultHint')"
+            @click="resetBorder">{{ t('table.borderDefault') }}</button>
         </div>
 
         <div :class="divider"></div>
         <button role="menuitem" :class="item" class="text-red-600" @mousedown.prevent
           @click="run(c => c.deleteTable()); close()">
-          <i class="fa-solid fa-trash-can w-4 text-center"></i> Elimina tabella
+          <i class="fa-solid fa-trash-can w-4 text-center"></i> {{ t('table.delete') }}
         </button>
       </template>
     </template>
@@ -85,12 +85,13 @@ import { useChessBookStore } from '../../stores/chessBookStore'
 import { isContentSection } from '../../utils/sectionOrder'
 import { vTooltip } from '../../directives/tooltip'
 import { CELL_BACKGROUNDS, CELL_BORDER_COLORS, DEFAULT_BORDER_COLOR, type CellBorderWidth } from '../../utils/tables'
+import { t, type UiKey } from '../../i18n'
 
 const props = defineProps<{ editor: Editor }>()
 
 const GRID = 6
 const hover = ref({ rows: 0, cols: 0 })
-const sizeLabel = (r: number, c: number) => `${r} ${r === 1 ? 'riga' : 'righe'} e ${c} ${c === 1 ? 'colonna' : 'colonne'}`
+const sizeLabel = (r: number, c: number) => t('table.size', { rows: t('table.rows', { n: r }), cols: t('table.cols', { n: c }) })
 
 const heading = 'px-3 pt-1.5 pb-1 text-[11px] font-semibold text-neutral-500'
 const label = 'px-3 pb-1 text-[11px] text-neutral-500'
@@ -113,13 +114,13 @@ const run = (fn: (c: ChainedCommands) => ChainedCommands) => fn(props.editor.cha
 const insertTable = (rows: number, cols: number) => canEdit.value &&
   run(c => c.insertTable({ rows, cols, withHeaderRow: false }))
 
-const STRUCTURE = [
-  { label: 'Aggiungi riga sopra', icon: 'fa-arrow-up', run: () => run(c => c.addRowBefore()) },
-  { label: 'Aggiungi riga sotto', icon: 'fa-arrow-down', run: () => run(c => c.addRowAfter()) },
-  { label: 'Aggiungi colonna a sinistra', icon: 'fa-arrow-left', run: () => run(c => c.addColumnBefore()) },
-  { label: 'Aggiungi colonna a destra', icon: 'fa-arrow-right', run: () => run(c => c.addColumnAfter()) },
-  { label: 'Elimina riga', icon: 'fa-minus', run: () => run(c => c.deleteRow()) },
-  { label: 'Elimina colonna', icon: 'fa-minus', run: () => run(c => c.deleteColumn()) },
+const STRUCTURE: { label: UiKey; icon: string; run: () => void }[] = [
+  { label: 'table.addRowAbove', icon: 'fa-arrow-up', run: () => run(c => c.addRowBefore()) },
+  { label: 'table.addRowBelow', icon: 'fa-arrow-down', run: () => run(c => c.addRowAfter()) },
+  { label: 'table.addColLeft', icon: 'fa-arrow-left', run: () => run(c => c.addColumnBefore()) },
+  { label: 'table.addColRight', icon: 'fa-arrow-right', run: () => run(c => c.addColumnAfter()) },
+  { label: 'table.deleteRow', icon: 'fa-minus', run: () => run(c => c.deleteRow()) },
+  { label: 'table.deleteCol', icon: 'fa-minus', run: () => run(c => c.deleteColumn()) },
 ]
 
 const firstRowIsHeader = computed(() => {
@@ -150,18 +151,18 @@ const selectCells = (kind: 'row' | 'column' | 'table') => {
   view.focus()
 }
 
-const SELECT = [
-  { label: 'Riga', run: () => selectCells('row') },
-  { label: 'Colonna', run: () => selectCells('column') },
-  { label: 'Tabella', run: () => selectCells('table') },
+const SELECT: { label: UiKey; run: () => void }[] = [
+  { label: 'table.selRow', run: () => selectCells('row') },
+  { label: 'table.selCol', run: () => selectCells('column') },
+  { label: 'table.selTable', run: () => selectCells('table') },
 ]
 
 const selectionLabel = computed(() => {
   const sel = props.editor.state.selection
-  if (!(sel instanceof CellSelection)) return 'cella del cursore'
+  if (!(sel instanceof CellSelection)) return t('table.cursorCell')
   let n = 0
   sel.forEachCell(() => { n++ })
-  return n === 1 ? '1 cella' : `${n} celle`
+  return t('table.cells', { n })
 })
 
 // --- Stile ---
@@ -181,11 +182,11 @@ const current = computed(() => {
 
 const setAttr = (name: string, value: string | null) => run(c => c.setCellAttribute(name, value))
 
-const WIDTHS: { value: CellBorderWidth; label: string }[] = [
-  { value: 'none', label: 'Nessuno' },
-  { value: 'thin', label: 'Sottile' },
-  { value: 'medium', label: 'Medio' },
-  { value: 'thick', label: 'Spesso' },
+const WIDTHS: { value: CellBorderWidth; label: UiKey }[] = [
+  { value: 'none', label: 'table.width.none' },
+  { value: 'thin', label: 'table.width.thin' },
+  { value: 'medium', label: 'table.width.medium' },
+  { value: 'thick', label: 'table.width.thick' },
 ]
 // Sottile è lo spessore predefinito: si salva come null
 const setBorderWidth = (w: CellBorderWidth) => setAttr('borderWidth', w === 'thin' ? null : w)

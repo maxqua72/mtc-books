@@ -2,16 +2,17 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getSetting, putSetting } from '../db'
+import type { UiKey } from '../i18n'
 
 // I colori dei temi stanno solo in src/assets/styles/theme.css.
 // Per aggiungere un tema: un nuovo blocco [data-theme="..."] nel CSS e una riga in THEMES.
 export type ThemeId = 'paper' | 'standard' | 'alt' | 'green'
 
-export const THEMES: { id: ThemeId; title: string; description: string }[] = [
-  { id: 'paper', title: 'Tema carta', description: 'Il tema predefinito: interfaccia calda, stile carta.' },
-  { id: 'standard', title: 'Tema classico', description: 'Interfaccia bianca e neutra.' },
-  { id: 'alt', title: 'Tema scuro', description: 'Interfaccia scura, con il foglio sempre chiaro.' },
-  { id: 'green', title: 'Tema verde', description: 'Toni di salvia, come una scacchiera da torneo.' },
+export const THEMES: { id: ThemeId; title: UiKey; description: UiKey }[] = [
+  { id: 'paper', title: 'settings.theme.paper', description: 'settings.theme.paperHint' },
+  { id: 'standard', title: 'settings.theme.standard', description: 'settings.theme.standardHint' },
+  { id: 'alt', title: 'settings.theme.alt', description: 'settings.theme.altHint' },
+  { id: 'green', title: 'settings.theme.green', description: 'settings.theme.greenHint' },
 ]
 
 const SETTING_ID = 'theme'

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { DEFAULT_SPELLCHECK, type SpellcheckSettings, type SpellcheckSnapshot, type SpellcheckStatus } from '@mtc/shared'
 import { platform } from '../platform'
+import { t } from '../i18n'
 
 export const useSpellcheckStore = defineStore('spellcheck', () => {
   const settings = ref<SpellcheckSettings>({ ...DEFAULT_SPELLCHECK })
@@ -42,12 +43,12 @@ export const useSpellcheckStore = defineStore('spellcheck', () => {
   }
 
   const message = computed(() => {
-    if (saveError.value) return `Impossibile salvare la scelta: ${saveError.value}`
+    if (saveError.value) return t('spell.saveFailed', { error: saveError.value })
     if (!settings.value.enabled) return null
     const states = Object.values(status.value)
-    if (states.includes('failed')) return 'Download del dizionario non riuscito: controlla la connessione e riattiva il controllo.'
-    if (states.includes('downloading')) return 'Download del dizionario in corso…'
-    return states.length ? 'Dizionario pronto.' : null
+    if (states.includes('failed')) return t('spell.downloadFailed')
+    if (states.includes('downloading')) return t('spell.downloading')
+    return states.length ? t('spell.ready') : null
   })
 
   return { settings, message, init, setEnabled, toggleLanguage }

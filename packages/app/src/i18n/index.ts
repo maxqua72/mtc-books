@@ -2,9 +2,9 @@
 // t() traduce l'interfaccia, bt() i testi stampati nel libro. Sono reattive: cambiando lingua i componenti si ridisegnano.
 // Questo modulo non tocca le impostazioni salvate (vedi settings.ts): così lo possono usare anche utils e test.
 import { computed, ref } from 'vue'
-import { BUILTIN_LANGUAGES, EN, IT, lookup, type BookKey, type Catalog, type Params, type UiKey } from '@mtc/shared'
+import { BUILTIN_LANGUAGES, EN, IT, lookup, type BookText, type Catalog, type Params, type UiText } from '@mtc/shared'
 
-export type { UiKey, BookKey } from '@mtc/shared'
+export type { UiKey, BookKey, UiText, BookText } from '@mtc/shared'
 
 /** Pacchetti lingua importati dall'utente (oltre a italiano e inglese) */
 export const languagePacks = ref<Catalog[]>([])
@@ -21,18 +21,18 @@ const catalogOf = (code: string): Catalog => languages.value.find(c => c.code ==
 const chain = (c: Catalog, part: 'ui' | 'book') => [c[part], EN[part], IT[part]]
 
 /** Testo dell'interfaccia nella lingua scelta */
-export function t(key: UiKey, params?: Params): string {
+export function t(key: UiText, params?: Params): string {
   const c = catalogOf(uiLanguage.value)
   return lookup(chain(c, 'ui'), c.code, key, params)
 }
 
 /** Testo stampato nel libro, nella lingua del libro */
-export function bt(key: BookKey, params?: Params): string {
+export function bt(key: BookText, params?: Params): string {
   return btIn(bookLanguage.value, key, params)
 }
 
 /** Testo del libro in una lingua precisa (anteprime, scelta della lingua) */
-export function btIn(code: string, key: BookKey, params?: Params): string {
+export function btIn(code: string, key: BookText, params?: Params): string {
   const c = catalogOf(code)
   return lookup(chain(c, 'book'), c.code, key, params)
 }

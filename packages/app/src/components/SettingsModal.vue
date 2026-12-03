@@ -1,26 +1,59 @@
-<!-- Finestra Impostazioni: tema, controllo ortografico, tour di benvenuto -->
+<!-- Finestra Impostazioni: lingua dell'interfaccia e pacchetti lingua, tema, controllo ortografico, tour di benvenuto -->
 <template>
   <BaseModal :is-open="isOpen" width-class="max-w-lg" labelledby="settings-title" @close="emit('close')">
 
         <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
-          <h3 id="settings-title" class="text-lg font-semibold text-neutral-900">Impostazioni</h3>
-          <button @click="emit('close')" aria-label="Chiudi"
+          <h3 id="settings-title" class="text-lg font-semibold text-neutral-900">{{ t('settings.title') }}</h3>
+          <button @click="emit('close')" :aria-label="t('common.close')"
             class="text-neutral-400 hover:text-neutral-700 transition p-1 rounded-md hover:bg-neutral-100">✕</button>
         </div>
 
+        <!-- Lingua dell'interfaccia; i pacchetti lingua aggiungono altre lingue oltre a italiano e inglese -->
+        <section class="border-b border-neutral-200 px-6 py-4 space-y-2" aria-labelledby="language-title">
+          <div class="flex items-center justify-between gap-3">
+            <h4 id="language-title" class="text-sm font-semibold text-neutral-900">{{ t('settings.language') }}</h4>
+            <select :value="uiLanguage" :aria-label="t('settings.language')"
+              @change="setUiLanguage(($event.target as HTMLSelectElement).value)"
+              class="text-xs border border-neutral-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-neutral-500">
+              <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</option>
+            </select>
+          </div>
+          <p class="text-[11px] text-neutral-500 leading-snug">{{ t('settings.languageHint') }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" @click="packInput?.click()"
+              class="px-3 py-1.5 text-xs font-semibold border border-neutral-300 rounded-lg hover:bg-neutral-50 transition">
+              {{ t('settings.addLanguage') }}
+            </button>
+            <button type="button" @click="downloadTemplate"
+              class="px-3 py-1.5 text-xs font-semibold border border-neutral-300 rounded-lg hover:bg-neutral-50 transition">
+              {{ t('settings.packTemplate') }}
+            </button>
+            <input ref="packInput" type="file" accept=".json,application/json" class="hidden" @change="onPackFile" />
+          </div>
+          <ul v-if="languagePacks.length" class="text-xs text-neutral-700 space-y-1">
+            <li v-for="l in languagePacks" :key="l.code" class="flex items-center justify-between gap-2">
+              <span>{{ l.name }} <span class="text-neutral-400">({{ l.code }})</span></span>
+              <button type="button" @click="removeLanguagePack(l.code)" class="text-red-600 hover:underline">
+                {{ t('settings.removeLanguage') }}
+              </button>
+            </li>
+          </ul>
+          <p v-if="packMessage" class="text-[11px] text-neutral-700 font-medium" aria-live="polite">{{ packMessage }}</p>
+        </section>
+
         <div class="px-6 py-5 grid grid-cols-2 gap-3">
-          <label v-for="t in THEMES" :key="t.id"
+          <label v-for="th in THEMES" :key="th.id"
             class="block rounded-lg border-2 p-3 cursor-pointer transition"
-            :class="store.theme === t.id ? 'border-neutral-900' : 'border-neutral-200 hover:border-neutral-400'">
+            :class="store.theme === th.id ? 'border-neutral-900' : 'border-neutral-200 hover:border-neutral-400'">
             <div class="flex items-center gap-2 text-sm font-semibold text-neutral-900">
-              <input type="radio" name="app-theme" :value="t.id" :checked="store.theme === t.id"
-                @change="store.setTheme(t.id)" />
-              {{ t.title }}
+              <input type="radio" name="app-theme" :value="th.id" :checked="store.theme === th.id"
+                @change="store.setTheme(th.id)" />
+              {{ t(th.title) }}
             </div>
-            <p class="text-xs text-neutral-500 mt-1 mb-2">{{ t.description }}</p>
+            <p class="text-xs text-neutral-500 mt-1 mb-2">{{ t(th.description) }}</p>
 
             <!-- Anteprima: ogni riquadro porta il proprio data-theme, quindi mostra i colori di quel tema -->
-            <div class="pv" :data-theme="t.id" aria-hidden="true">
+            <div class="pv" :data-theme="th.id" aria-hidden="true">
               <div class="pv-header"></div>
               <div class="pv-body">
                 <div class="pv-left"></div>
@@ -36,14 +69,14 @@
 
         <section class="border-t border-neutral-200 px-6 py-4 space-y-2" aria-labelledby="spellcheck-title">
           <div class="flex items-center justify-between gap-3">
-            <h4 id="spellcheck-title" class="text-sm font-semibold text-neutral-900">Controllo ortografico</h4>
+            <h4 id="spellcheck-title" class="text-sm font-semibold text-neutral-900">{{ t('settings.spellcheck') }}</h4>
             <label class="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer">
               <input type="checkbox" :checked="spellcheck.settings.enabled" @change="onEnabled" />
-              Attivo
+              {{ t('settings.spellcheckOn') }}
             </label>
           </div>
 
-          <fieldset v-if="capabilities.spellcheckLanguages" class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Lingue">
+          <fieldset v-if="capabilities.spellcheckLanguages" class="flex flex-wrap gap-x-4 gap-y-1" :aria-label="t('settings.spellcheckLanguages')">
             <label v-for="l in SPELLCHECK_LANGUAGES" :key="l.code" class="flex items-center gap-1.5 text-xs text-neutral-700">
               <input type="checkbox" :checked="spellcheck.settings.languages.includes(l.code)"
                 :disabled="spellcheck.settings.languages.length === 1 && spellcheck.settings.languages[0] === l.code"
@@ -54,11 +87,10 @@
 
           <p class="text-[11px] text-neutral-500 leading-snug">
             <template v-if="capabilities.spellcheckLanguages">
-              Alla prima attivazione viene scaricato il dizionario di ogni lingua scelta. Il testo del libro non lascia il computer.
+              {{ t('settings.spellcheckDesktop') }}
             </template>
             <template v-else>
-              Il controllo usa le lingue e i dizionari del browser. Se le parole errate non vengono sottolineate,
-              attiva il controllo ortografico e la lingua del libro nelle impostazioni del browser.
+              {{ t('settings.spellcheckWeb') }}
             </template>
           </p>
           <p v-if="spellcheck.message" class="text-[11px] text-neutral-700 font-medium" aria-live="polite">{{ spellcheck.message }}</p>
@@ -66,32 +98,36 @@
 
         <section class="border-t border-neutral-200 px-6 py-4 flex items-center justify-between gap-3" aria-labelledby="tour-title">
           <div>
-            <h4 id="tour-title" class="text-sm font-semibold text-neutral-900">Tour di benvenuto</h4>
+            <h4 id="tour-title" class="text-sm font-semibold text-neutral-900">{{ t('settings.tour') }}</h4>
             <p class="text-[11px] text-neutral-500 leading-snug">
-              {{ bookStore.isBookLoaded ? 'Mostra di nuovo i comandi principali, uno alla volta.' : 'Apri o crea un libro per vedere il tour.' }}
+              {{ bookStore.isBookLoaded ? t('settings.tourHint') : t('settings.tourNeedsBook') }}
             </p>
           </div>
           <button type="button" @click="onTour" :disabled="!bookStore.isBookLoaded"
             class="shrink-0 px-3 py-1.5 text-xs font-semibold border border-neutral-300 rounded-lg hover:bg-neutral-50 transition disabled:opacity-40 disabled:cursor-not-allowed">
-            Rivedi il tour
+            {{ t('settings.tourButton') }}
           </button>
         </section>
 
         <div class="border-t border-neutral-200 px-6 py-3 flex items-center gap-3">
           <p class="flex-1 text-[11px] text-neutral-500 leading-snug">
-            Queste scelte restano su questo dispositivo: non finiscono nel file .mtcbook e non cambiano il PDF.
-            <button type="button" @click="openManualPage('privacy')" class="underline hover:text-neutral-900 cursor-pointer">Privacy</button>
+            {{ t('settings.deviceOnly') }}
+            <button type="button" @click="openManualPage('privacy')" class="underline hover:text-neutral-900 cursor-pointer">{{ t('welcome.privacy') }}</button>
           </p>
           <button @click="emit('close')"
             class="bg-neutral-900 text-white px-4 py-2 text-sm font-medium rounded-lg hover:bg-neutral-800 transition">
-            Chiudi
+            {{ t('common.close') }}
           </button>
         </div>
   </BaseModal>
 </template>
 
 <script setup lang="ts">
-import { SPELLCHECK_LANGUAGES } from '@mtc/shared'
+import { ref } from 'vue'
+import { EN, SPELLCHECK_LANGUAGES, packTemplate } from '@mtc/shared'
+import { languagePacks, languages, t, uiLanguage } from '../i18n'
+import { importLanguagePack, removeLanguagePack, setUiLanguage } from '../i18n/settings'
+import { downloadBlob } from '../utils/download'
 import { THEMES, useThemeStore } from '../stores/themeStore'
 import { useSpellcheckStore } from '../stores/spellcheckStore'
 import { capabilities } from '../platform'
@@ -120,6 +156,27 @@ async function onEnabled(event: Event) {
   await spellcheck.setEnabled(box.checked)
   box.checked = spellcheck.settings.enabled
 }
+
+// --- Pacchetti lingua ---
+const packInput = ref<HTMLInputElement | null>(null)
+const packMessage = ref('')
+const PACK_MAX_BYTES = 2_000_000
+
+async function onPackFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''   // si può scegliere di nuovo lo stesso file
+  if (!file) return
+  if (file.size > PACK_MAX_BYTES) { packMessage.value = t('settings.packTooBig'); return }
+  const result = await importLanguagePack(await file.text())
+  packMessage.value = !result.catalog ? t('settings.packInvalid')
+    : result.missing ? t('settings.packAddedPartial', { name: result.catalog.name, n: result.missing })
+      : t('settings.packAdded', { name: result.catalog.name })
+}
+
+// Modello per i traduttori: tutte le chiavi con il testo inglese
+const downloadTemplate = () =>
+  downloadBlob(new Blob([packTemplate(EN)], { type: 'application/json' }), 'mtc-books-language-template.json')
 
 async function onLanguage(event: Event, code: string) {
   await spellcheck.toggleLanguage(code)

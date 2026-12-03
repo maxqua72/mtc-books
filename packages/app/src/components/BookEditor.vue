@@ -64,6 +64,7 @@ import { platform } from '../platform'
 import { vTooltip } from '../directives/tooltip'
 import { isCoverSection, isGeneratedSection } from '../utils/sectionOrder'
 import '../assets/styles/book-typography.css'
+import { t } from '../i18n'
 
 const store = useChessBookStore()
 const pdfStore = usePdfStore()
@@ -86,13 +87,13 @@ const { isAssembling, assemblyLabel } = usePdfExport(editor, layout)
 const overlay = computed(() => {
     if (pdfStore.isGeneratingPdf) {
         return {
-            title: platform.capabilities.localPdf ? 'Generazione del PDF in corso...' : 'Generazione del PDF sul server in corso...',
-            subtitle: pdfStore.progress ?? 'Elaborazione dei font e della paginazione.',
+            title: platform.capabilities.localPdf ? t('editor.pdfLocal') : t('editor.pdfServer'),
+            subtitle: pdfStore.progress ?? t('editor.pdfFonts'),
             cancellable: pdfStore.canCancel,
         }
     }
     if (isAssembling.value) {
-        return { title: 'Generazione del libro in corso...', subtitle: assemblyLabel.value || 'Stiamo assemblando i capitoli e i diagrammi.' }
+        return { title: t('editor.bookAssembling'), subtitle: assemblyLabel.value || t('editor.bookAssemblingHint') }
     }
     return null
 })
@@ -109,7 +110,7 @@ const onPickCoverImage = async (file: File) => {
     try {
         await store.setCoverImage(file)
     } catch (err: any) {
-        alert(err?.message || "Impossibile caricare l'immagine.")
+        alert(err?.message || t('editor.coverImageFailed'))
     }
 }
 
@@ -123,8 +124,8 @@ const pageClasses = computed(() => ({
 }))
 
 const bindingTooltip = computed(() => layout.binding.value === 'duplex'
-    ? `Spazio per la rilegatura: ${layout.gutterMm.value} mm. Nel PDF sta a destra nelle pagine pari.`
-    : `Spazio per la rilegatura: ${layout.gutterMm.value} mm.`)
+    ? t('editor.gutterDuplex', { mm: layout.gutterMm.value })
+    : t('editor.gutter', { mm: layout.gutterMm.value }))
 
 // Clic nello spazio vuoto del foglio o nell'area grigia: cursore nell'elemento alla stessa altezza
 const { handlePageClick, handleCanvasClick } = usePageClick(editor)
