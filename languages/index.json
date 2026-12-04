@@ -1,0 +1,40 @@
+{
+  "languages": [
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "version": 1,
+      "missing": 0
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "version": 1,
+      "missing": 0
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "version": 1,
+      "missing": 0
+    },
+    {
+      "code": "ja",
+      "name": "日本語",
+      "version": 1,
+      "missing": 0
+    },
+    {
+      "code": "ru",
+      "name": "Русский",
+      "version": 1,
+      "missing": 0
+    },
+    {
+      "code": "zh-CN",
+      "name": "简体中文",
+      "version": 1,
+      "missing": 0
+    }
+  ]
+}

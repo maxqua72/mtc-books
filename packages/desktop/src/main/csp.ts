@@ -5,7 +5,8 @@ const directives = (scripts: string) => [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // Catalogo dei pacchetti lingua (Impostazioni → Lingua): solo i file pubblicati in mtc-books-releases
+  "connect-src 'self' https://raw.githubusercontent.com/maxqua72/mtc-books-releases/",
   "object-src 'none'",
   "base-uri 'none'",
   "frame-ancestors 'none'",

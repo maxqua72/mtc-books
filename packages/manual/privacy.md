@@ -37,6 +37,10 @@ Si collega a Internet solo per queste funzioni:
 - **Aggiornamenti**: controlla le nuove versioni su GitHub, che riceve i dati tecnici della connessione, come l'indirizzo IP.
 - **Controllo ortografico**: alla prima attivazione scarica i dizionari delle lingue scelte. Il testo del libro non viene inviato.
 
+## Lingue da scaricare
+
+Solo quando in **Impostazioni → Lingua** scegli **Scarica lingue…** o scarichi una lingua, l'app (web e desktop) legge l'elenco e i file delle lingue da GitHub, che riceve i dati tecnici della connessione, come l'indirizzo IP. Non viene inviato nulla del libro né delle tue impostazioni.
+
 ## Link esterni
 
 I link verso altri siti, come la pagina di download su GitHub o quella di Stockfish, seguono l'informativa di quei siti.

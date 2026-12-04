@@ -1,0 +1,45 @@
+# Pubblica i pacchetti lingua: copia languages/*.json nel repository pubblico mtc-books-releases, da dove l'app li scarica
+# (Impostazioni → Lingua → Scarica lingue…). Parte al push su main che tocca languages/, oppure a mano.
+name: Pacchetti lingua
+on:
+  push:
+    branches: [main]
+    paths: ['languages/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Prima di pubblicare: pacchetti validi e indice aggiornato
+      - run: node scripts/languages-index.mjs --check
+      - run: pnpm --filter @mtc/app exec tsx --test tests/languagePacks.test.ts
+
+      - uses: actions/checkout@v6
+        with:
+          repository: maxqua72/mtc-books-releases
+          token: ${{ secrets.RELEASES_TOKEN }}
+          path: releases
+
+      - name: Copia e commit in mtc-books-releases
+        run: |
+          mkdir -p releases/languages
+          rm -f releases/languages/*.json
+          cp languages/*.json releases/languages/
+          cd releases
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add languages
+          git diff --cached --quiet && echo "Nessuna modifica" && exit 0
+          git commit -m "Pacchetti lingua da mtc-books@${GITHUB_SHA::7}"
+          git push

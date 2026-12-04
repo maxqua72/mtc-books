@@ -33,6 +33,11 @@
           </div>
           <p class="text-[11px] text-neutral-500 leading-snug">{{ t('settings.languageHint') }}</p>
           <div class="flex flex-wrap items-center gap-2">
+            <!-- Il catalogo si legge solo su richiesta: è l'unico contatto con GitHub per le lingue -->
+            <button type="button" @click="loadRemote" :disabled="remote.loading"
+              class="px-3 py-1.5 text-xs font-semibold border border-neutral-300 rounded-lg hover:bg-neutral-50 transition disabled:opacity-50">
+              {{ t('settings.remoteShow') }}
+            </button>
             <button type="button" @click="packInput?.click()"
               class="px-3 py-1.5 text-xs font-semibold border border-neutral-300 rounded-lg hover:bg-neutral-50 transition">
               {{ t('settings.addLanguage') }}
@@ -43,8 +48,30 @@
             </button>
             <input ref="packInput" type="file" accept=".json,application/json" class="hidden" @change="onPackFile" />
           </div>
-          <ul v-if="languagePacks.length" class="text-xs text-neutral-700 space-y-1">
-            <li v-for="l in languagePacks" :key="l.code" class="flex items-center justify-between gap-2">
+          <p v-if="remote.loading" class="text-[11px] text-neutral-500" aria-live="polite">{{ t('settings.remoteLoading') }}</p>
+          <p v-else-if="remote.error" class="text-[11px] text-red-700" aria-live="polite">{{ t('settings.remoteError') }}</p>
+          <ul v-else-if="remote.list" :aria-label="t('settings.remoteTitle')"
+            class="text-xs text-neutral-700 border border-neutral-200 rounded-lg divide-y divide-neutral-100">
+            <li v-for="l in remote.list" :key="l.code" class="flex items-center justify-between gap-2 px-3 py-1.5">
+              <span>
+                {{ l.name }} <span class="text-neutral-400">({{ l.code }})</span>
+                <span v-if="l.missing" class="block text-[10px] text-neutral-400">{{ t('settings.remoteMissing', { n: l.missing }) }}</span>
+              </span>
+              <span class="flex items-center gap-3 shrink-0">
+                <span v-if="remoteState(l) === 'current'" class="text-neutral-500">{{ t('settings.remoteInstalled') }}</span>
+                <button v-else type="button" @click="installRemote(l)" :disabled="remote.busy === l.code"
+                  class="px-2 py-0.5 rounded border border-neutral-300 font-semibold hover:bg-neutral-50 disabled:opacity-50">
+                  {{ remoteState(l) === 'older' ? t('settings.remoteUpdate') : t('settings.remoteDownload') }}
+                </button>
+                <button v-if="remoteState(l) !== 'absent'" type="button" @click="removeLanguagePack(l.code)"
+                  class="text-red-600 hover:underline">{{ t('settings.removeLanguage') }}</button>
+              </span>
+            </li>
+            <li v-if="!remote.list.length" class="px-3 py-1.5 text-neutral-500">{{ t('settings.remoteEmpty') }}</li>
+          </ul>
+          <!-- Lingue aggiunte: quelle del catalogo, se l'elenco è aperto, si tolgono già lì -->
+          <ul v-if="otherPacks.length" class="text-xs text-neutral-700 space-y-1">
+            <li v-for="l in otherPacks" :key="l.code" class="flex items-center justify-between gap-2">
               <span>{{ l.name }} <span class="text-neutral-400">({{ l.code }})</span></span>
               <button type="button" @click="removeLanguagePack(l.code)" class="text-red-600 hover:underline">
                 {{ t('settings.removeLanguage') }}
@@ -140,10 +167,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { EN, SPELLCHECK_LANGUAGES, packTemplate } from '@mtc/shared'
 import { languagePacks, languages, t, uiLanguage } from '../i18n'
 import { importLanguagePack, removeLanguagePack, setUiLanguage } from '../i18n/settings'
+import { downloadLanguagePack, fetchLanguageIndex, type RemoteLanguage } from '../i18n/remote'
 import { downloadBlob } from '../utils/download'
 import { THEMES, useThemeStore } from '../stores/themeStore'
 import { useSpellcheckStore } from '../stores/spellcheckStore'
@@ -198,6 +226,48 @@ async function onPackFile(event: Event) {
   packMessage.value = !result.catalog ? t('settings.packInvalid')
     : result.missing ? t('settings.packAddedPartial', { name: result.catalog.name, n: result.missing })
       : t('settings.packAdded', { name: result.catalog.name })
+}
+
+// --- Lingue da scaricare (catalogo in mtc-books-releases) ---
+const remote = reactive({ loading: false, error: false, list: null as RemoteLanguage[] | null, busy: '' })
+
+async function loadRemote() {
+  remote.loading = true
+  remote.error = false
+  try {
+    remote.list = await fetchLanguageIndex()
+  } catch (e) {
+    console.error('[i18n] Catalogo delle lingue non raggiungibile:', e)
+    remote.error = true
+  } finally {
+    remote.loading = false
+  }
+}
+
+const otherPacks = computed(() => languagePacks.value.filter(p => !remote.list?.some(l => l.code === p.code)))
+// Il messaggio è scritto nella lingua di quel momento: cambiando lingua resterebbe nella vecchia
+watch(uiLanguage, () => { packMessage.value = '' })
+
+/** current = già installata e aggiornata; older = installata in una versione precedente; absent = da scaricare */
+const remoteState = (l: RemoteLanguage): 'current' | 'older' | 'absent' => {
+  const installed = languagePacks.value.find(p => p.code === l.code)
+  if (!installed) return 'absent'
+  return (installed.version ?? 0) < l.version ? 'older' : 'current'
+}
+
+async function installRemote(l: RemoteLanguage) {
+  remote.busy = l.code
+  try {
+    const result = await downloadLanguagePack(l.code)
+    packMessage.value = !result.catalog ? t('settings.packInvalid')
+      : result.missing ? t('settings.packAddedPartial', { name: result.catalog.name, n: result.missing })
+        : t('settings.packAdded', { name: result.catalog.name })
+  } catch (e) {
+    console.error('[i18n] Scaricamento non riuscito:', e)
+    packMessage.value = t('settings.remoteError')
+  } finally {
+    remote.busy = ''
+  }
 }
 
 // Modello per i traduttori: tutte le chiavi con il testo inglese

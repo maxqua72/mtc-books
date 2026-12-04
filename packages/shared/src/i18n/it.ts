@@ -323,7 +323,7 @@ export const itUi = {
   'settings.title': 'Impostazioni',
   'settings.language': 'Lingua dell\'interfaccia',
   'settings.languageHint': 'La lingua dei comandi dell\'app. I testi stampati nel libro seguono invece la «Lingua del libro», nelle Proprietà del libro.',
-  'settings.addLanguage': 'Aggiungi lingua…',
+  'settings.addLanguage': 'Aggiungi da file…',
   'settings.packTemplate': 'Modello per tradurre',
   'settings.removeLanguage': 'Togli',
   'settings.packAdded': 'Lingua «{name}» aggiunta.',
@@ -945,6 +945,16 @@ export const itUi = {
   'treeBlock.pgnCopied': 'PGN copiato',
   'treeBlock.exportPgn': 'Esporta l\'albero in PGN',
   'treeBlock.pgnCopyError': 'Non è stato possibile copiare il PGN negli appunti.',
+  'settings.remoteShow': 'Scarica lingue…',
+  'settings.remoteLoading': 'Lettura dell\'elenco delle lingue…',
+  'settings.remoteError': 'Impossibile raggiungere l\'elenco delle lingue. Controlla la connessione e riprova.',
+  'settings.remoteTitle': 'Lingue da scaricare',
+  'settings.remoteMissing.one': '{n} testo ancora in inglese',
+  'settings.remoteMissing.other': '{n} testi ancora in inglese',
+  'settings.remoteInstalled': 'Installata',
+  'settings.remoteUpdate': 'Aggiorna',
+  'settings.remoteDownload': 'Scarica',
+  'settings.remoteEmpty': 'Nessuna lingua disponibile per ora.',
   // @ui-fine
 } as const satisfies Record<string, string>
 

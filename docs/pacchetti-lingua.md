@@ -1,7 +1,8 @@
 # Lingue e pacchetti lingua
 
 MTC Books ha due lingue incluse, **italiano** e **inglese**. Altre lingue si aggiungono con un **pacchetto lingua**:
-un file JSON che l'utente importa da **Impostazioni → Lingua → Aggiungi lingua…**, sul web e sul desktop.
+un file JSON che l'utente scarica da **Impostazioni → Lingua → Scarica lingue…** oppure importa con
+**Aggiungi da file…**, sul web e sul desktop.
 
 ## Due lingue diverse: interfaccia e libro
 
@@ -72,12 +73,33 @@ anche come lingua del libro; un libro in una lingua di cui non si ha il pacchett
 
 1. In **Impostazioni → Lingua**, **Modello per tradurre** scarica un pacchetto con tutte le chiavi e il testo inglese.
 2. Cambiare `meta.code` e `meta.name`, tradurre i valori lasciando invariati le chiavi e i segnaposto `{…}`.
-3. Plurali: si traducono le forme `.one` e `.other` presenti nel modello. Le forme `.few`/`.many` di alcune lingue
-   (categorie di `Intl.PluralRules`) per ora non si possono aggiungere, perché le chiavi non previste si scartano:
-   in quei casi si usa `.other`.
-4. Importare il file con **Aggiungi lingua…** e controllare.
+3. Plurali: si traducono le forme `.one` e `.other` presenti nel modello. Accanto a ogni `.other` si possono
+   aggiungere le altre forme della lingua (`.zero`, `.two`, `.few`, `.many`, categorie di `Intl.PluralRules`):
+   il russo, per esempio, usa `.few` («2 строки») e `.many` («5 строк»). La forma `.one` del russo vale anche per
+   21, 31…: deve contenere `{n}` anche dove l'inglese scrive «1».
+4. Importare il file con **Aggiungi da file…** e controllare.
+5. Per pubblicarlo: aggiungere il file nella cartella `languages/` (vedi sotto).
+
+## Lingue da scaricare
+
+Le lingue scaricabili nascono nella cartella `languages/` del repository (`<codice>.json` più `index.json`,
+che si rigenera con `pnpm languages:index`). `pnpm test` (`app/tests/languagePacks.test.ts`) controlla che
+ogni pacchetto sia valido e completo, senza chiavi sconosciute, con gli stessi segnaposto dell'inglese, e che
+l'indice sia aggiornato.
+
+Il workflow **Pacchetti lingua** (`.github/workflows/languages.yml`), al push su `main` che tocca `languages/`,
+ricontrolla i pacchetti e li copia nel repository pubblico `mtc-books-releases` (cartella `languages/`) con il
+segreto `RELEASES_TOKEN`. L'app li legge da `raw.githubusercontent.com` (`app/src/i18n/remote.ts`), che permette
+lo scaricamento anche alla versione web; la CSP del desktop ammette solo quell'indirizzo
+(`desktop/src/main/csp.ts`). Il catalogo si legge solo quando l'utente lo chiede (vedi la pagina Privacy del manuale).
+
+Ogni pacchetto ha `meta.version`: chi ha scaricato una versione più vecchia vede **Aggiorna**. Le traduzioni
+pubblicate valgono subito per tutte le versioni dell'app; i testi nuovi che un pacchetto non ha ancora restano in
+inglese, e l'elenco mostra quanti sono (`missing` in `index.json`).
+
+Le parole delle mosse dettate (`utils/dictatedMoves.ts`) esistono solo in italiano e in inglese: con un libro in
+un'altra lingua si usano quelle inglesi.
 
 ## Non ancora fatto
 
-- Scaricamento dei pacchetti da un catalogo in rete: per ora solo importazione da file.
 - Manuale nelle lingue dei pacchetti: il manuale esiste in italiano e in inglese.

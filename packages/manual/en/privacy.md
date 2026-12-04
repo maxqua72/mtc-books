@@ -41,6 +41,10 @@ It connects to the Internet only for these features:
 - **Updates**: it checks for new versions on GitHub, which receives the technical data of the connection, such as the IP address.
 - **Spell check**: the first time it is turned on it downloads the dictionaries of the chosen languages. The book's text is not sent.
 
+## Languages to download
+
+Only when you choose **Download languages…** in **Settings → Language**, or download a language, does the app (web and desktop) read the list and the language files from GitHub, which receives the technical data of the connection, such as the IP address. Nothing from the book or your settings is sent.
+
 ## External links
 
 Links to other sites, such as the download page on GitHub or the Stockfish page, are covered by those sites' policies.

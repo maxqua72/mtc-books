@@ -8,6 +8,8 @@ export type Messages = Record<string, string>
 export interface Catalog {
   code: string
   name: string
+  /** Versione del pacchetto lingua (solo pacchetti): serve a proporre l'aggiornamento di quelli scaricati */
+  version?: number
   ui: Messages
   book: Messages
 }
@@ -49,6 +51,8 @@ const pluralCategory = (code: string, n: number): string => {
 
 export const PACK_MAX_TEXT = 2000
 export const PACK_CODE = /^[a-z]{2,3}(-[A-Z]{2})?$/
+// Forme di plurale oltre a «one» e «other» (Intl.PluralRules): il russo usa «few» e «many», l'arabo anche «zero» e «two»
+const EXTRA_PLURALS = ['zero', 'two', 'few', 'many']
 
 export interface PackResult {
   catalog: Catalog | null
@@ -63,7 +67,7 @@ export interface PackResult {
  */
 export function validatePack(raw: unknown, reference: Catalog): PackResult {
   const errors: string[] = []
-  const obj = raw as { meta?: { code?: unknown; name?: unknown }; ui?: unknown; book?: unknown } | null
+  const obj = raw as { meta?: { code?: unknown; name?: unknown; version?: unknown }; ui?: unknown; book?: unknown } | null
   if (!obj || typeof obj !== 'object') return { catalog: null, errors: ['not-an-object'], missing: 0 }
   const code = obj.meta?.code
   const name = obj.meta?.name
@@ -73,19 +77,30 @@ export function validatePack(raw: unknown, reference: Catalog): PackResult {
   if (errors.length) return { catalog: null, errors, missing: 0 }
 
   let missing = 0
+  const valid = (v: unknown): v is string => typeof v === 'string' && v.length <= PACK_MAX_TEXT && !/[<>]/.test(v)
   const pick = (src: unknown, ref: Messages): Messages => {
     const out: Messages = {}
     const input = src && typeof src === 'object' ? (src as Record<string, unknown>) : {}
     for (const key of Object.keys(ref)) {
       const v = input[key]
-      if (typeof v === 'string' && v.length <= PACK_MAX_TEXT && !/[<>]/.test(v)) out[key] = v
+      if (valid(v)) out[key] = v
       else missing++
+      // Un plurale («….other») può avere nel pacchetto le altre forme della sua lingua: sono facoltative
+      if (key.endsWith('.other')) {
+        const base = key.slice(0, -'.other'.length)
+        for (const form of EXTRA_PLURALS) {
+          const extra = input[`${base}.${form}`]
+          if (valid(extra)) out[`${base}.${form}`] = extra
+        }
+      }
     }
     return out
   }
+  const version = obj.meta?.version
   const catalog: Catalog = {
     code: code as string,
     name: (name as string).trim(),
+    ...(Number.isInteger(version) && (version as number) > 0 ? { version: version as number } : {}),
     ui: pick(obj.ui, reference.ui),
     book: pick(obj.book, reference.book),
   }

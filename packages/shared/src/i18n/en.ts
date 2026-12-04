@@ -322,7 +322,7 @@ export const enUi: Record<UiKey, string> = {
   'settings.title': 'Settings',
   'settings.language': 'Interface language',
   'settings.languageHint': 'The language of the app\'s commands. The texts printed in the book follow the “Book language” in the Book Properties instead.',
-  'settings.addLanguage': 'Add language…',
+  'settings.addLanguage': 'Add from file…',
   'settings.packTemplate': 'Translation template',
   'settings.removeLanguage': 'Remove',
   'settings.packAdded': 'Language “{name}” added.',
@@ -944,6 +944,16 @@ export const enUi: Record<UiKey, string> = {
   'treeBlock.pgnCopied': 'PGN copied',
   'treeBlock.exportPgn': 'Export the tree to PGN',
   'treeBlock.pgnCopyError': 'The PGN could not be copied to the clipboard.',
+  'settings.remoteShow': 'Download languages…',
+  'settings.remoteLoading': 'Reading the list of languages…',
+  'settings.remoteError': 'The list of languages cannot be reached. Check the connection and try again.',
+  'settings.remoteTitle': 'Languages to download',
+  'settings.remoteMissing.one': '{n} text still in English',
+  'settings.remoteMissing.other': '{n} texts still in English',
+  'settings.remoteInstalled': 'Installed',
+  'settings.remoteUpdate': 'Update',
+  'settings.remoteDownload': 'Download',
+  'settings.remoteEmpty': 'No languages available yet.',
   // @ui-fine
 }
 

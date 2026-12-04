@@ -127,7 +127,8 @@ L'interfaccia `Platform` (`platform/types.ts`) raccoglie file, PDF, sessione, or
 I testi non stanno nei componenti ma nei cataloghi di `shared/src/i18n/` (italiano e inglese), usati da app e desktop.
 `i18n/index.ts` espone `t()` per l'interfaccia e `bt()` per i testi stampati, che seguono la **lingua del libro**
 (`metadata.language`, sincronizzata da `chessBookStore` in `bookLanguage`) e non quella dell'interfaccia.
-I pacchetti lingua importati dall'utente si validano con `validatePack`. Dettagli in [pacchetti-lingua.md](./pacchetti-lingua.md).
+I pacchetti lingua, importati da file o scaricati dal catalogo (`i18n/remote.ts`, file della cartella `languages/`
+pubblicati in `mtc-books-releases`), si validano con `validatePack`. Dettagli in [pacchetti-lingua.md](./pacchetti-lingua.md).
 
 ### Riferimenti ed esercizi
 
@@ -215,3 +216,5 @@ lingue, ultimo file) stanno nella cartella dati di Electron, mai nel `.mtcbook`.
 - `.github/workflows/ci.yml`: a ogni push confini, tipi e build.
 - `.github/workflows/release.yml`: con un tag `v*` verifica, compila l'installer e lo pubblica nel repository dei rilasci.
 - `.github/workflows/manual-screenshots.yml`: rigenera gli screenshot su richiesta.
+- `.github/workflows/languages.yml`: al push su `main` che tocca `languages/`, pubblica i pacchetti lingua in
+  `mtc-books-releases` (vedi [pacchetti-lingua.md](./pacchetti-lingua.md#lingue-da-scaricare)).

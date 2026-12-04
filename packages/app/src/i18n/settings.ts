@@ -49,7 +49,7 @@ const savePacks = async () => {
   try {
     await putSetting(PACKS_SETTING, {
       version: 1,
-      packs: languagePacks.value.map(c => ({ meta: { code: c.code, name: c.name }, ui: { ...toRaw(c.ui) }, book: { ...toRaw(c.book) } })),
+      packs: languagePacks.value.map(c => ({ meta: { code: c.code, name: c.name, version: c.version }, ui: { ...toRaw(c.ui) }, book: { ...toRaw(c.book) } })),
     })
   } catch (e) {
     // Il pacchetto resta usabile in questa sessione; al prossimo avvio non ci sarà

@@ -18,14 +18,23 @@ In the desktop app the menu bar and the system windows (open, save, updates) fol
 
 ### Adding other languages
 
-A language other than Italian and English is added with a **language pack**, a file prepared by a translator.
+Besides Italian and English you can download other languages: German, Spanish, French, Russian, Simplified Chinese and Japanese.
 
-1. Choose **Add language…** and open the pack file.
-2. The language appears in the list: choose it as the interface language or, in the properties, as the book language.
+1. Choose **Download languages…**: the list of available languages appears.
+2. Next to the language choose **Download**.
+3. The language appears in the **Interface language** list: choose it there or, in the properties, as the book language.
 
-If the pack lacks some texts, the app tells you and uses English for them. To remove an added language use **Remove** next to its name.
+If a corrected version of a language comes out, **Update** appears next to its name; **Installed** means you already have the latest version. To remove an added language use **Remove** next to its name. The list needs an Internet connection; once downloaded, the language also works offline.
 
-To translate the app into a new language choose **Translation template**: you download a file with all the texts in English, to translate and then add with **Add language…**.
+::: tip Translations to review
+The translations are new: if you find mistakes or unclear sentences, please report them.
+:::
+
+Dictated moves (**Convert moves**) are recognised in Italian and English: with a book in another language the English words are used.
+
+A language can also be added from a **language pack**, a file prepared by a translator: choose **Add from file…** and open the file. If the pack lacks some texts, the app tells you and uses English for them.
+
+To translate the app into a new language choose **Translation template**: you download a file with all the texts in English, to translate and then add with **Add from file…**.
 
 ## Spell check
 

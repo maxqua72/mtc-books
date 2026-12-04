@@ -18,14 +18,23 @@ Nell'app desktop anche la barra dei menu e le finestre di sistema (apri, salva, 
 
 ### Aggiungere altre lingue
 
-Una lingua diversa da italiano e inglese si aggiunge con un **pacchetto lingua**, un file preparato da un traduttore.
+Oltre a italiano e inglese puoi scaricare altre lingue: tedesco, spagnolo, francese, russo, cinese semplificato e giapponese.
 
-1. Scegli **Aggiungi lingua…** e apri il file del pacchetto.
-2. La lingua compare nell'elenco: sceglila come lingua dell'interfaccia o, nelle proprietà, come lingua del libro.
+1. Scegli **Scarica lingue…**: compare l'elenco delle lingue disponibili.
+2. Accanto alla lingua scegli **Scarica**.
+3. La lingua compare nell'elenco **Lingua dell'interfaccia**: sceglila lì o, nelle proprietà, come lingua del libro.
 
-Se nel pacchetto mancano dei testi, l'app lo dice e per quei testi usa l'inglese. Per togliere una lingua aggiunta usa **Togli** accanto al suo nome.
+Se di una lingua esce una versione corretta, accanto al suo nome compare **Aggiorna**; **Installata** vuol dire che hai già l'ultima versione. Per togliere una lingua aggiunta usa **Togli** accanto al suo nome. Per vedere l'elenco serve la connessione a Internet; una volta scaricata, la lingua funziona anche senza.
 
-Per tradurre l'app in una nuova lingua scegli **Modello per tradurre**: scarichi un file con tutti i testi in inglese, da tradurre e poi aggiungere con **Aggiungi lingua…**.
+::: tip Traduzioni da rivedere
+Le traduzioni sono nuove: se trovi errori o frasi poco chiare, segnalali.
+:::
+
+Le mosse dettate (**Converti mosse**) si riconoscono in italiano e in inglese: con un libro in un'altra lingua si usano le parole inglesi.
+
+Una lingua si può anche aggiungere da un **pacchetto lingua**, un file preparato da un traduttore: scegli **Aggiungi da file…** e apri il file. Se nel pacchetto mancano dei testi, l'app lo dice e per quei testi usa l'inglese.
+
+Per tradurre l'app in una nuova lingua scegli **Modello per tradurre**: scarichi un file con tutti i testi in inglese, da tradurre e poi aggiungere con **Aggiungi da file…**.
 
 ## Controllo ortografico
 
