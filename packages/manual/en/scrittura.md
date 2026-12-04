@@ -68,6 +68,34 @@ becomes
 
 If there are no dictated moves, the notice «No dictated moves found» appears. Diagrams and moves blocks are not touched. All the replacements are undone together with a single `Ctrl+Z`.
 
+## Find and replace
+
+Open the search bar with `Ctrl+F`, or with **Find and replace**, the magnifying glass on the right of the toolbar. `Ctrl+H` also opens the replace row. If you have selected a word, it becomes the search text.
+
+![The Find and replace bar above the page](/screenshots/en/cerca.png)
+
+1. Type the text to find: the occurrences are coloured on the page and the bar says how many there are, for example «2 of 7».
+2. Go to the next one with `Enter` or the down arrow, to the previous one with `Shift+Enter` or the up arrow.
+3. `Esc` or the **✕** close the bar and remove the colours.
+
+The options next to the search text:
+
+- **Aa** (**Match case**): «Rook» does not find «rook».
+- **ab** (**Whole word**): «king» does not find «kingside».
+- **Open section** or **Whole book**: where to search. With **Whole book** the list of results appears below the bar, section by section, with a bit of the surrounding text; a click opens the section and takes you to the text found.
+
+The search covers the text, headings, diagram captions, table cells and move comments: in the list the latter are marked «COMMENT», and on the page the comment found has a box around it. Move notation, the cover, the contents and the generated sections are not searched.
+
+### Replacing
+
+Open the replace row with `Ctrl+H`, or with the arrow on the left of the bar, and type the new text in **Replace with**. If you leave it empty, the text found is deleted.
+
+- **Replace** changes the current occurrence and moves to the next one; so does `Enter` in the **Replace with** field.
+- **Replace all** changes all the occurrences in the open section. `Ctrl+Z` undoes the replacements in the text in one go; the notice at the bottom with **Undo** also puts back the move comments for a few seconds.
+- With **Whole book** the button becomes **Replace in the whole book**: the app asks for confirmation, saying how many occurrences change and in how many sections. For a few seconds the notice at the bottom offers **Undo**, which puts everything back as it was. After this replacement `Ctrl+Z` does not go back to earlier changes.
+
+The new text takes the formatting of the first replaced character. In read-only mode you can search but not replace.
+
 ## Links
 
 1. Select the text and click **Link** (`Ctrl+K`).

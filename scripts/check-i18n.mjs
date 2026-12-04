@@ -1,7 +1,7 @@
 // Controllo delle traduzioni (comando: pnpm check:i18n).
 // 1. it.ts ed en.ts hanno le stesse chiavi (lo impone anche il controllo dei tipi) e nessun testo vuoto.
 // 2. Nessun testo scritto direttamente nei template Vue (testo tra i tag, title/label/placeholder/aria-label statici)
-//    né in alert/confirm/prompt: deve passare da t() o bt(). Le eccezioni stanno in ALLOWED.
+//    né in alert/confirm/prompt, né nel CSS (content: '…'): deve passare da t() o bt(). Le eccezioni stanno in ALLOWED.
 import { readFileSync, readdirSync } from 'node:fs'
 import { extname, join } from 'node:path'
 
@@ -9,7 +9,7 @@ const I18N = 'packages/shared/src/i18n'
 const SOURCES = ['packages/app/src', 'packages/desktop/src']
 
 // Testi che non si traducono: marchi, simboli, sigle, esempi tecnici
-const ALLOWED = new Set(['MTC Books', 'MTC BOOKS', 'FEN', 'PGN', 'UCI', 'PDF', 'A', '✕', '¶↑', '¶↓', '+', '…', '50%', '75%', '100% (A4)', '125%', '150%'])
+const ALLOWED = new Set(['Aa', 'ab', 'MTC Books', 'MTC BOOKS', 'FEN', 'PGN', 'UCI', 'PDF', 'A', '✕', '¶↑', '¶↓', '+', '…', '50%', '75%', '100% (A4)', '125%', '150%'])
 
 let errors = 0
 const fail = (msg) => { console.error(msg); errors++ }
@@ -45,7 +45,7 @@ function* files(dir) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name)
     if (e.isDirectory()) yield* files(p)
-    else if (['.vue', '.ts'].includes(extname(p)) && !p.endsWith('.test.ts')) yield p
+    else if (['.vue', '.ts', '.css'].includes(extname(p)) && !p.endsWith('.test.ts')) yield p
   }
 }
 
@@ -73,6 +73,14 @@ for (const dir of SOURCES) {
         }
         // Tooltip con una stringa fissa
         for (const v of tpl.matchAll(/v-tooltip(?:\.desc)?="'([^']+)'"/g)) report(lineOf(offset + v.index), v[1])
+      }
+    }
+    // Testo nel CSS (content: '…'): non si traduce, va passato con una variabile (vedi BookEditor.vue)
+    // Solo nei fogli di stile (file .css e blocchi <style>): «content: 'inline*'» degli schemi Tiptap non è testo
+    const cssStart = file.endsWith('.css') ? 0 : file.endsWith('.vue') ? src.indexOf('<style') : -1
+    if (cssStart >= 0) {
+      for (const c of src.slice(cssStart).matchAll(/content:\s*(['"])([^'"]*[A-Za-zÀ-ÿ]{3,}[^'"]*)\1/g)) {
+        report(lineOf(cssStart + c.index), `content: ${c[2]}`)
       }
     }
     // alert/confirm/prompt con un testo fisso

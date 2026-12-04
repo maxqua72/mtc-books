@@ -81,6 +81,9 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
     clone.querySelectorAll('.selectedCell, .ProseMirror-selectednode').forEach(el => {
       el.classList.remove('selectedCell', 'ProseMirror-selectednode')
     })
+    // Evidenziazioni di «Cerca»: si toglie l'involucro, il testo resta
+    clone.querySelectorAll('.search-match').forEach(el => el.replaceWith(...Array.from(el.childNodes)))
+    clone.querySelectorAll('.search-comment-current').forEach(el => el.classList.remove('search-comment-current'))
     // Didascalie vuote dei diagrammi: nel PDF lascerebbero una riga bianca sotto la scacchiera
     clone.querySelectorAll('.diagram-caption').forEach(el => {
       if (!el.textContent?.trim() && !el.querySelector('img')) el.remove()

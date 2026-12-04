@@ -8,7 +8,10 @@
         <EditorToolbar v-if="editor" v-show="!isCoverActive" :editor="editor" :zoom="zoomOption" @update:zoom="setZoom"
             @insert-tree-block="insertNewChessTreeBlock" @split-tree-block="handleSplitTreeBlock"
             @paste-tree-block="pasteTreeFromClipboard"
-            @merge-tree-block="handleMergeTreeBlock" @convert-dictated-moves="dictated.open" />
+            @merge-tree-block="handleMergeTreeBlock" @convert-dictated-moves="dictated.open"
+            @open-search="openSearch(false)" />
+
+        <SearchBar v-if="editor" />
 
         <DictatedMovesModal :is-open="dictated.isOpen.value" :items="dictated.items.value"
             @close="dictated.close" @apply="dictated.apply" />
@@ -27,7 +30,7 @@
                 <!-- Wrapper di trasformazione zoom -->
                 <div class="zoom-transform-wrapper transition-transform duration-150 ease-out origin-top-left ml-0"
                     :style="wrapperStyle">
-                    <div @click.self="handlePageClick" class="tiptap-container" :class="pageClasses" :style="cssVars"
+                    <div @click.self="handlePageClick" class="tiptap-container" :class="pageClasses" :style="[cssVars, hints]"
                         :spellcheck="spellcheck.settings.enabled ? 'true' : 'false'">
                         <!-- Spazio per la rilegatura: solo un promemoria nell'editor, nel PDF resta bianco -->
                         <div v-if="layout.gutterMm.value" class="binding-band" v-tooltip.desc="bindingTooltip"
@@ -56,6 +59,8 @@ import { useTreePlacement } from '../composables/useTreePlacement'
 import { useBlockInsertion, pasteTreeFromClipboard } from '../composables/useBlockInsertion'
 import { useConvertDictatedMoves } from '../composables/useConvertDictatedMoves'
 import { usePageClick } from '../composables/usePageClick'
+import { installBookSearch, openSearch } from '../composables/useBookSearch'
+import SearchBar from './SearchBar.vue'
 import EditorToolbar from './EditorToolbar.vue'
 import DictatedMovesModal from './DictatedMovesModal.vue'
 import CoverEditor from './cover/CoverEditor.vue'
@@ -77,6 +82,7 @@ const { cssVars } = layout
 const { insertNewChessTreeBlock, handleSplitTreeBlock, handleMergeTreeBlock } = useBlockInsertion(editor)
 useTreePlacement(editor)
 const dictated = useConvertDictatedMoves(editor)
+installBookSearch(editor)
 
 // --- Zoom ---
 const scrollContainer = ref<HTMLElement | null>(null)
@@ -115,6 +121,12 @@ const onPickCoverImage = async (file: File) => {
 }
 
 // --- Foglio ---
+// Segnaposto dei paragrafi vuoti: il testo viene dalle traduzioni, il CSS lo legge da una variabile
+const hints = computed(() => ({
+    '--hint-empty': JSON.stringify(t('editor.typeHere')),
+    '--hint-cell': JSON.stringify(t('editor.typeHereCell')),
+}))
+
 const pageClasses = computed(() => ({
     'show-numbering': store.metadata.showNumbering,
     'is-two-columns': layout.twoColumns.value,
@@ -323,7 +335,7 @@ const { handlePageClick, handleCanvasClick } = usePageClick(editor)
 
 /* Gestione paragrafi vuoti: mostra un segnaposto se il blocco vuoto ha il focus */
 .ProseMirror p.is-empty.is-node-focused::after {
-    content: 'Inizia a digitare qui...';
+    content: var(--hint-empty);
     color: #9ca3af;
     float: left;
     height: 0;
@@ -339,7 +351,7 @@ const { handlePageClick, handleCanvasClick } = usePageClick(editor)
 }
 .ProseMirror td p.is-empty.is-node-focused::after,
 .ProseMirror th p.is-empty.is-node-focused::after {
-    content: 'Scrivi qui...';
+    content: var(--hint-cell);
 }
 
 /* Celle senza bordo: una guida tratteggiata, che nel PDF non c'è */
@@ -375,6 +387,28 @@ const { handlePageClick, handleCanvasClick } = usePageClick(editor)
     font: 600 11px ui-sans-serif, system-ui, sans-serif;
     text-align: center;
     user-select: none;
+}
+
+/* Cerca: testo trovato e occorrenza attuale (decorazioni dell'editor; nel PDF l'involucro si toglie) */
+.ProseMirror .search-match {
+    background-color: #fde68a;
+    border-radius: 2px;
+}
+
+.ProseMirror .search-match-current {
+    background-color: #f59e0b;
+    color: #111827;
+}
+
+/* Nei commenti delle mosse: evidenziazioni CSS del browser, e un riquadro attorno al commento attuale */
+::highlight(search-comment) {
+    background-color: #fde68a;
+}
+
+.ProseMirror .comment-editable-text.search-comment-current {
+    outline: 2px solid #f59e0b;
+    outline-offset: 1px;
+    border-radius: 2px;
 }
 
 .tiptap .diagram-ref.is-broken {

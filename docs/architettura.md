@@ -95,10 +95,24 @@ file associato (anche in automatico, `composables/useFileAutosave.ts`), nel web 
 | `CustomHeading.ts` | Titoli 1-3 (`h2`-`h4`) con `data-toc-level` per indice e numerazione |
 | `Figurines.ts` | Mosse scritte nel testo mostrate con le figurine (decorazioni, il testo resta in lettere) |
 | `Indent.ts`, `FloatAwareHighlight.ts`, `ProtectChessNodes.ts`, `PgnInsertMarker.ts` | Rientri, evidenziazione accanto ai diagrammi a margine, protezione dei blocchi, segnaposto dell'import PGN |
+| `SearchHighlight.ts` | Testo trovato da «Cerca» (decorazioni, tolte anche dall'HTML catturato per il PDF) |
 
 I componenti dei nodi (`ChessDiagramNode.vue`, `ChessTreeBlockView.vue`, `DiagramRefNode.vue`…) disegnano
 nell'editor esattamente l'HTML che finisce nel PDF: le regole di aspetto comuni stanno in
 `assets/styles/book-typography.css`, quelle del solo PDF in `assets/styles/pdf-print.css`.
+
+### Cerca e sostituisci
+
+- `utils/bookSearch.ts` (puro, con test): espressione di ricerca, occorrenze in un documento ProseMirror (paragrafi,
+  titoli, didascalie, celle) e nei commenti delle mosse degli alberi, nell'ordine di lettura; sostituzione nel testo
+  con una sola transazione e nei commenti (HTML con poca formattazione, i riferimenti ai diagrammi non si toccano).
+- `composables/useBookSearch.ts`: stato della barra (`components/SearchBar.vue`), scorciatoie `Ctrl+F`/`Ctrl+H`.
+  La sezione aperta si legge dall'editor e da `chessTreeStore`; le sezioni chiuse dalla cache, trasformando l'HTML
+  con lo schema dell'editor (`createDocument`) e riscrivendolo con `getHTMLFromFragment`, così nodi e formattazione
+  restano intatti. «Sostituisci in tutto il libro» lavora sulla cache, ricarica la sezione aperta e tiene le copie
+  precedenti per «Annulla».
+- I commenti delle mosse si disegnano una volta sola (`v-once`): dopo una sostituzione `chessTreeStore.touchComments()`
+  li fa ridisegnare. Nei commenti il testo trovato si evidenzia con le evidenziazioni CSS del browser (`CSS.highlights`).
 
 ### Piattaforma web e desktop
 

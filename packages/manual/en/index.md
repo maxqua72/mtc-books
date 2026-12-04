@@ -8,6 +8,7 @@ MTC Books is for writing chess books: text, diagrams and annotated games live in
 
 - Organise the book into a **cover**, **chapters** and an automatically generated **contents** page.
 - Write the text with headings, lists, colours, links and indents.
+- **Find and replace** text in the open section or in the whole book.
 - Record games and variations as **moves trees** by moving the pieces on the board.
 - Insert **diagrams** with a caption, numbering and references in the text.
 - Import games from **PGN** files or text.

@@ -8,6 +8,7 @@ MTC Books serve a scrivere libri di scacchi: testo, diagrammi e partite commenta
 
 - Organizzare il libro in **copertina**, **capitoli** e **indice** generato in automatico.
 - Scrivere il testo con titoli, elenchi, colori, link e rientri.
+- **Cercare e sostituire** un testo nella sezione aperta o in tutto il libro.
 - Registrare partite e varianti come **alberi di mosse**, muovendo i pezzi sulla scacchiera.
 - Inserire **diagrammi** con didascalia, numerazione e riferimenti nel testo.
 - Importare partite da file o testo **PGN**.

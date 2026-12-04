@@ -20,7 +20,7 @@
           :class="isVariantContext ? 'comment-inline' : 'comment-block'" @click.stop="activateThisTree(nodes[0].id)">
           <span
             :ref="(el) => { if (el) { commentRefs[nodes[0].id] = el as HTMLElement; applyEditable(el as HTMLElement); refreshRefs(el as HTMLElement) } }"
-            contenteditable="true" class="comment-editable-text" v-once v-html="safeComment(nodes[0].comment)"
+            contenteditable="true" class="comment-editable-text" :data-node-id="nodes[0].id" v-once v-html="safeComment(nodes[0].comment)"
             :data-placeholder="t('moves.commentPlaceholder')" @blur="onCommentBlur(nodes[0].id, $event)"
             @keydown.enter="handleEnter" @paste="handlePaste" @keydown.stop @click="onCommentClick"
             @input="onCommentInput" @copy="onCommentCopy" @cut="onCommentCopy"></span>

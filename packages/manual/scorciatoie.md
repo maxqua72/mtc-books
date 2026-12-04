@@ -15,6 +15,15 @@
 | `Ctrl`+clic | Apre un link o va al diagramma del riferimento |
 | `Tab` / `Maiusc+Tab` | In una tabella: cella successiva / precedente; nell'ultima cella aggiunge una riga |
 
+## Cerca e sostituisci
+
+| Tasti | Azione |
+|---|---|
+| `Ctrl+F` | Apre la ricerca: vedi [Cercare e sostituire](./scrittura#cercare-e-sostituire) |
+| `Ctrl+H` | Apre la ricerca con la sostituzione |
+| `Invio` / `Maiusc+Invio` | Occorrenza successiva / precedente; nel campo **Sostituisci con**, sostituisce |
+| `Esc` | Chiude la ricerca |
+
 ## Mosse
 
 | Tasti | Azione |

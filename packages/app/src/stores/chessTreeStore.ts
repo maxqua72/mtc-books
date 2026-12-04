@@ -78,6 +78,8 @@ export const useChessTreeStore = defineStore('chessTree', {
     boardFlipped: false,   // scacchiera (e diagrammi inseriti) con il Nero in basso
     // Frecce temporanee sopra la scacchiera (es. mossa migliore del motore): non si salvano e non si disegnano a mano
     autoShapes: [] as { orig: string; dest?: string; brush?: string }[],
+    // Cresce quando i commenti cambiano fuori dall'editor del commento (cerca e sostituisci): i blocchi li ridisegnano
+    commentsVersion: 0,
   }),
 
   getters: {
@@ -494,6 +496,11 @@ export const useChessTreeStore = defineStore('chessTree', {
         if (value) tree.asVariation = true
         else delete tree.asVariation
       }
+    },
+
+    /** I commenti sono cambiati dall'esterno: i blocchi di mosse li ridisegnano (il commento si disegna una volta sola) */
+    touchComments() {
+      this.commentsVersion++
     },
 
     updateNodeComment(nodeId: string, comment: string | null) {

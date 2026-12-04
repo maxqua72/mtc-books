@@ -31,6 +31,7 @@ const TEXT = {
     dictated: 'Dopo uno Empoli quattro Empoli 5 2 cavallo Firenze tre il nero gioca cavallo Como sei poi alfiere Bologna 5 e infine a Rocco corto',
     dictatedEnd: 'Rocco corto', caption: 'La posizione finale: matto', exercise: 'Esercizio',
     task1: 'Trova la mossa migliore.', task2: 'Come continua il Bianco?', manualPage: 'Diagrammi', search: 'promozione',
+    find: 'Bianco', replaceWith: 'Nero',
   },
   en: {
     event: 'Paris', black: 'Duke of Brunswick and Count Isouard', passive: 'A passive choice.', solid: 'was more solid.',
@@ -41,6 +42,7 @@ const TEXT = {
     dictated: 'After one echo four echo five two knight foxtrot three Black plays knight charlie six then bishop bravo five and finally castles kingside',
     dictatedEnd: 'castles kingside', caption: 'The final position: mate', exercise: 'Exercise',
     task1: 'Find the best move.', task2: 'How does White continue?', manualPage: 'Diagrams', search: 'promotion',
+    find: 'White', replaceWith: 'Black',
   },
 }[LANG]
 // Testo da cercare alla lettera dentro un'espressione regolare
@@ -254,6 +256,22 @@ try {
     await shot('editor-scacchiera', right())
     await button(T('common.cancel')).click()
     await resize(900)
+  })
+
+  // Barra «Cerca e sostituisci» con la riga di sostituzione, sopra il testo del capitolo
+  await step('cerca', async () => {
+    await page.locator('.ProseMirror').first().click({ position: { x: 5, y: 5 } })
+    await page.keyboard.press('Control+h')
+    const bar = page.getByRole('search')
+    await bar.locator('input[type=search]').fill(TEXT.find)
+    await bar.locator('input[type=text]').fill(TEXT.replaceWith)
+    await bar.locator('input[type=search]').press('Enter')
+    await settle()
+    await page.mouse.move(5, 5)
+    const frame = await page.locator('.th-frame').boundingBox()
+    await clip('cerca', { x: frame.x, y: frame.y, width: frame.width, height: 420 })
+    await bar.locator('input[type=search]').press('Escape')
+    await settle()
   })
 
   await step('proprieta', async () => {

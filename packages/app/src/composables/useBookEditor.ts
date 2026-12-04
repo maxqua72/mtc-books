@@ -21,6 +21,7 @@ import { Figurines } from '../extensions/Figurines'
 import { FloatAwareHighlight } from '../extensions/FloatAwareHighlight'
 import { bookTableExtensions } from '../extensions/BookTable'
 import { CellDiagram } from '../extensions/CellDiagram'
+import { SearchHighlight } from '../extensions/SearchHighlight'
 import { isTreeClipMarker } from '../utils/treeClipboard'
 import { treeIdsInDoc } from '../utils/editorDoc'
 import { pasteTreeFromClipboard } from './useBlockInsertion'
@@ -83,6 +84,7 @@ export function useBookEditor() {
       FloatAwareHighlight,
       ...bookTableExtensions,
       CellDiagram,
+      SearchHighlight,
     ],
     editorProps: {
       attributes: {

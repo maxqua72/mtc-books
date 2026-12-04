@@ -49,7 +49,7 @@
 
       <!-- Altrimenti avvia il ciclo ricorsivo di notazione -->
       <template v-else>
-        <ChessMoveRenderer :key="currentTree.rootNodes[0].id" :nodes="currentTree.rootNodes"
+        <ChessMoveRenderer :key="`${currentTree.rootNodes[0].id}:${treeStore.commentsVersion}`" :nodes="currentTree.rootNodes"
           :tree-id="props.node.attrs.treeId" :is-variant-context="variantContext" :open-ids="openIds" />
         <span v-if="closers" class="tree-closers">{{ closers }}</span>
       </template>

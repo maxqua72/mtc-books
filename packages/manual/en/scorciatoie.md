@@ -15,6 +15,15 @@
 | `Ctrl`+click | Opens a link or goes to the referenced diagram |
 | `Tab` / `Shift+Tab` | In a table: next / previous cell; in the last cell adds a row |
 
+## Find and replace
+
+| Keys | Action |
+|---|---|
+| `Ctrl+F` | Opens the search: see [Find and replace](./scrittura#find-and-replace) |
+| `Ctrl+H` | Opens the search with replace |
+| `Enter` / `Shift+Enter` | Next / previous occurrence; in the **Replace with** field, replaces |
+| `Esc` | Closes the search |
+
 ## Moves
 
 | Keys | Action |

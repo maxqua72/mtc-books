@@ -68,6 +68,34 @@ Le parole da dettare dipendono dalla [lingua del libro](./struttura-libro#lingua
 
 Se non ci sono mosse dettate, compare l'avviso «Nessuna mossa dettata trovata». I diagrammi e i blocchi di mosse non vengono toccati. Tutte le sostituzioni si annullano insieme con un solo `Ctrl+Z`.
 
+## Cercare e sostituire
+
+Apri la barra di ricerca con `Ctrl+F`, oppure con **Cerca e sostituisci**, la lente a destra nella barra degli strumenti. Con `Ctrl+H` si apre anche la riga per sostituire. Se hai selezionato una parola, diventa il testo cercato.
+
+![La barra Cerca e sostituisci sopra il foglio](/screenshots/cerca.png)
+
+1. Scrivi il testo da cercare: le occorrenze si colorano nel foglio e la barra dice quante sono, per esempio «2 di 7».
+2. Passa alla successiva con `Invio` o con la freccia in giù, alla precedente con `Maiusc+Invio` o con la freccia in su.
+3. `Esc` o la **✕** chiudono la barra e tolgono i colori.
+
+Le opzioni accanto al testo cercato:
+
+- **Aa** (**Maiuscole/minuscole**): «Torre» non trova «torre».
+- **ab** (**Parola intera**): «re» non trova «torre» né «arrocco».
+- **Sezione aperta** o **Tutto il libro**: dove cercare. Con **Tutto il libro** sotto la barra compare l'elenco dei risultati, sezione per sezione, con un pezzo del testo attorno; un clic apre la sezione e porta al testo trovato.
+
+Si cerca nel testo, nei titoli, nelle didascalie dei diagrammi, nelle celle delle tabelle e nei commenti delle mosse: nell'elenco questi ultimi hanno la scritta «COMMENTO», nel foglio il commento trovato ha un riquadro. Non si cerca nella notazione delle mosse, nella copertina, nell'indice e nelle sezioni generate.
+
+### Sostituire
+
+Apri la riga di sostituzione con `Ctrl+H`, oppure con la freccia a sinistra della barra, e scrivi il testo nuovo in **Sostituisci con**. Lasciandolo vuoto, il testo trovato si cancella.
+
+- **Sostituisci** cambia l'occorrenza attuale e passa alla successiva; anche `Invio` nel campo **Sostituisci con**.
+- **Sostituisci tutto** cambia tutte le occorrenze della sezione aperta. `Ctrl+Z` annulla in un colpo solo le sostituzioni nel testo; l'avviso in basso con **Annulla** rimette per qualche secondo anche i commenti delle mosse.
+- Con **Tutto il libro** il pulsante diventa **Sostituisci in tutto il libro**: l'app chiede conferma dicendo quante occorrenze cambiano e in quante sezioni. Per qualche secondo l'avviso in basso offre **Annulla**, che rimette tutto com'era. Dopo questa sostituzione `Ctrl+Z` non torna alle modifiche fatte prima.
+
+Il testo nuovo prende la formattazione del primo carattere sostituito. In sola lettura si può cercare ma non sostituire.
+
 ## Link
 
 1. Seleziona il testo e clicca **Link** (`Ctrl+K`).

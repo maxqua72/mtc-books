@@ -197,6 +197,11 @@
 
         <!-- Destra: pulsante «altro» (solo se qualcosa non entra) e zoom -->
         <div class="flex items-center gap-1 ml-auto shrink-0 h-7">
+            <!-- Cerca: anche in sola lettura -->
+            <button @mousedown.prevent @click="emit('openSearch')" data-tour="search" :class="[btn, search.open ? on : off]"
+                v-tooltip="t('search.open')" :aria-label="t('search.open')">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
             <button v-if="!locked && hasOverflow" @mousedown.prevent @click="expanded = !expanded" data-tour="more-tools"
                 :class="[btn, expanded ? on : off]" v-tooltip="expanded ? t('toolbar.less') : t('toolbar.more')"
                 :aria-expanded="expanded">
@@ -205,7 +210,7 @@
 
             <div class="flex items-center gap-1 border-l border-neutral-200 pl-2">
                 <span class="text-xs text-neutral-500 font-medium select-none flex items-center gap-1">
-                    <i class="fa-solid fa-magnifying-glass text-[10px]"></i> {{ t('toolbar.zoom') }}
+                    <i class="fa-solid fa-magnifying-glass-plus text-[10px]"></i> {{ t('toolbar.zoom') }}
                 </span>
                 <select :value="zoom" @change="e => emit('update:zoom', (e.target as HTMLSelectElement).value)"
                     class="text-xs bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-medium py-1 px-2 rounded border border-neutral-300 focus:outline-none cursor-pointer">
@@ -233,6 +238,7 @@ import { TOC_LEVELS } from '../extensions/CustomHeading'
 import { canSplitAt, findMergeableChild } from '../utils/treeOps'
 import { insertDiagramRefInComment } from '../utils/diagramRefs'
 import { treeIdsInDoc } from '../utils/editorDoc'
+import { search } from '../composables/useBookSearch'
 import { t, type UiKey } from '../i18n'
 
 const props = defineProps<{
@@ -247,6 +253,7 @@ const emit = defineEmits<{
     (e: 'update:zoom', zoom: string): void
     (e: 'mergeTreeBlock'): void
     (e: 'convertDictatedMoves'): void
+    (e: 'openSearch'): void
 }>()
 
 const treeStore = useChessTreeStore()
