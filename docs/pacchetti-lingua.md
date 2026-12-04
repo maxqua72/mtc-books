@@ -85,7 +85,7 @@ anche come lingua del libro; un libro in una lingua di cui non si ha il pacchett
 
 Le lingue scaricabili nascono nella cartella `languages/` del repository (`<codice>.json` più `index.json`,
 che si rigenera con `pnpm languages:index`). `pnpm test` (`app/tests/languagePacks.test.ts`) controlla che
-ogni pacchetto sia valido e completo, senza chiavi sconosciute, con gli stessi segnaposto dell'inglese, e che
+ogni pacchetto sia valido, senza chiavi sconosciute, con gli stessi segnaposto dell'inglese, e che
 l'indice sia aggiornato.
 
 Il workflow **Pacchetti lingua** (`.github/workflows/languages.yml`), al push su `main` che tocca `languages/`,
@@ -100,6 +100,37 @@ inglese, e l'elenco mostra quanti sono (`missing` in `index.json`).
 
 Le parole delle mosse dettate (`utils/dictatedMoves.ts`) esistono solo in italiano e in inglese: con un libro in
 un'altra lingua si usano quelle inglesi.
+
+## Procedure
+
+### Correggere o completare una traduzione
+
+1. Modificare i testi in `languages/<codice>.json`, lasciando invariati chiavi e segnaposto `{…}`.
+2. Aumentare `meta.version` di 1: chi ha già scaricato la lingua vede **Aggiorna** in Impostazioni.
+3. `pnpm languages:index` per rigenerare `languages/index.json` (versione e testi mancanti).
+4. `pnpm test`: `app/tests/languagePacks.test.ts` fallisce per pacchetti non validi, chiavi sconosciute,
+   segnaposto diversi dall'inglese o indice non aggiornato.
+5. Commit e push su `main`.
+6. Controllare in GitHub **Actions → Pacchetti lingua**: al termine i file sono in `mtc-books-releases/languages/`.
+
+Non serve un rilascio dell'app.
+
+### Aggiungere una lingua
+
+1. Partire dal modello (**Impostazioni → Lingua → Modello per tradurre**) o da un pacchetto esistente.
+2. Salvarlo come `languages/<codice>.json` con `meta.code` uguale al nome del file, `meta.name` nella lingua stessa,
+   `meta.version` 1. Il codice è `xx` o `xx-YY` (per esempio `pt-BR`).
+3. Proseguire dal punto 3 della procedura precedente.
+
+### Testi nuovi dell'interfaccia
+
+Un testo nuovo si aggiunge in `it.ts` ed `en.ts` (vedi sopra); i pacchetti non vanno aggiornati nello stesso momento.
+Finché un pacchetto non lo traduce, quel testo resta in inglese: `pnpm test` lo segnala (riga `# testi da tradurre: …`)
+senza fallire, e nell'app l'elenco delle lingue mostra quanti testi sono ancora in inglese. Le traduzioni si
+recuperano quando conviene, con la procedura «Correggere o completare una traduzione».
+
+Una chiave rinominata o tolta, invece, rende «sconosciuta» quella vecchia nei pacchetti e `pnpm test` fallisce:
+va rinominata o tolta anche in `languages/`.
 
 ## Non ancora fatto
 

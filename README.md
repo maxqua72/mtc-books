@@ -128,6 +128,17 @@ L'icona di finestra, installer e file `.mtcbook` viene da questi file. Il comand
 
 L'app installata e `start` condividono i dati in `%APPDATA%\MTC Books`.
 
+## Pacchetti lingua
+
+Le lingue che gli utenti scaricano (tedesco, spagnolo, francese, russo, cinese, giapponese) sono nella cartella
+`languages/`. Per correggere o completare una traduzione, senza rilasciare l'app:
+
+1. modifica il file della lingua (`languages/<codice>.json`) e aumenta `meta.version` di 1;
+2. `pnpm languages:index`, poi `pnpm test`;
+3. commit e push su `main`: il workflow **Pacchetti lingua** (Actions) la pubblica in `mtc-books-releases`.
+
+Dettagli, lingue nuove e testi nuovi dell'interfaccia: [docs/pacchetti-lingua.md](docs/pacchetti-lingua.md#procedure).
+
 ## Rilascio di una versione
 
 Web app e app desktop si rilasciano insieme, con lo stesso numero di versione e dallo stesso commit. Dal terminale di VS Code, sul ramo `main` senza modifiche in sospeso:

@@ -1,5 +1,5 @@
-// Test dei pacchetti lingua pubblicati (cartella languages/ della radice): validi, completi, senza chiavi sconosciute,
-// con gli stessi segnaposto dell'inglese, e con l'indice aggiornato
+// Test dei pacchetti lingua pubblicati (cartella languages/ della radice): validi, senza chiavi sconosciute,
+// con gli stessi segnaposto dell'inglese, e con l'indice aggiornato. I testi non ancora tradotti si segnalano soltanto
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -30,12 +30,14 @@ test('i pacchetti esistono', () => {
 for (const file of files) {
   const pack = JSON.parse(readFileSync(path.join(dir, file), 'utf8'))
 
-  test(`${file}: valido e completo`, () => {
+  // I testi mancanti non fanno fallire il test: nell'app restano in inglese e l'elenco delle lingue dice quanti sono.
+  // Così un testo nuovo dell'interfaccia non obbliga a tradurlo subito in tutti i pacchetti (vedi docs/pacchetti-lingua.md)
+  test(`${file}: valido`, (t) => {
     assert.equal(`${pack.meta.code}.json`, file)
     const result = validatePack(pack, IT)
     assert.deepEqual(result.errors, [])
     assert.ok(result.catalog)
-    assert.equal(result.missing, 0, `${result.missing} testi mancanti`)
+    if (result.missing) t.diagnostic(`testi da tradurre: ${result.missing} (restano in inglese)`)
   })
 
   test(`${file}: nessuna chiave sconosciuta, stessi segnaposto dell'inglese`, () => {
