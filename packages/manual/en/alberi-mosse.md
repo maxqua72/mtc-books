@@ -18,7 +18,7 @@ Click a move in the block to activate the tree, then move on the board. If anoth
 
 ## Comments
 
-Select a move and start typing: the text goes into its comment, added at the end of what is already there. To correct a comment already written, including one from an imported PGN, click directly in its text and edit it; the change is recorded when you click elsewhere. With the cursor in the comment you can insert [references to diagrams](./diagrammi#references-in-the-text). Whatever you paste arrives as plain text.
+Select a move and start typing: the text goes into its comment, added at the end of what is already there. To correct a comment already written, including one from an imported PGN, click directly in its text and edit it; the change is recorded when you click elsewhere. With the cursor in the comment you can insert [references to diagrams, chapters and sections](./riferimenti). Whatever you paste arrives as plain text.
 
 ## Symbols
 

@@ -21,7 +21,7 @@ const MAX_DEPTH = 2000
 // ---------------------------------------------------------------------------
 const COMMENT_CONFIG = {
   ALLOWED_TAGS: ['b', 'strong', 'i', 'em', 'u', 'sub', 'sup', 'br', 'span'],
-  ALLOWED_ATTR: ['data-type', 'data-target-id', 'class', 'contenteditable'],
+  ALLOWED_ATTR: ['data-type', 'data-target-id', 'data-format', 'class', 'contenteditable'],
   ALLOW_DATA_ATTR: false,
 }
 const DIAGRAM_REF_ID = /^[\w-]{1,80}$/
@@ -32,13 +32,17 @@ export const sanitizeCommentHtml = (html: unknown): string => {
 
   fragment.querySelectorAll('span').forEach(span => {
     const id = span.getAttribute('data-target-id') ?? ''
-    if (span.getAttribute('data-type') === 'diagram-ref' && DIAGRAM_REF_ID.test(id)) {
-      // Forma canonica: solo questi attributi, contenuto = solo testo (l'etichetta si riallinea dal renderer)
+    const type = span.getAttribute('data-type') ?? ''
+    if ((type === 'diagram-ref' || type === 'section-ref') && DIAGRAM_REF_ID.test(id)) {
+      // Forma canonica: solo questi attributi e in quest'ordine (sectionScan cerca data-type prima di data-target-id);
+      // contenuto = solo testo (l'etichetta si riallinea dal renderer)
+      const full = type === 'section-ref' && span.getAttribute('data-format') === 'full'
       for (const attr of Array.from(span.attributes)) span.removeAttribute(attr.name)
-      span.setAttribute('class', 'diagram-ref')
-      span.setAttribute('data-type', 'diagram-ref')
+      span.setAttribute('class', type)
+      span.setAttribute('data-type', type)
       span.setAttribute('data-target-id', id)
       span.setAttribute('contenteditable', 'false')
+      if (full) span.setAttribute('data-format', 'full')
       span.textContent = span.textContent ?? ''
     } else {
       span.replaceWith(...Array.from(span.childNodes))

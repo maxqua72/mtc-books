@@ -179,17 +179,58 @@
                     <i class="fa-solid fa-microphone-lines"></i>
                 </button>
 
-                <ToolbarMenu
-                    :title="bookStore.diagramList.length ? t('toolbar.insertRef') : t('toolbar.noDiagrams')"
-                    :disabled="bookStore.diagramList.length === 0" panel-class="w-72 max-h-72 overflow-y-auto">
-                    <template #button><i class="fa-solid fa-chess-board"></i></template>
+                <!-- Inserisci riferimento: a un diagramma, a un capitolo o paragrafo, oppure «Soluzione di…» un esercizio.
+                     Tutti i pulsanti hanno @mousedown.prevent: il cursore resta nel testo o nel commento -->
+                <ToolbarMenu data-tour="insert-ref"
+                    :title="hasRefTargets ? t('toolbar.insertRef') : t('toolbar.noRefTargets')"
+                    :disabled="!hasRefTargets" panel-class="w-96">
+                    <template #button><i class="fa-solid fa-hashtag"></i></template>
                     <template #default="{ close }">
-                        <button v-for="d in bookStore.diagramList" :key="d.id" role="menuitem" @mousedown.prevent
-                            @click="insertRef(d); close()"
-                            class="w-full text-left px-3 py-1.5 text-xs hover:bg-neutral-100 flex gap-2 items-baseline">
-                            <span class="font-bold tabular-nums text-neutral-900 shrink-0">{{ d.label }}</span>
-                            <span class="text-neutral-500 truncate">{{ d.caption || t('toolbar.noCaption') }}</span>
-                        </button>
+                        <div class="flex gap-1 px-2 pb-1 border-b border-neutral-100" role="group" :aria-label="t('ref.kinds')">
+                            <button v-for="k in REF_KINDS" :key="k.id" type="button" @mousedown.prevent @click="refKind = k.id"
+                                :aria-pressed="refKind === k.id"
+                                class="px-2 py-1 rounded text-xs font-medium transition whitespace-nowrap"
+                                :class="refKind === k.id ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'">
+                                {{ t(k.label) }}
+                            </button>
+                        </div>
+
+                        <div v-if="refKind === 'heading'" class="flex gap-1 px-2 py-1 border-b border-neutral-100 text-[11px]"
+                            role="group" :aria-label="t('ref.format')">
+                            <button v-for="f in REF_FORMATS" :key="f.id" type="button" @mousedown.prevent @click="refFormat = f.id"
+                                :aria-pressed="refFormat === f.id" class="px-2 py-0.5 rounded border transition"
+                                :class="refFormat === f.id ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'">
+                                {{ t(f.label) }}
+                            </button>
+                        </div>
+                        <p v-if="refKind === 'solution'" class="px-3 py-1.5 text-[11px] text-neutral-500 leading-snug border-b border-neutral-100">
+                            {{ t('ref.solutionHint') }}
+                        </p>
+
+                        <div class="max-h-72 overflow-y-auto py-1">
+                            <template v-if="refKind === 'heading'">
+                                <button v-for="h in bookStore.headingList" :key="h.id" role="menuitem" @mousedown.prevent
+                                    @click="insertHeadingRef(h.id); close()"
+                                    class="w-full text-left py-1.5 pr-3 text-xs hover:bg-neutral-100 flex gap-2 items-baseline"
+                                    :style="{ paddingLeft: `${0.75 + (Number(h.level) - 1) * 0.75}rem` }">
+                                    <span v-if="h.number" class="font-bold tabular-nums text-neutral-900 shrink-0">{{ h.number }}</span>
+                                    <span class="truncate" :class="h.level === '1' ? 'text-neutral-900 font-medium' : 'text-neutral-600'">{{ h.title }}</span>
+                                </button>
+                                <p v-if="!bookStore.headingList.length" class="px-3 py-1.5 text-xs text-neutral-500">{{ t('toolbar.noHeadings') }}</p>
+                            </template>
+                            <template v-else>
+                                <button v-for="d in bookStore.diagramList" :key="d.id" role="menuitem" @mousedown.prevent
+                                    @click="refKind === 'solution' ? insertSolution(d.id) : insertRef(d); close()"
+                                    class="w-full text-left px-3 py-1.5 text-xs hover:bg-neutral-100 flex gap-2 items-baseline">
+                                    <span class="font-bold tabular-nums text-neutral-900 shrink-0">{{ d.label }}</span>
+                                    <span class="text-neutral-500 truncate">{{ d.caption || t('toolbar.noCaption') }}</span>
+                                    <i v-if="refKind === 'solution' && bookStore.solutionPlaces.has(d.id)"
+                                        class="fa-solid fa-check text-[10px] text-neutral-400 ml-auto shrink-0"
+                                        :title="t('ref.hasSolution')"></i>
+                                </button>
+                                <p v-if="!bookStore.diagramList.length" class="px-3 py-1.5 text-xs text-neutral-500">{{ t('toolbar.noDiagrams') }}</p>
+                            </template>
+                        </div>
                     </template>
                 </ToolbarMenu>
             </div>
@@ -236,7 +277,9 @@ import TableMenu from './toolbar/TableMenu.vue'
 import { vTooltip } from '../directives/tooltip'
 import { TOC_LEVELS } from '../extensions/CustomHeading'
 import { canSplitAt, findMergeableChild } from '../utils/treeOps'
-import { insertDiagramRefInComment } from '../utils/diagramRefs'
+import { insertDiagramRefInComment, insertSectionRefInComment } from '../utils/diagramRefs'
+import { sectionRefLabel } from '../extensions/SectionRef'
+import type { SectionRefFormat } from '../utils/headingNumbering'
 import { treeIdsInDoc } from '../utils/editorDoc'
 import { search } from '../composables/useBookSearch'
 import { t, type UiKey } from '../i18n'
@@ -377,10 +420,33 @@ const removeLink = (close: () => void) => {
 // ---------------------------------------------------------------------------
 // Riferimenti a diagrammi, divisione blocco
 // ---------------------------------------------------------------------------
+const REF_KINDS = [
+    { id: 'diagram', label: 'ref.kind.diagram' },
+    { id: 'heading', label: 'ref.kind.heading' },
+    { id: 'solution', label: 'ref.kind.solution' },
+] as const
+const REF_FORMATS = [
+    { id: 'number', label: 'ref.format.number' },
+    { id: 'full', label: 'ref.format.full' },
+] as const
+const refKind = ref<(typeof REF_KINDS)[number]['id']>('diagram')
+const refFormat = ref<SectionRefFormat>('number')
+const hasRefTargets = computed(() => bookStore.diagramList.length > 0 || bookStore.headingList.length > 0)
+
 const insertRef = (d: { id: string; label: string }) => {
     // Se il cursore è in un commento di mossa, il riferimento va lì; altrimenti nel testo
     if (insertDiagramRefInComment(d.id, d.label)) return
     props.editor.chain().focus().insertDiagramRef(d.id).run()
+}
+
+const insertHeadingRef = (id: string) => {
+    if (insertSectionRefInComment(id, refFormat.value, sectionRefLabel(id, refFormat.value))) return
+    props.editor.chain().focus().insertSectionRef(id, refFormat.value).run()
+}
+
+// «Soluzione di…» va sempre nel testo: è l'inizio della soluzione, non un commento a una mossa
+const insertSolution = (diagramId: string) => {
+    props.editor.chain().focus().insertSolutionRef(diagramId).run()
 }
 
 // Abilitato se dopo la mossa attiva (anche in una variante) c'è ancora qualcosa da stampare

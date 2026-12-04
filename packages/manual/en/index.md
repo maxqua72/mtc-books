@@ -11,6 +11,7 @@ MTC Books is for writing chess books: text, diagrams and annotated games live in
 - **Find and replace** text in the open section or in the whole book.
 - Record games and variations as **moves trees** by moving the pieces on the board.
 - Insert **diagrams** with a caption, numbering and references in the text.
+- Cite **chapters and sections** and link **exercises** to their solutions.
 - Import games from **PGN** files or text.
 - Analyse positions with a **UCI engine** such as Stockfish (desktop app only).
 - Export a chapter or the whole book to **PDF** (desktop app only).

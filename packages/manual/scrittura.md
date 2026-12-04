@@ -105,7 +105,7 @@ Senza selezione, come testo viene inserito l'indirizzo. Per togliere un link usa
 
 ## Blocchi scacchistici
 
-Nella stessa barra trovi i comandi per [alberi di mosse](./alberi-mosse) e riferimenti ai [diagrammi](./diagrammi#riferimenti-nel-testo).
+Nella stessa barra trovi i comandi per [alberi di mosse](./alberi-mosse) e [riferimenti](./riferimenti) a diagrammi, capitoli e paragrafi.
 
 ## Zoom
 

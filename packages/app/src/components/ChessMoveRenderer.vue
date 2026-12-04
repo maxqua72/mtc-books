@@ -61,7 +61,7 @@ import { computed, reactive, watch } from 'vue'
 import { sanitizeCommentHtml } from '../utils/sanitize'
 import { nagsToText } from '../utils/nags'
 import { refreshDiagramRefs } from '../utils/diagramRefs'
-import { requestGoToDiagram } from '../composables/useGoToDiagram'
+import { requestGoToDiagram, requestGoToHeading } from '../composables/useGoToDiagram'
 import { FIGURINES, findPieceLetters } from '../utils/figurines'
 import { applyFigurines, plainFigurineHtml, selectionPlainText } from '../utils/figurines'
 import { t } from '../i18n'
@@ -97,7 +97,7 @@ watch(locked, () => Object.values(commentRefs).forEach(applyEditable))
 
 // Numero e stato dei riferimenti nei commenti: il commento ha v-once, quindi si riallinea a mano
 const refreshRefs = (el: HTMLElement) => {
-  refreshDiagramRefs(el, bookStore.diagramLabels)
+  refreshDiagramRefs(el, bookStore.diagramLabels, bookStore.headingLabels)
   applyFigurines(el)
 }
 
@@ -119,17 +119,19 @@ const onCommentCopy = (e: ClipboardEvent) => {
 }
 
 
-watch(() => bookStore.diagramLabels, () => Object.values(commentRefs).forEach(refreshRefs), { flush: 'post' })
+watch([() => bookStore.diagramLabels, () => bookStore.headingLabels],
+  () => Object.values(commentRefs).forEach(refreshRefs), { flush: 'post' })
 
-// Ctrl/Cmd+clic su un riferimento: vai al diagramma
+// Ctrl/Cmd+clic su un riferimento: vai al diagramma o al titolo
 const onCommentClick = (event: MouseEvent) => {
   if (!event.ctrlKey && !event.metaKey) return
-  const ref = (event.target as HTMLElement).closest<HTMLElement>('span[data-type="diagram-ref"]')
+  const ref = (event.target as HTMLElement).closest<HTMLElement>('span[data-type="diagram-ref"], span[data-type="section-ref"]')
   const id = ref?.getAttribute('data-target-id')
   if (!id) return
   event.preventDefault()
   event.stopPropagation()
-  requestGoToDiagram(id)
+  if (ref?.getAttribute('data-type') === 'section-ref') requestGoToHeading(id)
+  else requestGoToDiagram(id)
 }
 
 

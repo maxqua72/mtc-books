@@ -24,9 +24,11 @@ Il file è stato modificato da un altro programma. Usa **Salva Lavoro** e scegli
 
 Il browser non riesce più a conservare la copia automatica. Usa subito **Salva Lavoro** per scaricare il file.
 
-## Un riferimento a un diagramma mostra «?»
+## Un riferimento mostra «?»
 
-Il diagramma collegato è stato eliminato, oppure nel suo **Stile del diagramma** (o nelle opzioni del capitolo) **Numerato** è su **No**. Rimetti **Numerato** su **Sì**, oppure cancella il riferimento o inseriscine uno nuovo.
+Riferimento a un diagramma: il diagramma è stato eliminato, oppure nel suo **Stile del diagramma** (o nelle opzioni del capitolo) **Numerato** è su **No**. Rimetti **Numerato** su **Sì**, oppure cancella il riferimento o inseriscine uno nuovo.
+
+Riferimento a un capitolo o paragrafo: il titolo è stato eliminato o è diventato testo normale. Rimetti il titolo con `Ctrl+Z`, oppure cancella il riferimento e inseriscine uno nuovo. Vedi [Riferimenti ed esercizi](./riferimenti).
 
 ## I testi del libro («Capitolo», «Indice Generale», la legenda dei simboli) sono nella lingua sbagliata
 

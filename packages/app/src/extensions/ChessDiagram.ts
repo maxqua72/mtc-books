@@ -1,6 +1,5 @@
 // Nodo Tiptap del diagramma: attributi salvati nell'HTML, didascalia come contenuto, id univoci per i riferimenti
 import { Node, mergeAttributes } from '@tiptap/core'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'
 import { fenToBoardString } from '../utils/chessFormatter'
 import { isValidFen } from '../utils/sanitize'
@@ -10,6 +9,7 @@ import { newUuid } from '../utils/ids'
 import ChessDiagramNode from '../components/ChessDiagramNode.vue'
 import { cleanDiagramStyle, isEmptyStyle, parseStyleAttr } from '../utils/diagramStyle'
 import { useChessBookStore } from '../stores/chessBookStore'
+import { parseIdAttr, uniqueIdPlugin } from './uniqueIds'
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
@@ -33,10 +33,7 @@ export const ChessDiagram = Node.create({
       id: {
         default: null,
         // Un id non valido diventa null e il plugin ne genera uno nuovo
-        parseHTML: element => {
-          const value = element.getAttribute('data-id')
-          return value && /^[\w-]{1,80}$/.test(value) ? value : null
-        },
+        parseHTML: element => parseIdAttr(element.getAttribute('data-id')),
         renderHTML: attributes => (attributes.id ? { 'data-id': attributes.id } : {}),
       },
       fen: {
@@ -165,39 +162,14 @@ export const ChessDiagram = Node.create({
     }
   },
 
-  // Assegna un ID ai diagrammi che non ce l'hanno (nuovi o di libri precedenti)
-  // e rigenera quello dei duplicati (copia/incolla). Tagliare e incollare conserva l'ID.
+  // Id univoci: vedi uniqueIdPlugin (nuovi, duplicati da copia e incolla; tagliare e incollare li conserva)
   addProseMirrorPlugins() {
     return [
-      new Plugin({
-        key: new PluginKey('chessDiagramUniqueId'),
-        appendTransaction: (transactions, _oldState, newState) => {
-          if (!transactions.some(tr => tr.docChanged)) return null
-
-          // Il confronto con gli altri capitoli serve solo quando arriva contenuto da fuori
-          const incoming = transactions.some(tr => ['paste', 'drop'].includes(tr.getMeta('uiEvent')))
-          let elsewhere: Set<string> | null = null
-          const usedElsewhere = (id: string) =>
-            incoming && (elsewhere ??= useChessBookStore().diagramIdsOutsideActive()).has(id)
-
-          const seen = new Set<string>()
-          const tr = newState.tr
-          let modified = false
-
-          newState.doc.descendants((node, pos) => {
-            if (node.type.name !== this.name) return
-            const id = node.attrs.id as string | null
-            if (!id || seen.has(id) || usedElsewhere(id)) {
-              tr.setNodeMarkup(pos, undefined, { ...node.attrs, id: generateDiagramId() })
-              modified = true
-            } else {
-              seen.add(id)
-            }
-          })
-
-          // L'assegnazione degli ID non deve finire nella cronologia di annulla/ripristina
-          return modified ? tr.setMeta('addToHistory', false) : null
-        },
+      uniqueIdPlugin({
+        key: 'chessDiagramUniqueId',
+        nodeName: this.name,
+        generate: generateDiagramId,
+        idsElsewhere: () => useChessBookStore().diagramIdsOutsideActive(),
       }),
     ]
   },

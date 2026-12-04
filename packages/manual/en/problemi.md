@@ -24,9 +24,11 @@ The file was changed by another program. Use **Save Work** and choose whether to
 
 The browser can no longer keep the automatic copy. Use **Save Work** straight away to download the file.
 
-## A reference to a diagram shows «?»
+## A reference shows «?»
 
-The linked diagram was deleted, or in its **Diagram style** (or in the chapter options) **Numbered** is set to **No**. Set **Numbered** back to **Yes**, or delete the reference or insert a new one.
+Reference to a diagram: the diagram was deleted, or in its **Diagram style** (or in the chapter options) **Numbered** is set to **No**. Set **Numbered** back to **Yes**, or delete the reference or insert a new one.
+
+Reference to a chapter or section: the heading was deleted or turned into normal text. Bring the heading back with `Ctrl+Z`, or delete the reference and insert a new one. See [References and exercises](./riferimenti).
 
 ## The book's texts («Chapter», «Contents», the key to symbols) are in the wrong language
 

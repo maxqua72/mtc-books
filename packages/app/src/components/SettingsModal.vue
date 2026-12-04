@@ -1,15 +1,28 @@
-<!-- Finestra Impostazioni: lingua dell'interfaccia e pacchetti lingua, tema, controllo ortografico, tour di benvenuto -->
+<!-- Finestra Impostazioni, a schede: lingua dell'interfaccia, pacchetti lingua e controllo ortografico; tema; tour di benvenuto.
+     Con le schede la finestra resta bassa; intestazione, schede e piede restano fermi e scorre solo il contenuto,
+     così nulla viene tagliato quando la finestra del programma è piccola -->
 <template>
-  <BaseModal :is-open="isOpen" width-class="max-w-lg" labelledby="settings-title" @close="emit('close')">
+  <BaseModal :is-open="isOpen" width-class="max-w-lg" panel-class="max-h-[92vh]" labelledby="settings-title" @close="emit('close')">
 
-        <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
+        <div class="flex items-center justify-between px-6 pt-4 pb-2 shrink-0">
           <h3 id="settings-title" class="text-lg font-semibold text-neutral-900">{{ t('settings.title') }}</h3>
           <button @click="emit('close')" :aria-label="t('common.close')"
             class="text-neutral-400 hover:text-neutral-700 transition p-1 rounded-md hover:bg-neutral-100">✕</button>
         </div>
 
+        <div role="tablist" :aria-label="t('settings.tabs')" class="flex gap-1 px-6 shrink-0 border-b border-neutral-200">
+          <button v-for="tb in TABS" :key="tb.id" type="button" role="tab" :id="`settings-tab-${tb.id}`"
+            :aria-selected="tab === tb.id" :aria-controls="`settings-panel-${tb.id}`" @click="tab = tb.id"
+            class="px-3 py-1.5 text-sm font-medium -mb-px border-b-2 transition"
+            :class="tab === tb.id ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'">
+            {{ t(tb.label) }}
+          </button>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto">
+        <div v-show="tab === 'language'" id="settings-panel-language" role="tabpanel" aria-labelledby="settings-tab-language">
         <!-- Lingua dell'interfaccia; i pacchetti lingua aggiungono altre lingue oltre a italiano e inglese -->
-        <section class="border-b border-neutral-200 px-6 py-4 space-y-2" aria-labelledby="language-title">
+        <section class="px-6 py-4 space-y-2" aria-labelledby="language-title">
           <div class="flex items-center justify-between gap-3">
             <h4 id="language-title" class="text-sm font-semibold text-neutral-900">{{ t('settings.language') }}</h4>
             <select :value="uiLanguage" :aria-label="t('settings.language')"
@@ -40,33 +53,7 @@
           </ul>
           <p v-if="packMessage" class="text-[11px] text-neutral-700 font-medium" aria-live="polite">{{ packMessage }}</p>
         </section>
-
-        <div class="px-6 py-5 grid grid-cols-2 gap-3">
-          <label v-for="th in THEMES" :key="th.id"
-            class="block rounded-lg border-2 p-3 cursor-pointer transition"
-            :class="store.theme === th.id ? 'border-neutral-900' : 'border-neutral-200 hover:border-neutral-400'">
-            <div class="flex items-center gap-2 text-sm font-semibold text-neutral-900">
-              <input type="radio" name="app-theme" :value="th.id" :checked="store.theme === th.id"
-                @change="store.setTheme(th.id)" />
-              {{ t(th.title) }}
-            </div>
-            <p class="text-xs text-neutral-500 mt-1 mb-2">{{ t(th.description) }}</p>
-
-            <!-- Anteprima: ogni riquadro porta il proprio data-theme, quindi mostra i colori di quel tema -->
-            <div class="pv" :data-theme="th.id" aria-hidden="true">
-              <div class="pv-header"></div>
-              <div class="pv-body">
-                <div class="pv-left"></div>
-                <div class="pv-main">
-                  <div class="pv-toolbar"></div>
-                  <div class="pv-desk"><div class="pv-sheet"><span></span></div></div>
-                </div>
-                <div class="pv-right"></div>
-              </div>
-            </div>
-          </label>
-        </div>
-
+        <!-- Il controllo ortografico è qui perché dipende dalla lingua del testo -->
         <section class="border-t border-neutral-200 px-6 py-4 space-y-2" aria-labelledby="spellcheck-title">
           <div class="flex items-center justify-between gap-3">
             <h4 id="spellcheck-title" class="text-sm font-semibold text-neutral-900">{{ t('settings.spellcheck') }}</h4>
@@ -95,8 +82,37 @@
           </p>
           <p v-if="spellcheck.message" class="text-[11px] text-neutral-700 font-medium" aria-live="polite">{{ spellcheck.message }}</p>
         </section>
+        </div>
 
-        <section class="border-t border-neutral-200 px-6 py-4 flex items-center justify-between gap-3" aria-labelledby="tour-title">
+        <div v-show="tab === 'theme'" id="settings-panel-theme" role="tabpanel" aria-labelledby="settings-tab-theme"
+          class="px-6 py-5 grid grid-cols-2 gap-3">
+          <label v-for="th in THEMES" :key="th.id"
+            class="block rounded-lg border-2 p-3 cursor-pointer transition"
+            :class="store.theme === th.id ? 'border-neutral-900' : 'border-neutral-200 hover:border-neutral-400'">
+            <div class="flex items-center gap-2 text-sm font-semibold text-neutral-900">
+              <input type="radio" name="app-theme" :value="th.id" :checked="store.theme === th.id"
+                @change="store.setTheme(th.id)" />
+              {{ t(th.title) }}
+            </div>
+            <p class="text-xs text-neutral-500 mt-1 mb-2">{{ t(th.description) }}</p>
+
+            <!-- Anteprima: ogni riquadro porta il proprio data-theme, quindi mostra i colori di quel tema -->
+            <div class="pv" :data-theme="th.id" aria-hidden="true">
+              <div class="pv-header"></div>
+              <div class="pv-body">
+                <div class="pv-left"></div>
+                <div class="pv-main">
+                  <div class="pv-toolbar"></div>
+                  <div class="pv-desk"><div class="pv-sheet"><span></span></div></div>
+                </div>
+                <div class="pv-right"></div>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <section v-show="tab === 'help'" id="settings-panel-help" role="tabpanel" aria-labelledby="settings-tab-help"
+          class="px-6 py-4 flex items-center justify-between gap-3">
           <div>
             <h4 id="tour-title" class="text-sm font-semibold text-neutral-900">{{ t('settings.tour') }}</h4>
             <p class="text-[11px] text-neutral-500 leading-snug">
@@ -108,8 +124,9 @@
             {{ t('settings.tourButton') }}
           </button>
         </section>
+        </div>
 
-        <div class="border-t border-neutral-200 px-6 py-3 flex items-center gap-3">
+        <div class="border-t border-neutral-200 px-6 py-3 flex items-center gap-3 shrink-0">
           <p class="flex-1 text-[11px] text-neutral-500 leading-snug">
             {{ t('settings.deviceOnly') }}
             <button type="button" @click="openManualPage('privacy')" class="underline hover:text-neutral-900 cursor-pointer">{{ t('welcome.privacy') }}</button>
@@ -123,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { EN, SPELLCHECK_LANGUAGES, packTemplate } from '@mtc/shared'
 import { languagePacks, languages, t, uiLanguage } from '../i18n'
 import { importLanguagePack, removeLanguagePack, setUiLanguage } from '../i18n/settings'
@@ -136,12 +153,21 @@ import { openManualPage } from '../utils/manualPage'
 import { useChessBookStore } from '../stores/chessBookStore'
 import { startTour } from '../composables/useOnboardingTour'
 
-defineProps<{ isOpen: boolean }>()
+const props = defineProps<{ isOpen: boolean }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const store = useThemeStore()
 const spellcheck = useSpellcheckStore()
 const bookStore = useChessBookStore()
+
+// Schede; all'apertura si parte sempre dalla prima
+const TABS = [
+  { id: 'language', label: 'settings.tab.language' },
+  { id: 'theme', label: 'settings.tab.theme' },
+  { id: 'help', label: 'settings.tab.help' },
+] as const
+const tab = ref<(typeof TABS)[number]['id']>('language')
+watch(() => props.isOpen, open => { if (open) tab.value = 'language' })
 
 // Prima si chiude la finestra: il tour deve vedere i comandi, non coperti dalle impostazioni
 async function onTour() {

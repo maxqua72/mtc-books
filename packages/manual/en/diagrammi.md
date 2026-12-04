@@ -81,6 +81,6 @@ Click the caption to write it: while the cursor is inside, it has a border and b
 
 ## References in the text
 
-The **Insert a reference to a diagram** command in the toolbar lists the diagrams in the book. The reference follows the numbering even if the diagrams change order.
+With **Insert reference** → **Diagram** in the toolbar you cite a diagram in the book. The reference follows the numbering even if the diagrams change order; `Ctrl`+click takes you to the diagram. If the diagram is deleted, the reference appears as `?`, and the book export points it out.
 
-`Ctrl`+click on a reference takes you to the diagram. If the diagram is deleted, the reference appears as `?`, and the book export points it out.
+In the same way you can cite chapters and sections and link exercises to their solutions: see [References and exercises](./riferimenti).

@@ -3,6 +3,8 @@
   <node-view-wrapper
     as="span"
     class="diagram-ref"
+    data-type="diagram-ref"
+    :data-target-id="node.attrs.targetId"
     :class="{ 'is-broken': !info, 'is-selected': selected }"
     :title="title"
     @click="onClick"

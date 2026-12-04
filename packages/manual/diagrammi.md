@@ -81,6 +81,6 @@ Clicca la didascalia per scriverla: mentre il cursore è dentro, ha bordo e sfon
 
 ## Riferimenti nel testo
 
-Il comando **Inserisci un riferimento a un diagramma** nella barra degli strumenti elenca i diagrammi del libro. Il riferimento segue la numerazione anche se i diagrammi cambiano ordine.
+Con **Inserisci riferimento** → **Diagramma** nella barra degli strumenti citi un diagramma del libro. Il riferimento segue la numerazione anche se i diagrammi cambiano ordine; `Ctrl`+clic porta al diagramma. Se il diagramma viene eliminato, il riferimento appare come `?`, e l'esportazione del libro lo segnala.
 
-`Ctrl`+clic su un riferimento porta al diagramma. Se il diagramma viene eliminato, il riferimento appare come `?`, e l'esportazione del libro lo segnala.
+Allo stesso modo puoi citare capitoli e paragrafi e collegare gli esercizi alle loro soluzioni: vedi [Riferimenti ed esercizi](./riferimenti).

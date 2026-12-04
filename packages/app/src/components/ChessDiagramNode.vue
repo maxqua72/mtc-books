@@ -1,6 +1,7 @@
 <!-- Vista del nodo diagramma nell'editor: scacchiera, numero, segno del tratto, didascalia e barra dei comandi. Lo stesso HTML va nel PDF -->
 <template>
-  <node-view-wrapper class="chess-diagram-container avoid-break" :class="[styleClasses, { 'has-number-title': !!numberTitle }]" :data-align="align" :style="containerStyle">
+  <node-view-wrapper class="chess-diagram-container avoid-break" :class="[styleClasses, { 'has-number-title': !!numberTitle }]" :data-align="align" :style="containerStyle"
+    :data-diagram-id="node.attrs.id">
     <div class="diagram-card" :style="{ '--diagram-size': currentSizePx + 'px' }">
 
       <!-- Numero sopra la scacchiera (es. «Diagramma 1.2»): testo, come il badge, uguale nell'editor e nel PDF -->
@@ -35,6 +36,11 @@
         class="diagram-caption"
         :class="{ 'is-editing': captionActive, 'caption-empty': captionEmpty }"
         :placeholder="t('diagram.captionPlaceholder')" />
+
+      <!-- Esercizio con soluzione nel libro: rimando alla soluzione («Soluzione: § 5.2»). Ctrl+clic ci porta;
+           nel PDF diventa un collegamento (utils/pdfLinks) -->
+      <div v-if="solutionText" class="diagram-solution" contenteditable="false" :data-solution-of="node.attrs.id"
+        :title="t('diagram.goToSolution')" @click="onSolutionClick">{{ solutionText }}</div>
     </div>
 
     <DiagramStyleModal v-if="styleOpen" :is-open="styleOpen" :model-value="node.attrs.styleOverrides"
@@ -60,7 +66,8 @@ import { leaveCaption } from '../extensions/ProtectChessNodes'
 import DiagramActionsMenu from './diagram/DiagramActionsMenu.vue'
 import { blockStart, describeBlocks, planPair } from '../utils/diagramRows'
 import ShapesOverlay from './diagram/ShapesOverlay.vue'
-import { t } from '../i18n'
+import { bt, t } from '../i18n'
+import { goToSolution } from '../composables/useGoToDiagram'
 
 const store = useChessBookStore()
 const treeStore = useChessTreeStore()
@@ -108,6 +115,15 @@ const diagramNumber = computed(() => store.diagramLabels.get(props.node.attrs.id
 const badgeNumber = computed(() => style.value.numberPosition !== 'top' ? diagramNumber.value : '')
 const numberTitle = computed(() => style.value.numberPosition === 'top' && diagramNumber.value
   ? `${style.value.numberPrefix} ${diagramNumber.value}`.trim() : '')
+
+// Rimando alla soluzione: c'è solo se nel libro una «Soluzione di…» cita questo diagramma
+const solutionText = computed(() => {
+  const place = store.solutionPlaces.get(props.node.attrs.id)
+  return place ? bt('book.solutionAt', { place: place.place }) : ''
+})
+const onSolutionClick = (event: MouseEvent) => {
+  if (event.ctrlKey || event.metaKey) void goToSolution(props.editor, props.node.attrs.id)
+}
 
 const styleClasses = computed(() => diagramStyleClasses(style.value, activeColor.value, flipped.value))
 

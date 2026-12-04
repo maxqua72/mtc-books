@@ -9,6 +9,7 @@ import type { PageLayout } from './usePageLayout'
 import typographyStyles from '../assets/styles/book-typography.css?raw'
 import pdfPrintStyles from '../assets/styles/pdf-print.css?raw'
 import { figurinizeHtml } from '../utils/figurines'
+import { addPdfLinks } from '../utils/pdfLinks'
 import { capabilities } from '../platform'
 import { showPdfDesktopNotice } from '../platform/pdfNotice'
 import { COLUMN_GAP_MM } from '../utils/twoColumns'
@@ -98,6 +99,8 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
       && !clone.lastElementChild.querySelector('img, span[data-type]')) {
       clone.lastElementChild.remove()
     }
+    // Riferimenti, «Soluzione di…» e rimandi alle soluzioni: collegamenti cliccabili nel PDF
+    addPdfLinks(clone)
     // Qui passano capitoli e sezioni senza numero: copertina e indice hanno un HTML proprio e restano a colonna unica.
     // Una sezione senza numero esportata da sola non ha la classe della sezione del libro: la porta con sé.
     if (store.activeSectionInfo?.type === 'text') return `<div class="is-structural-page">${clone.innerHTML}</div>`
@@ -201,7 +204,7 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
       return
     }
 
-    const orphans = store.unresolvedDiagramRefs.length
+    const orphans = store.unresolvedRefs.length
     if (orphans > 0 && !confirm(
       t('pdf.orphans', { n: orphans })
     )) return

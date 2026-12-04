@@ -22,11 +22,12 @@ import { FloatAwareHighlight } from '../extensions/FloatAwareHighlight'
 import { bookTableExtensions } from '../extensions/BookTable'
 import { CellDiagram } from '../extensions/CellDiagram'
 import { SearchHighlight } from '../extensions/SearchHighlight'
+import { SectionRef, SolutionRef } from '../extensions/SectionRef'
 import { isTreeClipMarker } from '../utils/treeClipboard'
 import { treeIdsInDoc } from '../utils/editorDoc'
 import { pasteTreeFromClipboard } from './useBlockInsertion'
 import { resetHistory } from '../utils/editorHistory'
-import { goToDiagram } from './useGoToDiagram'
+import { goToDiagram, goToHeading } from './useGoToDiagram'
 import { isContentSection, isCoverSection, isGeneratedSection } from '../utils/sectionOrder'
 
 
@@ -47,6 +48,7 @@ const DEFAULT_CONTENT = `
 export function useBookEditor() {
   const store = useChessBookStore()
   const treeStore = useChessTreeStore()
+  let lastEmittedHtml: string | null = null   // ultimo HTML passato allo store da onUpdate
 
   const editor = useEditor({
     content: store.activeSectionHtml || DEFAULT_CONTENT,
@@ -85,6 +87,8 @@ export function useBookEditor() {
       ...bookTableExtensions,
       CellDiagram,
       SearchHighlight,
+      SectionRef,
+      SolutionRef,
     ],
     editorProps: {
       attributes: {
@@ -115,7 +119,8 @@ export function useBookEditor() {
     },
     // Durante la digitazione lo store riceve l'HTML aggiornato (base dell'autosave)
     onUpdate({ editor }) {
-      store.activeSectionHtml = editor.getHTML()
+      lastEmittedHtml = editor.getHTML()
+      store.activeSectionHtml = lastEmittedHtml
       if (isContentSection(store.activeSectionInfo?.type) && !store.isLocked) {
         store.applyHeadingTitle(store.activeSectionId!, firstH2Text(editor.state.doc))
       }
@@ -131,6 +136,7 @@ export function useBookEditor() {
 
   const loadSectionIntoEditor = (sectionId: string | null) => {
     if (!sectionId || !editor.value) return
+    lastEmittedHtml = null
 
     const section = store.sectionIndex.find(s => s.id === sectionId)
 
@@ -158,8 +164,11 @@ export function useBookEditor() {
 
   // HTML nello store diverso da quello nell'editor (ripristino da IndexedDB, cambio sezione): si aggiorna l'editor.
   // emitUpdate:false evita che setContent faccia scattare di nuovo onUpdate.
+  // L'HTML appena scritto dall'editor stesso non si confronta: il testo dei riferimenti nell'HTML dipende dall'indice
+  // del libro, che si aggiorna subito dopo (titolo citato cancellato, diagrammi rinumerati). getHTML() darebbe
+  // un testo diverso, e il setContent azzererebbe la cronologia di Ctrl+Z.
   watch(() => store.activeSectionHtml, (newHtml) => {
-    if (!editor.value) return
+    if (!editor.value || newHtml === lastEmittedHtml) return
     if (newHtml && editor.value.getHTML() !== newHtml) {
       replaceContent(editor.value, newHtml, { emitUpdate: false })
     }
@@ -221,10 +230,11 @@ export function useBookEditor() {
     if ((e.target as HTMLElement | null)?.closest(TREE_BLOCK)) e.preventDefault()
   }
 
-  // Ctrl+clic su un riferimento dentro un commento (il commento non ha l'editor)
+  // Ctrl+clic su un riferimento dentro un commento (il commento non ha l'editor): diagramma o titolo
   const onGoToDiagram = (e: Event) => {
-    const id = (e as CustomEvent<{ id?: string }>).detail?.id
-    if (id && editor.value) void goToDiagram(editor.value, id)
+    const { id, kind } = (e as CustomEvent<{ id?: string; kind?: string }>).detail ?? {}
+    if (!id || !editor.value) return
+    void (kind === 'heading' ? goToHeading(editor.value, id) : goToDiagram(editor.value, id))
   }
 
   onMounted(() => {

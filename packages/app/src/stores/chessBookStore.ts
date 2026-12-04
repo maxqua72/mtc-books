@@ -5,7 +5,7 @@ import { bookLanguage, btIn, uiLanguage } from '../i18n'
 import { db, putAsset, getAsset, saveFullStateToIndexedDB } from '../db'
 import { createEmptyCover, normalizeCover } from '../utils/cover'
 import { extractTreeIds } from '../utils/html'
-import { randomToken } from '../utils/ids'
+import { newUuid, randomToken } from '../utils/ids'
 import { sanitizeTrees, sanitizeSectionIndex } from '../utils/sanitize'
 import { isContentSection, isCoverSection, isGeneratedSection, orderSections, withNewSection } from '../utils/sectionOrder'
 import type { BoardShape } from '../utils/shapes'
@@ -13,7 +13,8 @@ import { useChessTreeStore, type ChessTree } from './chessTreeStore'
 import { defaultMetadata, savedMetadata, type BookMetadata, type SaveStatus, type SectionIndexItem, type SectionType } from './book/types'
 import { useCover } from './book/useCover'
 import { useFileState } from './book/useFileState'
-import { useDiagramIndex } from './book/useDiagramIndex'
+import { useReferenceIndex } from './book/useReferenceIndex'
+import { withHeadingIds } from '../utils/headingNumbering'
 import { useGeneratedToc } from './book/useGeneratedToc'
 import { useGeneratedSections } from './book/useGeneratedSections'
 import { parseMtcBook, buildMtcBook, type BookAsset, peekMtcBook } from './book/mtcbookIO'
@@ -64,7 +65,7 @@ export const useChessBookStore = defineStore('chessBook', () => {
         activeSectionId, activeSectionHtml, zippedSectionsCache,
         activeTrees: computed(() => useChessTreeStore().trees),
     }
-    const { diagramLabels, diagramList, unresolvedDiagramRefs } = useDiagramIndex(sectionIndex, scanSources, metadata)
+    const { diagramLabels, diagramList, headingLabels, headingList, solutionPlaces, unresolvedRefs } = useReferenceIndex(sectionIndex, scanSources, metadata)
     const generatedTocHtml = useGeneratedToc(sectionIndex, scanSources, metadata)
     const { bookTrees, generatedHtml } = useGeneratedSections(sectionIndex, scanSources)
 
@@ -89,6 +90,16 @@ export const useChessBookStore = defineStore('chessBook', () => {
         for (const s of sectionIndex.value) {
             if (!isContentSection(s.type) || s.id === activeSectionId.value) continue
             for (const d of scanChapter(s.id, scanSources).diagrams) if (d.id) ids.add(d.id)
+        }
+        return ids
+    }
+
+    /** id dei titoli presenti nelle sezioni diverse da quella attiva (per non duplicarli incollando) */
+    function headingIdsOutsideActive(): Set<string> {
+        const ids = new Set<string>()
+        for (const s of sectionIndex.value) {
+            if (!isContentSection(s.type) || s.id === activeSectionId.value) continue
+            for (const h of scanChapter(s.id, scanSources).headings) if (h.id) ids.add(h.id)
         }
         return ids
     }
@@ -240,7 +251,7 @@ export const useChessBookStore = defineStore('chessBook', () => {
 
             // Si mantiene la stringa JSON integra ({ id, html, trees })
             zippedSectionsCache.value = {}
-            for (const sec of await db.sections.toArray()) zippedSectionsCache.value[sec.id] = sec.json
+            for (const sec of await db.sections.toArray()) zippedSectionsCache.value[sec.id] = withHeadingIds(sec.json, () => newUuid('h'))
             sanitizedSections.clear()
 
             // Stato della copia su disco: se non era noto (dati vecchi) lo si considera non aggiornato
@@ -346,7 +357,7 @@ export const useChessBookStore = defineStore('chessBook', () => {
         // Struttura del libro
         isBookLoaded, metadata, sectionIndex, activeSectionId, activeSectionHtml, zippedSectionsCache,
         activeSectionInfo, currentChapterNumber, generatedTocHtml, generatedHtml, bookTrees, diagramIdsOutsideActive,
-        diagramLabels, diagramList, unresolvedDiagramRefs,
+        diagramLabels, diagramList, headingLabels, headingList, solutionPlaces, unresolvedRefs, headingIdsOutsideActive,
 
         // Operazioni
         changeActiveSection, createNewSection, syncActiveSectionToCache,

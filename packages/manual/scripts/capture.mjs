@@ -32,6 +32,7 @@ const TEXT = {
     dictatedEnd: 'Rocco corto', caption: 'La posizione finale: matto', exercise: 'Esercizio',
     task1: 'Trova la mossa migliore.', task2: 'Come continua il Bianco?', manualPage: 'Diagrammi', search: 'promozione',
     find: 'Bianco', replaceWith: 'Nero',
+    solution: ': la Donna dà scacco in b8 e la Torre chiude con il matto in d8.',
   },
   en: {
     event: 'Paris', black: 'Duke of Brunswick and Count Isouard', passive: 'A passive choice.', solid: 'was more solid.',
@@ -43,6 +44,7 @@ const TEXT = {
     dictatedEnd: 'castles kingside', caption: 'The final position: mate', exercise: 'Exercise',
     task1: 'Find the best move.', task2: 'How does White continue?', manualPage: 'Diagrams', search: 'promotion',
     find: 'White', replaceWith: 'Black',
+    solution: ': the Queen checks on b8 and the Rook mates on d8.',
   },
 }[LANG]
 // Testo da cercare alla lettera dentro un'espressione regolare
@@ -272,6 +274,31 @@ try {
     await clip('cerca', { x: frame.x, y: frame.y, width: frame.width, height: 420 })
     await bar.locator('input[type=search]').press('Escape')
     await settle()
+  })
+
+  // Menu «Inserisci riferimento» sulla scheda «Soluzione di…», poi il diagramma con il rimando alla soluzione
+  await step('riferimenti', async () => {
+    await page.locator('.ProseMirror > p').last().click()
+    await page.keyboard.press('Control+End')
+    await page.keyboard.press('Enter')
+    const more = page.getByRole('button', { name: T('toolbar.more'), exact: true })
+    if (await more.isVisible()) await more.click()
+    await page.getByRole('button', { name: T('toolbar.insertRef'), exact: true }).click()
+    const menu = page.getByRole('menu')
+    await menu.getByRole('button', { name: T('ref.kind.solution'), exact: true }).click()
+    await settle()
+    await shot('riferimenti', menu)
+    await menu.getByRole('menuitem').first().click()
+    await page.keyboard.type(TEXT.solution)
+    const less = page.getByRole('button', { name: T('toolbar.less'), exact: true })
+    if (await less.isVisible()) await less.click()
+    await settle()
+    const card = page.locator('.chess-diagram-container').first().locator('.diagram-card')
+    await card.scrollIntoViewIfNeeded()
+    await page.mouse.move(5, 5)
+    await settle()
+    const box = await card.boundingBox()
+    await clip('esercizio-soluzione', { x: box.x - 70, y: box.y - 16, width: box.width + 220, height: box.height + 32 })
   })
 
   await step('proprieta', async () => {

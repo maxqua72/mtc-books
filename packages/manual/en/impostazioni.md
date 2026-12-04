@@ -2,6 +2,8 @@
 
 Open the settings with the gear icon in the header. They stay on this device: they do not go into the `.mtcbook` file and do not change the PDF.
 
+The window has three tabs: **Language** (interface language, more languages and spell check), **Appearance** (theme) and **Help** (welcome tour). It always opens on the **Language** tab.
+
 ![The Settings window](/screenshots/en/impostazioni.png)
 
 ## Interface language
@@ -25,13 +27,6 @@ If the pack lacks some texts, the app tells you and uses English for them. To re
 
 To translate the app into a new language choose **Translation template**: you download a file with all the texts in English, to translate and then add with **Add language…**.
 
-## Theme
-
-- **Paper theme**: the default theme, with a warm, paper-like interface.
-- **Classic theme**: white, neutral interface.
-- **Dark theme**: dark interface, with the page always light.
-- **Green theme**: sage tones, like a tournament board.
-
 ## Spell check
 
 The **On** checkbox turns it on.
@@ -39,6 +34,13 @@ The **On** checkbox turns it on.
 **Desktop app**: choose one or more languages among Italian, English, Spanish, French and German. The first time it is turned on, the dictionary of each language is downloaded; the book's text never leaves your computer.
 
 **Web version**: spell check uses the browser's languages and dictionaries. If misspelt words are not underlined, turn on spell check and the book's language in the browser settings.
+
+## Theme
+
+- **Paper theme**: the default theme, with a warm, paper-like interface.
+- **Classic theme**: white, neutral interface.
+- **Dark theme**: dark interface, with the page always light.
+- **Green theme**: sage tones, like a tournament board.
 
 ## Welcome tour
 

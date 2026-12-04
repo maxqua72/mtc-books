@@ -12,7 +12,7 @@
 | `Ctrl+[` | Decrease indent |
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y` | Redo |
-| `Ctrl`+click | Opens a link or goes to the referenced diagram |
+| `Ctrl`+click | Opens a link; on a reference, goes to the cited diagram or heading; under an exercise, goes to the solution |
 | `Tab` / `Shift+Tab` | In a table: next / previous cell; in the last cell adds a row |
 
 ## Find and replace

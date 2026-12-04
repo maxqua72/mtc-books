@@ -67,12 +67,14 @@ Ogni voce di `sectionIndex` (`SectionIndexItem`):
 
 | Elemento | HTML | Attributi |
 |---|---|---|
-| Titolo 1, 2, 3 | `h2`, `h3`, `h4` | `data-toc-level` = `1`, `2`, `3` |
+| Titolo 1, 2, 3 | `h2`, `h3`, `h4` | `data-toc-level` = `1`, `2`, `3`; `data-heading-id` (id stabile, citato dai riferimenti) |
 | Diagramma | `div[data-type="chess-diagram"]` | `data-id` (id stabile), `fen`, `size`, `data-align` (`center`/`left`/`right`), `data-flipped`, `data-shapes` (JSON di frecce e caselle), `data-diagram-style` (JSON dello stile proprio). La didascalia è il contenuto di `.diagram-caption` |
 | Blocco di mosse | `div[data-type="chess-tree-block"]` | `data-tree-id`: l'albero sta in `trees` |
 | Tabella | `table` | Celle con `data-background`, `data-border-color`, `data-border-width` |
 | Diagramma di cella | `div[data-type="cell-diagram"]` | `fen`, `data-flipped`, `data-turn` (`show`/`hide`), `data-shapes` |
 | Riferimento a un diagramma | `span[data-type="diagram-ref"]` | `data-target-id` = `data-id` del diagramma; il testo è il numero al momento del salvataggio |
+| Riferimento a un titolo (versione 3) | `span[data-type="section-ref"]` | `data-target-id` = `data-heading-id` del titolo; `data-format="full"` per numero e titolo (assente = solo numero); il testo è quello al momento del salvataggio |
+| «Soluzione di…» (versione 3) | `span[data-type="solution-ref"]` | `data-target-id` = `data-id` del diagramma dell'esercizio; il testo è «Soluzione 4.1» nella lingua del libro |
 | Rientro | qualunque blocco | `data-indent` |
 
 L'HTML della scacchiera dentro il diagramma è rigenerato a ogni apertura dal FEN: non serve leggerlo.
@@ -88,7 +90,9 @@ L'HTML della scacchiera dentro il diagramma è rigenerato a ogni apertura dal FE
 | `asVariation` | Stampato come variante |
 | `activeNodeId` | Mossa selezionata all'ultima apertura |
 
-I commenti ammettono solo `b`, `strong`, `i`, `em`, `u`, `sub`, `sup`, `br` e gli `span` dei riferimenti ai diagrammi.
+I commenti ammettono solo `b`, `strong`, `i`, `em`, `u`, `sub`, `sup`, `br` e gli `span` dei riferimenti a diagrammi
+e titoli, nella forma `class`, `data-type`, `data-target-id`, `contenteditable`, `data-format` (in quest'ordine:
+l'analisi dei capitoli li cerca così).
 
 ## Pulizia all'apertura
 
@@ -99,15 +103,17 @@ Il file può arrivare da chiunque: all'apertura i dati passano da `utils/sanitiz
   (50.000) e profondità; commenti filtrati con DOMPurify (`sanitizeCommentHtml`).
 - L'HTML delle sezioni passa dallo schema di Tiptap: elementi e attributi sconosciuti si perdono.
 - `assets/`: solo nomi `[\w-]{1,64}` con estensione `png`, `jpg`, `jpeg`, `webp`.
+- I titoli senza `data-heading-id` (libri precedenti) ricevono un id nuovo (`withHeadingIds`).
 
 ## Versioni del formato
 
 `shared/src/book.ts`:
 
-- `BOOK_FORMAT_VERSION` è la versione più recente che l'app sa leggere (oggi 2).
-- `formatVersionFor` scrive nel file la versione **minima** necessaria: 2 solo se il libro contiene tabelle o
-  diagrammi con stile proprio, altrimenti 1. Così i libri che non usano le novità restano apribili con le versioni
-  precedenti dell'app.
+- `BOOK_FORMAT_VERSION` è la versione più recente che l'app sa leggere (oggi 3).
+- `formatVersionFor` scrive nel file la versione **minima** necessaria: 3 se il libro contiene riferimenti a titoli
+  o «Soluzione di…» (anche nei commenti delle mosse), 2 se contiene tabelle o diagrammi con stile proprio,
+  altrimenti 1. L'id dei titoli da solo non alza la versione: senza riferimenti una versione precedente può
+  perderlo senza danni. Così i libri che non usano le novità restano apribili con le versioni precedenti dell'app.
 - Un file con `formatVersion` più alto di quello supportato non si apre (`isBookTooNew`): salvandolo si
   perderebbero i dati che l'app non conosce. L'utente vede `BOOK_TOO_NEW_MESSAGE`.
 

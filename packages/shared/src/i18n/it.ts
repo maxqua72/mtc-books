@@ -398,7 +398,7 @@ export const itUi = {
   'toolbar.paste': 'Incolla l\'albero «{title}» nel punto del cursore',
   'toolbar.pasteNeedsCopy': 'Copia o taglia prima un albero di mosse',
   'toolbar.convert': 'Converti in notazione le mosse dettate (selezione o paragrafo)',
-  'toolbar.insertRef': 'Inserisci un riferimento a un diagramma',
+  'toolbar.insertRef': 'Inserisci riferimento',
   'toolbar.noDiagrams': 'Nessun diagramma nel libro',
   'toolbar.noCaption': 'Senza didascalia',
   'toolbar.less': 'Mostra meno strumenti',
@@ -755,7 +755,7 @@ export const itUi = {
   'pdf.noEditor': 'Impossibile trovare il contenuto dell\'editor da esportare.',
   'pdf.chapterError': 'Si è verificato un errore durante l\'esportazione del capitolo.',
   'pdf.noChapters': 'Nessun capitolo presente da esportare.',
-  'pdf.orphans': 'Ci sono {n} riferimenti a diagrammi che non esistono più o non sono numerati (compaiono come "?"). Esportare comunque?',
+  'pdf.orphans': 'Ci sono {n} riferimenti a diagrammi o titoli che non esistono più (compaiono come "?"). Esportare comunque?',
   'pdf.progressSection': 'Sezione {i} di {total}: {title}',
   'pdf.bookError': 'Si è verificato un errore durante l\'esportazione del libro completo.',
   'pdf.fileChapter': 'capitolo',
@@ -906,6 +906,25 @@ export const itUi = {
   'search.results': 'Risultati nel libro',
   'editor.typeHere': 'Inizia a digitare qui...',
   'editor.typeHereCell': 'Scrivi qui...',
+  'settings.tabs': 'Sezioni delle impostazioni',
+  'settings.tab.language': 'Lingua',
+  'settings.tab.theme': 'Aspetto',
+  'settings.tab.help': 'Guida',
+  'ref.headingOrphan': 'Titolo non trovato: il riferimento è orfano',
+  'ref.goToHeading': 'Ctrl+clic per andare a {title}',
+  'ref.goToExercise': 'Ctrl+clic per andare all\'esercizio {label}',
+  'diagram.goToSolution': 'Ctrl+clic per andare alla soluzione',
+  'ref.kinds': 'Tipo di riferimento',
+  'ref.kind.diagram': 'Diagramma',
+  'ref.kind.heading': 'Capitolo o paragrafo',
+  'ref.kind.solution': 'Soluzione di…',
+  'ref.format': 'Formato del riferimento',
+  'ref.format.number': 'Numero',
+  'ref.format.full': 'Numero e titolo',
+  'ref.solutionHint': 'Scegli l\'esercizio: qui compare «Soluzione 4.1» e sotto il diagramma dell\'esercizio il rimando a questo punto.',
+  'ref.hasSolution': 'Ha già una soluzione',
+  'toolbar.noRefTargets': 'Nessun diagramma o titolo da citare',
+  'toolbar.noHeadings': 'Nessun titolo nel libro',
   // @ui-fine
 } as const satisfies Record<string, string>
 
@@ -957,6 +976,8 @@ export const itBook = {
   'book.games.empty': 'Nel libro non ci sono ancora partite: compaiono qui le partite importate da PGN con i nomi dei giocatori.',
   'book.players.empty': 'Nel libro non ci sono ancora giocatori: compaiono qui i nomi delle partite importate da PGN.',
   'book.untitled': 'Senza titolo',
+  'book.solutionOf': 'Soluzione {label}',
+  'book.solutionAt': 'Soluzione: {place}',
   // @book-fine
 } as const satisfies Record<string, string>
 

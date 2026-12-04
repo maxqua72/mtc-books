@@ -414,4 +414,19 @@ const { handlePageClick, handleCanvasClick } = usePageClick(editor)
 .tiptap .diagram-ref.is-broken {
     background-color: #b91c1c !important;
 }
+
+/* Riferimenti a capitoli e paragrafi: riconoscibili nell'editor, testo normale nel PDF */
+.tiptap .section-ref {
+    border-bottom: 1px dotted #737373;
+}
+
+.tiptap .section-ref.is-broken,
+.tiptap .solution-ref.is-broken {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.tiptap .diagram-solution {
+    cursor: pointer;
+}
 </style>

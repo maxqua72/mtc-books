@@ -136,13 +136,13 @@ const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e: s
 const encode = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/ /g, '&nbsp;')
 
 /**
- * Pezzi del commento: tag, testo e riferimenti ai diagrammi (il loro testo è un'etichetta calcolata, non si cerca).
+ * Pezzi del commento: tag, testo e riferimenti a diagrammi e titoli (il loro testo è un'etichetta calcolata, non si cerca).
  * Una ricerca non attraversa un tag: un testo diviso dalla formattazione non si trova, come nei programmi di scrittura
  * più semplici; nei commenti la formattazione è rara.
  */
 function commentParts(html: string): { text: string | null; raw: string }[] {
   const parts: { text: string | null; raw: string }[] = []
-  const re = /<span[^>]*data-type="diagram-ref"[^>]*>.*?<\/span>|<[^>]*>|[^<]+/gs
+  const re = /<span[^>]*data-type="(?:diagram|section)-ref"[^>]*>.*?<\/span>|<[^>]*>|[^<]+/gs
   for (const m of html.matchAll(re)) {
     const raw = m[0]
     parts.push({ text: raw.startsWith('<') ? null : decode(raw), raw })
@@ -222,7 +222,7 @@ export function replaceInTrees(trees: ChessTree[], re: RegExp, replacement: stri
         html = r.html
         n = r.count
       }
-      const next = commentText(html).trim() === '' && !html.includes('diagram-ref') ? null : html
+      const next = commentText(html).trim() === '' && !/(diagram|section)-ref/.test(html) ? null : html
       done.set(move.id, next)
       if (n) { move.comment = next; count += n }
     }

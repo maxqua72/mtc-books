@@ -2,6 +2,8 @@
 
 Apri le impostazioni con l'icona a ingranaggio nell'intestazione. Restano su questo dispositivo: non finiscono nel file `.mtcbook` e non cambiano il PDF.
 
+La finestra ha tre schede: **Lingua** (lingua dell'interfaccia, altre lingue e controllo ortografico), **Aspetto** (tema) e **Guida** (tour di benvenuto). Si apre sempre sulla scheda **Lingua**.
+
 ![La finestra Impostazioni](/screenshots/impostazioni.png)
 
 ## Lingua dell'interfaccia
@@ -25,13 +27,6 @@ Se nel pacchetto mancano dei testi, l'app lo dice e per quei testi usa l'inglese
 
 Per tradurre l'app in una nuova lingua scegli **Modello per tradurre**: scarichi un file con tutti i testi in inglese, da tradurre e poi aggiungere con **Aggiungi lingua…**.
 
-## Tema
-
-- **Tema carta**: il tema predefinito, con interfaccia calda in stile carta.
-- **Tema classico**: interfaccia bianca e neutra.
-- **Tema scuro**: interfaccia scura, con il foglio sempre chiaro.
-- **Tema verde**: toni di salvia, come una scacchiera da torneo.
-
 ## Controllo ortografico
 
 La casella **Attivo** accende il controllo.
@@ -39,6 +34,13 @@ La casella **Attivo** accende il controllo.
 **App desktop**: scegli una o più lingue tra italiano, inglese, spagnolo, francese e tedesco. Alla prima attivazione viene scaricato il dizionario di ogni lingua; il testo del libro non lascia il computer.
 
 **Versione web**: il controllo usa lingue e dizionari del browser. Se le parole errate non vengono sottolineate, attiva il controllo e la lingua del libro nelle impostazioni del browser.
+
+## Tema
+
+- **Tema carta**: il tema predefinito, con interfaccia calda in stile carta.
+- **Tema classico**: interfaccia bianca e neutra.
+- **Tema scuro**: interfaccia scura, con il foglio sempre chiaro.
+- **Tema verde**: toni di salvia, come una scacchiera da torneo.
 
 ## Tour di benvenuto
 

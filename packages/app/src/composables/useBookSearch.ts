@@ -137,7 +137,7 @@ function applyHighlights() {
   const rangesInComments: Range[] = []
   root.querySelectorAll('.comment-editable-text').forEach((el) => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement?.closest('.diagram-ref') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      acceptNode: (n) => (n.parentElement?.closest('.diagram-ref, .section-ref') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     })
     for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
       for (const m of findInString(n.data, re)) {

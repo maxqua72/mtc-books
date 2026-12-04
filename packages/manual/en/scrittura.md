@@ -105,7 +105,7 @@ Without a selection, the address is inserted as the text. To remove a link use *
 
 ## Chess blocks
 
-The same toolbar has the commands for [moves trees](./alberi-mosse) and references to [diagrams](./diagrammi#references-in-the-text).
+The same toolbar has the commands for [moves trees](./alberi-mosse) and [references](./riferimenti) to diagrams, chapters and sections.
 
 ## Zoom
 

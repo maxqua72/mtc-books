@@ -61,8 +61,8 @@ Lo store del libro delega a moduli in `stores/book/`:
 |---|---|
 | `mtcbookIO.ts` | Leggere e scrivere lo zip `.mtcbook` (funzioni pure) |
 | `types.ts` | Tipi, valori predefiniti, `normalizeMetadata` per i file di versioni precedenti |
-| `sectionScan.ts` | Analisi dell'HTML di un capitolo: diagrammi, riferimenti, titoli, alberi. Con cache per sorgente |
-| `useDiagramIndex.ts` | Numeri dei diagrammi (`utils/diagramNumbering.ts`) e riferimenti non risolti |
+| `sectionScan.ts` | Analisi dell'HTML di un capitolo: diagrammi, riferimenti (anche nei commenti), titoli con il loro id, «Soluzione di…», alberi. Con cache per sorgente |
+| `useReferenceIndex.ts` | Indice dei riferimenti: numeri dei diagrammi (`utils/diagramNumbering.ts`), numeri dei titoli e posizione delle soluzioni (`utils/headingNumbering.ts`), riferimenti non risolti |
 | `useGeneratedToc.ts` | HTML dell'indice generale |
 | `useGeneratedSections.ts` | Legenda dei simboli, indici delle partite e dei giocatori |
 | `useCover.ts` | Copertina e quarta di copertina: modello, immagine, HTML per il PDF |
@@ -88,16 +88,18 @@ file associato (anche in automatico, `composables/useFileAutosave.ts`), nel web 
 
 | Estensione | Nodo / funzione |
 |---|---|
-| `ChessDiagram.ts` | Diagramma con didascalia, id stabile (plugin `chessDiagramUniqueId`), stile proprio |
+| `ChessDiagram.ts` | Diagramma con didascalia, id stabile, stile proprio |
 | `ChessTreeBlock.ts` | Blocco di un albero di mosse (il contenuto sta in `chessTreeStore`, nel testo c'è solo l'id) |
 | `BookTable.ts`, `CellDiagram.ts` | Tabelle e diagrammi di cella |
 | `DiagramRef.ts` | Riferimento a un diagramma («4.1»), calcolato da `diagramLabels` |
-| `CustomHeading.ts` | Titoli 1-3 (`h2`-`h4`) con `data-toc-level` per indice e numerazione |
+| `SectionRef.ts` | Riferimento a un titolo («2.1», «2.1 Elementi tattici») e «Soluzione di…» un esercizio, calcolati da `headingLabels` e `diagramLabels` |
+| `CustomHeading.ts` | Titoli 1-3 (`h2`-`h4`) con `data-toc-level` per indice e numerazione e un id stabile per i riferimenti |
+| `uniqueIds.ts` | Plugin comune degli id stabili di diagrammi e titoli: id ai nodi nuovi, nuovo id ai duplicati (copia e incolla), id conservato da taglia e incolla, fuori dalla cronologia |
 | `Figurines.ts` | Mosse scritte nel testo mostrate con le figurine (decorazioni, il testo resta in lettere) |
 | `Indent.ts`, `FloatAwareHighlight.ts`, `ProtectChessNodes.ts`, `PgnInsertMarker.ts` | Rientri, evidenziazione accanto ai diagrammi a margine, protezione dei blocchi, segnaposto dell'import PGN |
 | `SearchHighlight.ts` | Testo trovato da «Cerca» (decorazioni, tolte anche dall'HTML catturato per il PDF) |
 
-I componenti dei nodi (`ChessDiagramNode.vue`, `ChessTreeBlockView.vue`, `DiagramRefNode.vue`…) disegnano
+I componenti dei nodi (`ChessDiagramNode.vue`, `ChessTreeBlockView.vue`, `DiagramRefNode.vue`, `ReferenceNode.vue`…) disegnano
 nell'editor esattamente l'HTML che finisce nel PDF: le regole di aspetto comuni stanno in
 `assets/styles/book-typography.css`, quelle del solo PDF in `assets/styles/pdf-print.css`.
 
@@ -127,10 +129,25 @@ I testi non stanno nei componenti ma nei cataloghi di `shared/src/i18n/` (italia
 (`metadata.language`, sincronizzata da `chessBookStore` in `bookLanguage`) e non quella dell'interfaccia.
 I pacchetti lingua importati dall'utente si validano con `validatePack`. Dettagli in [pacchetti-lingua.md](./pacchetti-lingua.md).
 
+### Riferimenti ed esercizi
+
+I riferimenti puntano a un id stabile: `data-id` dei diagrammi, `data-heading-id` dei titoli. I titoli dei libri
+precedenti ricevono l'id all'apertura del file o della copia locale (`withHeadingIds`), così si possono citare
+anche quelli delle sezioni mai aperte. L'indice (`useReferenceIndex`) dà a ogni titolo il numero dell'indice
+generale e a ogni esercizio citato da una «Soluzione di…» la posizione della soluzione: il titolo numerato che la
+precede, altrimenti il capitolo o il titolo della sezione. `ChessDiagramNode.vue` mostra il rimando sotto
+l'esercizio; `composables/useGoToDiagram.ts` porta al bersaglio con `Ctrl`+clic, anche dai commenti delle mosse
+(`utils/diagramRefs.ts`).
+
+Il testo dei riferimenti nell'HTML dipende dall'indice, che si aggiorna dopo la modifica: per questo
+`useBookEditor` non confronta con l'HTML dell'editor quello che l'editor stesso ha appena passato allo store
+(un `setContent` azzererebbe la cronologia di `Ctrl+Z`).
+
 ## Il percorso del PDF
 
 1. **App** (`composables/usePdfExport.ts`): per ogni sezione apre il capitolo nell'editor, cattura l'HTML reale
-   del DOM (`captureEditorHtml`, che toglie i comandi dell'editor e le didascalie vuote) e prepara il CSS
+   del DOM (`captureEditorHtml`, che toglie i comandi dell'editor e le didascalie vuote e con `utils/pdfLinks.ts`
+   trasforma riferimenti e rimandi alle soluzioni in collegamenti interni `<a href="#…">`) e prepara il CSS
    (`buildCss`: variabili di pagina, `book-typography.css`, `pdf-print.css`, rilegatura).
    Copertina, indice e sezioni generate hanno un HTML proprio.
 2. **Desktop o server** ricevono la richiesta (`ChapterPdfRequest` / `BookPdfRequest`, `shared/src/pdf.ts`),
@@ -147,7 +164,9 @@ I pacchetti lingua importati dall'utente si validano con `validatePack`. Dettagl
    - con il fronte/retro inserisce, se serve, una pagina bianca perché il primo capitolo cada a destra.
 
 Numeri dei diagrammi e riferimenti non li calcola il PDF: sono testo già scritto dall'app
-(`utils/diagramNumbering.ts`), così editor, riferimenti e PDF coincidono sempre.
+(`utils/diagramNumbering.ts`, `utils/headingNumbering.ts`), così editor, riferimenti e PDF coincidono sempre.
+Le ancore dei titoli sono elementi `<a id>` dentro il titolo, perché l'attributo `id` del titolo lo usa
+`pdf-core` per l'indice (`toc-h-N`).
 
 ## L'app desktop (`packages/desktop/src`)
 

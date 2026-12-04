@@ -20,7 +20,8 @@ Con la copertina aperta, **Esporta Capitolo** produce solo la copertina. L'indic
 ## Prima di esportare
 
 - Scegli formato e spaziatura nelle [proprietà del libro](./struttura-libro#proprieta-del-libro).
-- Se esistono riferimenti a diagrammi eliminati, l'app lo segnala e chiede se continuare.
+- Se esistono riferimenti a diagrammi o titoli eliminati, l'app lo segnala e chiede se continuare.
+- Nel PDF i riferimenti e i rimandi alle soluzioni sono collegamenti cliccabili: vedi [Riferimenti ed esercizi](./riferimenti#nel-pdf).
 
 Durante l'esportazione del libro vedi quale sezione è in lavorazione.
 

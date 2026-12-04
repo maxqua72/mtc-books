@@ -21,7 +21,8 @@ With the cover open, **Export Chapter** produces only the cover. The contents an
 
 - Choose the format and spacing in the [book properties](./struttura-libro#book-properties).
 - Check the [book language](./struttura-libro#book-language): the texts written by the app, such as «Contents» and «Chapter», are printed in that language.
-- If there are references to deleted diagrams, the app says so and asks whether to continue.
+- If there are references to deleted diagrams or headings, the app says so and asks whether to continue.
+- In the PDF, references and the notes pointing to solutions are clickable links: see [References and exercises](./riferimenti#in-the-pdf).
 
 While the book is being exported you can see which section is being processed.
 

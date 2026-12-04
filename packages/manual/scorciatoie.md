@@ -12,7 +12,7 @@
 | `Ctrl+[` | Riduci rientro |
 | `Ctrl+Z` | Annulla |
 | `Ctrl+Y` | Ripristina |
-| `Ctrl`+clic | Apre un link o va al diagramma del riferimento |
+| `Ctrl`+clic | Apre un link; su un riferimento va al diagramma o al titolo citato; sotto un esercizio va alla soluzione |
 | `Tab` / `Maiusc+Tab` | In una tabella: cella successiva / precedente; nell'ultima cella aggiunge una riga |
 
 ## Cerca e sostituisci

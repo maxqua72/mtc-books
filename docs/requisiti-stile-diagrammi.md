@@ -134,7 +134,7 @@ Tutti i valori letti dal file vanno validati: valori sconosciuti diventano «non
 
 **RT-3. Editor e PDF identici.** Il PDF parte dal DOM dell'editor (`captureEditorHtml` in `usePdfExport.ts`): la vista del diagramma (`ChessDiagramNode.vue`) applica lo stile risolto con classi e attributi, e il CSS condiviso (`book-typography.css`) e quello di stampa (`pdf-print.css`) li disegnano.
 
-**RT-4. Numerazione.** Il numero si calcola in un solo punto, l'indice dell'app (`numberDiagrams` in `utils/diagramNumbering.ts`, usato da `stores/book/useDiagramIndex.ts`), che salta i diagrammi senza numero e conosce la numerazione continua. Editor, riferimenti e PDF usano tutti quel numero: nel PDF è testo nel DOM dell'editor, non più un contatore CSS, quindi coincide anche nel PDF del singolo capitolo.
+**RT-4. Numerazione.** Il numero si calcola in un solo punto, l'indice dell'app (`numberDiagrams` in `utils/diagramNumbering.ts`, usato da `stores/book/useReferenceIndex.ts`), che salta i diagrammi senza numero e conosce la numerazione continua. Editor, riferimenti e PDF usano tutti quel numero: nel PDF è testo nel DOM dell'editor, non più un contatore CSS, quindi coincide anche nel PDF del singolo capitolo.
 
 **RT-5. Coordinate.** La scacchiera è testo nel font Chess Merida (`fenToBoardString` in `utils/chessFormatter.ts`). Senza coordinate si usano i glifi del bordo senza lettere e numeri.
 

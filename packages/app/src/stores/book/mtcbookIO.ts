@@ -4,6 +4,8 @@ import { formatVersionFor, isBookTooNew } from '@mtc/shared'
 import { t } from '../../i18n'
 import { sanitizeSectionIndex } from '../../utils/sanitize'
 import { COVER_EXT_BY_MIME, COVER_MIME_BY_EXT } from '../../utils/cover'
+import { withHeadingIds } from '../../utils/headingNumbering'
+import { newUuid } from '../../utils/ids'
 import { normalizeMetadata, type BookMetadata, type SectionIndexItem } from './types'
 
 export interface BookAsset { id: string; blob: Blob; type: string }
@@ -36,7 +38,8 @@ export async function parseMtcBook(fileBuffer: ArrayBuffer | Blob): Promise<Book
   if (sectionsFolder) {
     for (const item of sectionIndex) {
       const file = sectionsFolder.file(`${item.id}.json`)
-      if (file) sections[item.id] = await file.async('string')
+      // Titoli senza id (libri precedenti): l'id serve ai riferimenti anche nelle sezioni non ancora aperte
+      if (file) sections[item.id] = withHeadingIds(await file.async('string'), () => newUuid('h'))
     }
   }
 
