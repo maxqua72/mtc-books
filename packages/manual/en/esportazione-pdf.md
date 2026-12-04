@@ -1,7 +1,7 @@
 # Exporting to PDF
 
 ::: info Desktop app only
-In the web version the button is **Export PDF**, with the **Desktop** label: it explains how to proceed and links to the app download. Save the `.mtcbook` file and open it with the desktop app.
+In the web version the button is **Export PDF**, with the **Desktop** label: it explains how to proceed and links to the app download. Save the `.mtcbook` file and open it with the desktop app. The arrow next to the button still offers [Export to PGN…](./esportazione-pgn).
 :::
 
 ## Choosing what to export

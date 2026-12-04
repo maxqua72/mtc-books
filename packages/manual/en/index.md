@@ -14,7 +14,7 @@ MTC Books is for writing chess books: text, diagrams and annotated games live in
 - Cite **chapters and sections** and link **exercises** to their solutions.
 - Import games from **PGN** files or text.
 - Analyse positions with a **UCI engine** such as Stockfish (desktop app only).
-- Export a chapter or the whole book to **PDF** (desktop app only).
+- Export a chapter or the whole book to **PDF** (desktop app only) and the games to **PGN**, for ChessBase or Lichess.
 
 ## Desktop app and web version
 
@@ -28,6 +28,7 @@ Until you create or open a book, the header shows only **Open...**, the settings
 | Board, trees, diagrams, PGN import | Yes | Yes |
 | Saving | To the file, also automatically | Download of the `.mtcbook` file |
 | PDF export | Yes | No |
+| PGN export | Yes | Yes |
 | Analysis engine | Yes | No |
 | Choice of spell check languages | Yes | Uses the browser's |
 | Interface language and language packs | Yes | Yes |

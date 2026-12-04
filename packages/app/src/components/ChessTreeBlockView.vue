@@ -18,6 +18,15 @@
         v-tooltip="copied ? t('treeBlock.copied') : t('treeBlock.copy')">
         <i :class="['fa-solid', copied ? 'fa-check' : 'fa-copy']"></i>
       </button>
+      <!-- PGN dell'albero (con gli altri blocchi dello stesso albero): negli appunti o in un file -->
+      <button v-if="hasMoves" @click.stop="copyPgn" class="action-btn"
+        v-tooltip="pgnCopied ? t('treeBlock.pgnCopied') : t('treeBlock.copyPgn')" :aria-label="t('treeBlock.copyPgn')">
+        <i :class="['fa-solid', pgnCopied ? 'fa-check' : 'fa-clipboard']"></i>
+      </button>
+      <button v-if="hasMoves" @click.stop="exportPgn" class="action-btn"
+        v-tooltip="t('treeBlock.exportPgn')" :aria-label="t('treeBlock.exportPgn')">
+        <i class="fa-solid fa-file-arrow-down"></i>
+      </button>
       <button v-if="currentTree && !locked" @click.stop="cutBlock" class="action-btn"
         v-tooltip="t('treeBlock.cut')">
         <i class="fa-solid fa-scissors"></i>
@@ -71,6 +80,7 @@ import { useInsertParagraph } from '../composables/useInsertParagraph'
 import { vTooltip } from '../directives/tooltip'
 import { besideFloatStyle } from '../extensions/FloatAwareHighlight'
 import { t } from '../i18n'
+import { downloadPgn, pgnFileName, pgnOfTree } from '../composables/usePgnExport'
 
 defineOptions({
   name: 'ChessTreeBlockView'
@@ -149,6 +159,26 @@ const copyBlock = () => {
   void writeTreeClipMarker()
   copied.value = true
   setTimeout(() => { copied.value = false }, 1500)
+}
+
+// PGN: «Copia PGN» è pensato per incollarlo in un'analisi (Lichess): niente [#], che lì sarebbe testo.
+// Il file esportato segna invece i diagrammi, come l'esportazione del libro.
+const hasMoves = computed(() => (currentTree.value?.rootNodes.length ?? 0) > 0)
+const pgnCopied = ref(false)
+const copyPgn = async () => {
+  const text = pgnOfTree(props.node.attrs.treeId, { markDiagrams: false, includeText: true })
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+    pgnCopied.value = true
+    setTimeout(() => { pgnCopied.value = false }, 1500)
+  } catch {
+    alert(t('treeBlock.pgnCopyError'))
+  }
+}
+const exportPgn = () => {
+  const text = pgnOfTree(props.node.attrs.treeId, { markDiagrams: true, includeText: true })
+  if (text) downloadPgn(text, pgnFileName('tree'))
 }
 
 // Taglia: istantanea + rimozione del blocco. L'albero resta nello store (come per l'eliminazione),

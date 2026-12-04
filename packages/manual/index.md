@@ -14,7 +14,7 @@ MTC Books serve a scrivere libri di scacchi: testo, diagrammi e partite commenta
 - Citare **capitoli e paragrafi** e collegare gli **esercizi** alle soluzioni.
 - Importare partite da file o testo **PGN**.
 - Analizzare le posizioni con un **motore UCI** come Stockfish (solo app desktop).
-- Esportare un capitolo o il libro intero in **PDF** (solo app desktop).
+- Esportare un capitolo o il libro intero in **PDF** (solo app desktop) e le partite in **PGN**, per ChessBase o Lichess.
 
 ## App desktop e versione web
 
@@ -28,6 +28,7 @@ Finché non crei o apri un libro, l'intestazione mostra solo **Apri...**, le imp
 | Scacchiera, alberi, diagrammi, import PGN | Sì | Sì |
 | Salvataggio | Sul file, anche automatico | Download del file `.mtcbook` |
 | Esportazione PDF | Sì | No |
+| Esportazione PGN | Sì | Sì |
 | Motore di analisi | Sì | No |
 | Scelta delle lingue del controllo ortografico | Sì | Usa quelle del browser |
 | Lingua dell'interfaccia e pacchetti lingua | Sì | Sì |

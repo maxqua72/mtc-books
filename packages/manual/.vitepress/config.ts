@@ -38,6 +38,7 @@ const itSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Salvare e aprire', link: '/salvataggio' },
       { text: 'Esportare in PDF', link: '/esportazione-pdf' },
+      { text: 'Esportare in PGN', link: '/esportazione-pgn' },
     ],
   },
   {
@@ -86,6 +87,7 @@ const enSidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Saving and opening', link: '/en/salvataggio' },
       { text: 'Exporting to PDF', link: '/en/esportazione-pdf' },
+      { text: 'Exporting to PGN', link: '/en/esportazione-pgn' },
     ],
   },
   {

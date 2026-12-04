@@ -68,6 +68,7 @@ Passando sul blocco compaiono:
 
 - **¶↑** e **¶↓**: inseriscono un paragrafo sopra o sotto.
 - **Copia l'albero** e **Taglia l'albero**: poi incolla con `Ctrl+V` o con **Incolla albero** nella barra degli strumenti.
+- **Copia PGN** ed **Esporta l'albero in PGN**: la partita negli appunti o in un file, vedi [Esportare in PGN](./esportazione-pgn#esportare-un-solo-albero).
 - **Elimina il blocco albero**, dopo conferma.
 
 ## Intestazione della partita

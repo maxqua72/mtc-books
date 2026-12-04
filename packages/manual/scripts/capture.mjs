@@ -387,8 +387,22 @@ try {
     await page.getByRole('button', { name: T('save.choose') }).click()
     await page.locator('header [aria-haspopup="true"]').first().click()
     await settle()
-    await page.screenshot({ path: path.join(outDir, 'menu-esporta.png'), clip: { x: width - 620, y: 0, width: 620, height: 190 } })
+    // Il menu ha anche «Esporta in PGN…» sotto le due voci del PDF
+    await page.screenshot({ path: path.join(outDir, 'menu-esporta.png'), clip: { x: width - 620, y: 0, width: 620, height: 250 } })
     await page.mouse.click(700, 500)
+    await settle()
+  })
+
+  // Finestra «Esporta in PGN» sul capitolo aperto
+  await step('esportazione-pgn', async () => {
+    await page.getByRole('button', { name: T('export.choose') }).click()
+    await settle()
+    await page.getByText(T('export.pgn')).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.waitFor()
+    await settle()
+    await shot('esportazione-pgn', dialog)
+    await page.keyboard.press('Escape')
     await settle()
   })
 

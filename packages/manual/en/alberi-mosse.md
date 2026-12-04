@@ -68,6 +68,7 @@ Hovering over the block shows:
 
 - **¶↑** and **¶↓**: insert a paragraph above or below.
 - **Copy the tree** and **Cut the tree**: then paste with `Ctrl+V` or with **Paste tree** in the toolbar.
+- **Copy PGN** and **Export the tree to PGN**: the game on the clipboard or in a file, see [Exporting to PGN](./esportazione-pgn#exporting-a-single-tree).
 - **Delete the tree block**, after confirmation.
 
 ## Game header

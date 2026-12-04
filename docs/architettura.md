@@ -143,6 +143,18 @@ Il testo dei riferimenti nell'HTML dipende dall'indice, che si aggiorna dopo la 
 `useBookEditor` non confronta con l'HTML dell'editor quello che l'editor stesso ha appena passato allo store
 (un `setContent` azzererebbe la cronologia di `Ctrl+Z`).
 
+### Esportazione PGN
+
+- `utils/pgnExport.ts` (logica pura, con test): riceve le sezioni come elenco di blocchi (titoli, testo, alberi,
+  diagrammi) e gli alberi; riunisce i blocchi di un albero diviso (ogni continuazione torna sotto `splitAtNodeId`),
+  segna con `[#]` la mossa la cui posizione è mostrata da un diagramma che segue il blocco (stesso FEN), mette il
+  testo del libro nel commento iniziale e scrive i tag (originali per le partite importate, altrimenti la posizione
+  nel libro; sempre `BookTitle`, `BookChapter`, `BookSection`, `ChapterName`). Il PGN si scrive con `chessops/pgn`,
+  la stessa libreria dell'importazione: esportare e reimportare restituisce gli stessi alberi e diagrammi.
+- `composables/usePgnExport.ts`: porta il capitolo aperto nella cache, legge l'HTML delle sezioni con `DOMParser` e
+  risolve i riferimenti con l'indice del libro. `components/PgnExportModal.vue` (menu **Esporta**) e i comandi del
+  blocco albero (`ChessTreeBlockView.vue`) lo usano; il file si scarica con `utils/download.ts`, anche nel web.
+
 ## Il percorso del PDF
 
 1. **App** (`composables/usePdfExport.ts`): per ogni sezione apre il capitolo nell'editor, cattura l'HTML reale
