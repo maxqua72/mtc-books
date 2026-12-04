@@ -109,7 +109,9 @@ Nella scheda **Generale** della finestra **Proprietà del Libro**, **Lingua del 
 
 Il testo che scrivi tu non cambia, e nemmeno un testo prima del numero scritto da te. Un libro nuovo prende la lingua dell'interfaccia; i libri creati prima di questa opzione sono in italiano.
 
-La lingua del libro è indipendente dalla [lingua dell'interfaccia](./impostazioni#lingua-dell-interfaccia): puoi usare l'app in italiano e scrivere un libro in inglese. La scelta è salvata nel file del libro, quindi il PDF esce uguale su qualunque computer.
+La lingua del libro è indipendente dalla [lingua dell'interfaccia](./impostazioni#lingua-dell-interfaccia): puoi usare l'app in italiano e scrivere un libro in inglese. La scelta è salvata nel file del libro, quindi il PDF esce uguale su qualunque computer che abbia quella lingua.
+
+Oltre a italiano e inglese, l'elenco mostra le lingue scaricate da **Impostazioni → Lingua → Scarica lingue…**: per scrivere un libro in tedesco, per esempio, scarica prima il tedesco. Se apri un libro in una lingua che su questo computer non è scaricata, l'elenco la mostra come «non scaricata» e un avviso spiega che i testi dell'app escono in inglese finché non la scarichi.
 
 ## Rilegatura
 

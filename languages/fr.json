@@ -1,5 +1,9 @@
 {
-  "meta": { "code": "fr", "name": "Français", "version": 1 },
+  "meta": {
+    "code": "fr",
+    "name": "Français",
+    "version": 1
+  },
   "ui": {
     "common.ok": "OK",
     "common.cancel": "Annuler",
@@ -952,7 +956,10 @@
     "settings.remoteInstalled": "Installée",
     "settings.remoteUpdate": "Mettre à jour",
     "settings.remoteDownload": "Télécharger",
-    "settings.remoteEmpty": "Aucune langue disponible pour le moment."
+    "settings.remoteEmpty": "Aucune langue disponible pour le moment.",
+    "props.bookLanguageMissing": "{code} (non téléchargée)",
+    "props.bookLanguageMissingHint": "La langue « {code} » de ce livre n’est pas téléchargée sur cet appareil : les textes que l’application écrit dans le livre sortent en anglais. Téléchargez-la depuis Paramètres → Langue → Télécharger des langues…",
+    "props.moreLanguages": "D’autres langues se téléchargent depuis Paramètres → Langue → Télécharger des langues…"
   },
   "book": {
     "book.section.cover": "Couverture",

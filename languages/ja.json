@@ -1,5 +1,9 @@
 {
-  "meta": { "code": "ja", "name": "日本語", "version": 1 },
+  "meta": {
+    "code": "ja",
+    "name": "日本語",
+    "version": 1
+  },
   "ui": {
     "common.ok": "OK",
     "common.cancel": "キャンセル",
@@ -952,7 +956,10 @@
     "settings.remoteInstalled": "インストール済み",
     "settings.remoteUpdate": "更新",
     "settings.remoteDownload": "ダウンロード",
-    "settings.remoteEmpty": "現在ダウンロードできる言語はありません。"
+    "settings.remoteEmpty": "現在ダウンロードできる言語はありません。",
+    "props.bookLanguageMissing": "{code}（未ダウンロード）",
+    "props.bookLanguageMissingHint": "この本の言語「{code}」はこのデバイスにダウンロードされていません：アプリが本に書き込む文字は英語になります。「設定 → 言語 → 言語をダウンロード…」からダウンロードしてください。",
+    "props.moreLanguages": "ほかの言語は「設定 → 言語 → 言語をダウンロード…」からダウンロードできます"
   },
   "book": {
     "book.section.cover": "表紙",

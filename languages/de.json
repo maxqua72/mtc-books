@@ -1,5 +1,9 @@
 {
-  "meta": { "code": "de", "name": "Deutsch", "version": 1 },
+  "meta": {
+    "code": "de",
+    "name": "Deutsch",
+    "version": 1
+  },
   "ui": {
     "common.ok": "OK",
     "common.cancel": "Abbrechen",
@@ -952,7 +956,10 @@
     "settings.remoteInstalled": "Installiert",
     "settings.remoteUpdate": "Aktualisieren",
     "settings.remoteDownload": "Herunterladen",
-    "settings.remoteEmpty": "Noch keine Sprachen verfügbar."
+    "settings.remoteEmpty": "Noch keine Sprachen verfügbar.",
+    "props.bookLanguageMissing": "{code} (nicht heruntergeladen)",
+    "props.bookLanguageMissingHint": "Die Sprache „{code}“ dieses Buchs ist auf diesem Gerät nicht heruntergeladen: Die Texte, die die App ins Buch schreibt, erscheinen auf Englisch. Lade sie unter Einstellungen → Sprache → Sprachen herunterladen… herunter.",
+    "props.moreLanguages": "Weitere Sprachen gibt es unter Einstellungen → Sprache → Sprachen herunterladen…"
   },
   "book": {
     "book.section.cover": "Umschlag",

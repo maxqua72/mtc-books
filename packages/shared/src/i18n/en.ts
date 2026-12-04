@@ -954,6 +954,9 @@ export const enUi: Record<UiKey, string> = {
   'settings.remoteUpdate': 'Update',
   'settings.remoteDownload': 'Download',
   'settings.remoteEmpty': 'No languages available yet.',
+  'props.bookLanguageMissing': '{code} (not downloaded)',
+  'props.bookLanguageMissingHint': 'This book\'s language, “{code}”, is not downloaded on this device: the texts the app writes in the book come out in English. Download it from Settings → Language → Download languages…',
+  'props.moreLanguages': 'More languages can be downloaded from Settings → Language → Download languages…',
   // @ui-fine
 }
 

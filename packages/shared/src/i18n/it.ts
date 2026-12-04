@@ -955,6 +955,9 @@ export const itUi = {
   'settings.remoteUpdate': 'Aggiorna',
   'settings.remoteDownload': 'Scarica',
   'settings.remoteEmpty': 'Nessuna lingua disponibile per ora.',
+  'props.bookLanguageMissing': '{code} (non scaricata)',
+  'props.bookLanguageMissingHint': 'La lingua «{code}» di questo libro non è scaricata su questo dispositivo: i testi che l\'app scrive nel libro escono in inglese. Scaricala da Impostazioni → Lingua → Scarica lingue…',
+  'props.moreLanguages': 'Altre lingue si scaricano da Impostazioni → Lingua → Scarica lingue…',
   // @ui-fine
 } as const satisfies Record<string, string>
 

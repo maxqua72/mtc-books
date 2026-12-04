@@ -67,7 +67,8 @@ Il pacchetto arriva da fuori, quindi si accetta solo testo:
 
 I pacchetti importati stanno in IndexedDB (impostazione `language-packs`), sia sul web sia sul desktop, e si
 tolgono con **Togli**. Un pacchetto fornisce anche i testi `book.*`, quindi la sua lingua si può scegliere
-anche come lingua del libro; un libro in una lingua di cui non si ha il pacchetto si stampa in inglese.
+anche come lingua del libro; un libro in una lingua di cui non si ha il pacchetto si stampa in inglese, e
+**Proprietà del libro** mostra quella lingua come «non scaricata» con un avviso (`BookPropertiesModal.vue`).
 
 ## Per i traduttori
 

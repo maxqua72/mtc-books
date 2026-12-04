@@ -1,5 +1,9 @@
 {
-  "meta": { "code": "zh-CN", "name": "简体中文", "version": 1 },
+  "meta": {
+    "code": "zh-CN",
+    "name": "简体中文",
+    "version": 1
+  },
   "ui": {
     "common.ok": "确定",
     "common.cancel": "取消",
@@ -952,7 +956,10 @@
     "settings.remoteInstalled": "已安装",
     "settings.remoteUpdate": "更新",
     "settings.remoteDownload": "下载",
-    "settings.remoteEmpty": "暂时没有可用的语言。"
+    "settings.remoteEmpty": "暂时没有可用的语言。",
+    "props.bookLanguageMissing": "{code}（未下载）",
+    "props.bookLanguageMissingHint": "本书的语言“{code}”尚未下载到此设备：应用写入书中的文字将以英文显示。请通过“设置 → 语言 → 下载语言…”下载。",
+    "props.moreLanguages": "更多语言可通过“设置 → 语言 → 下载语言…”下载"
   },
   "book": {
     "book.section.cover": "封面",

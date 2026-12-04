@@ -46,8 +46,13 @@
           <label for="book-language" class="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-1">{{ t('props.bookLanguage') }}</label>
           <select id="book-language" v-model="bookLang" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-500 bg-white">
             <option v-for="l in languages" :key="l.code" :value="l.code">{{ l.name }}</option>
+            <!-- Libro in una lingua che su questo dispositivo non c'è: la scelta resta visibile invece di un campo vuoto -->
+            <option v-if="missingLanguage" :value="bookLang">{{ t('props.bookLanguageMissing', { code: bookLang }) }}</option>
           </select>
-          <p class="text-xs text-neutral-400 mt-1">{{ t('props.bookLanguageHint') }}</p>
+          <p v-if="missingLanguage" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1.5 mt-1">
+            {{ t('props.bookLanguageMissingHint', { code: bookLang }) }}
+          </p>
+          <p class="text-xs text-neutral-400 mt-1">{{ t('props.bookLanguageHint') }} {{ t('props.moreLanguages') }}</p>
         </div>
 
           <!-- Numerazione Titoli -->
@@ -253,6 +258,8 @@ const bookLang = computed({
     else store.metadata.language = code
   },
 })
+// Lingua del libro senza pacchetto su questo dispositivo: i testi stampati escono in inglese
+const missingLanguage = computed(() => !languages.value.some(l => l.code === bookLang.value))
 
 const close = () => {
   emit('close')

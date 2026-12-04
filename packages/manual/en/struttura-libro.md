@@ -111,7 +111,9 @@ In the **General** tab of the **Book Properties** window, **Book language** choo
 
 The text you write does not change, nor does a text before the number that you typed yourself. A new book takes the interface language; books created before this option existed are in Italian.
 
-The book language is independent of the [interface language](./impostazioni#interface-language): you can use the app in Italian and write a book in English. The choice is saved in the book's file, so the PDF comes out the same on any computer.
+The book language is independent of the [interface language](./impostazioni#interface-language): you can use the app in Italian and write a book in English. The choice is saved in the book's file, so the PDF comes out the same on any computer that has that language.
+
+Besides Italian and English, the list shows the languages downloaded from **Settings → Language → Download languages…**: to write a book in German, for example, download German first. If you open a book in a language that is not downloaded on this computer, the list shows it as «not downloaded» and a notice explains that the app's texts come out in English until you download it.
 
 ## Binding
 

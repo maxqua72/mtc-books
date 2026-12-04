@@ -1,5 +1,9 @@
 {
-  "meta": { "code": "es", "name": "Español", "version": 1 },
+  "meta": {
+    "code": "es",
+    "name": "Español",
+    "version": 1
+  },
   "ui": {
     "common.ok": "Aceptar",
     "common.cancel": "Cancelar",
@@ -952,7 +956,10 @@
     "settings.remoteInstalled": "Instalado",
     "settings.remoteUpdate": "Actualizar",
     "settings.remoteDownload": "Descargar",
-    "settings.remoteEmpty": "Todavía no hay idiomas disponibles."
+    "settings.remoteEmpty": "Todavía no hay idiomas disponibles.",
+    "props.bookLanguageMissing": "{code} (no descargado)",
+    "props.bookLanguageMissingHint": "El idioma «{code}» de este libro no está descargado en este dispositivo: los textos que la aplicación escribe en el libro salen en inglés. Descárgalo en Ajustes → Idioma → Descargar idiomas…",
+    "props.moreLanguages": "Puedes descargar más idiomas en Ajustes → Idioma → Descargar idiomas…"
   },
   "book": {
     "book.section.cover": "Cubierta",

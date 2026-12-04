@@ -1,5 +1,9 @@
 {
-  "meta": { "code": "ru", "name": "Русский", "version": 1 },
+  "meta": {
+    "code": "ru",
+    "name": "Русский",
+    "version": 1
+  },
   "ui": {
     "common.ok": "ОК",
     "common.cancel": "Отмена",
@@ -976,7 +980,10 @@
     "settings.remoteInstalled": "Установлен",
     "settings.remoteUpdate": "Обновить",
     "settings.remoteDownload": "Скачать",
-    "settings.remoteEmpty": "Пока нет доступных языков."
+    "settings.remoteEmpty": "Пока нет доступных языков.",
+    "props.bookLanguageMissing": "{code} (не загружен)",
+    "props.bookLanguageMissingHint": "Язык этой книги («{code}») не загружен на этом устройстве: тексты, которые приложение пишет в книге, выводятся на английском. Скачайте его: Настройки → Язык → Скачать языки…",
+    "props.moreLanguages": "Другие языки можно скачать: Настройки → Язык → Скачать языки…"
   },
   "book": {
     "book.section.cover": "Обложка",
