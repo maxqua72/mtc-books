@@ -34,8 +34,23 @@ Passando sul blocco di un albero compaiono due comandi:
 
 Se l'albero è diviso in più blocchi, esce sempre intero.
 
-## Lichess e ChessBase
+## Importare in uno studio Lichess
 
-- **Lichess**: in uno studio scegli di aggiungere un capitolo e incolla o carica il PGN; ogni partita diventa un capitolo, con il nome preso dalla sua posizione nel libro. Uno studio contiene al massimo 64 capitoli: se il libro ha più partite, l'app lo segnala e conviene esportare un capitolo alla volta.
+Per gli studi serve un account Lichess.
+
+1. Esporta il capitolo o il libro in PGN. Per Lichess puoi togliere la spunta a **Segna i diagrammi**: Lichess mostrerebbe `[#]` come testo.
+2. Su lichess.org apri gli studi e crea un nuovo studio.
+3. Nello studio aggiungi un nuovo capitolo con il pulsante **+** sotto l'elenco dei capitoli.
+4. Nella finestra del nuovo capitolo scegli la scheda **PGN**.
+5. Apri il file `.pgn` con un editor di testo (per esempio Blocco note), copia tutto il testo e incollalo nel riquadro, poi conferma.
+
+Ogni partita diventa un capitolo dello studio, con il nome preso dalla sua posizione nel libro: per esempio «1.2.1 Le mosse e le idee», oppure «5. Soluzioni · Soluzione 4.1» per una soluzione. Le partite importate aggiungono i giocatori, per esempio «6.1.3 La partita dell'Opera · Morphy, Paul – Duca di Brunswick e Conte Isouard».
+
+Uno studio contiene al massimo 64 capitoli: se il libro ha più partite, l'app lo segnala; esporta un capitolo del libro alla volta, anche in studi diversi.
+
+Per analizzare una sola partita non serve uno studio: usa **Copia PGN** sul blocco e incolla il testo nella pagina di importazione delle partite di Lichess (lichess.org/paste).
+
+## ChessBase e MTC Books
+
 - **ChessBase**: apri il file PGN come database. I segni `[#]` diventano diagrammi.
 - **MTC Books**: con [Importare un PGN](./import-pgn) gli alberi tornano con i loro diagrammi.

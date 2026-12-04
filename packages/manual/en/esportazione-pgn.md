@@ -34,8 +34,23 @@ When you hover over a tree block two commands appear:
 
 If the tree is split into several blocks, it is always exported whole.
 
-## Lichess and ChessBase
+## Importing into a Lichess study
 
-- **Lichess**: in a study, choose to add a chapter and paste or upload the PGN; each game becomes a chapter, named after its place in the book. A study holds at most 64 chapters: if the book has more games, the app tells you and it is better to export one chapter at a time.
+You need a Lichess account for studies.
+
+1. Export the chapter or the book to PGN. For Lichess you can clear **Mark diagrams**: Lichess would show `[#]` as text.
+2. On lichess.org open the studies and create a new study.
+3. In the study, add a new chapter with the **+** button below the list of chapters.
+4. In the new chapter window choose the **PGN** tab.
+5. Open the `.pgn` file in a text editor (for example Notepad), copy all the text and paste it into the box, then confirm.
+
+Each game becomes a chapter of the study, named after its place in the book: for example «1.2.1 The moves and the ideas», or «5. Solutions · Solution 4.1» for a solution. Imported games add the players, for example «6.1.3 The Opera Game · Morphy, Paul – Duke of Brunswick and Count Isouard».
+
+A study holds at most 64 chapters: if the book has more games, the app tells you; export one chapter of the book at a time, even into different studies.
+
+To analyse a single game you do not need a study: use **Copy PGN** on the block and paste the text into the Lichess game import page (lichess.org/paste).
+
+## ChessBase and MTC Books
+
 - **ChessBase**: open the PGN file as a database. The `[#]` marks become diagrams.
 - **MTC Books**: with [Importing a PGN](./import-pgn) the trees come back with their diagrams.
