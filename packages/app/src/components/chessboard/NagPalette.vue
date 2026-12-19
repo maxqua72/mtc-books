@@ -8,12 +8,15 @@
       </span>
       <div class="flex flex-wrap gap-0.5 min-w-0">
         <button v-for="n in g.items" :key="n.code" @click="emit('toggle', n.code)" v-tooltip="nagLabel(n.code)"
-          :aria-pressed="activeNags.includes(n.code)"
-          class="min-w-[26px] h-6 px-1 rounded border text-[11px] font-bold transition"
-          :class="activeNags.includes(n.code)
+          :aria-pressed="hasNag(activeNags, n)"
+          class="min-w-[26px] h-6 px-1 rounded border text-[11px] font-bold transition inline-flex items-center justify-center"
+          :class="hasNag(activeNags, n)
             ? 'bg-neutral-900 border-neutral-900 text-white'
             : 'bg-white border-neutral-300 text-neutral-700 hover:bg-neutral-100'">
-          {{ n.symbol }}
+          <span v-if="NAG_GLYPHS[n.code]" class="text-[14px] leading-none">
+            <NagSymbol :glyph="NAG_GLYPHS[n.code]" :text="n.symbol" :label="nagLabel(n.code)" />
+          </span>
+          <template v-else>{{ n.symbol }}</template>
         </button>
       </div>
     </div>
@@ -21,7 +24,9 @@
 </template>
 
 <script setup lang="ts">
-import { NAG_GROUPS, nagGroupTitle, nagLabel, type NagGroup } from '../../utils/nags'
+import { NAG_GROUPS, hasNag, nagGroupTitle, nagLabel, type NagGroup } from '../../utils/nags'
+import { NAG_GLYPHS } from '../../utils/nagGlyphs'
+import NagSymbol from '../NagSymbol.vue'
 import { vTooltip } from '../../directives/tooltip'
 import { t, type UiKey } from '../../i18n'
 

@@ -2,7 +2,8 @@
 // si perdono) e nel PDF (dove gli !important in linea battono le regole degli elenchi del testo).
 import type { ChessMoveNode, ChessTree } from '../stores/chessTreeStore'
 import { escapeHtml } from './html'
-import { NAG_GROUPS, nagBookGroupTitle, nagBookLabel } from './nags'
+import { NAG_GROUPS, hasNag, nagBookGroupTitle, nagBookLabel } from './nags'
+import { NAG_GLYPHS, nagGlyphAttrs } from './nagGlyphs'
 import { bt, bookLanguage } from '../i18n'
 
 export const FONT = 'font-family: Lora, Georgia, serif;'
@@ -39,8 +40,19 @@ export function collectSymbols(trees: ChessTree[]): UsedSymbols {
   return used
 }
 
-const row = (symbol: string, label: string) =>
-  `<li style="${ITEM}"><strong style="display: inline-block; min-width: 3.5em;">${escapeHtml(symbol)}</strong> <span>${escapeHtml(label)}</span></li>`
+const rowHtml = (symbolHtml: string, label: string) =>
+  `<li style="${ITEM}"><strong style="display: inline-block; min-width: 3.5em;">${symbolHtml}</strong> <span>${escapeHtml(label)}</span></li>`
+const row = (symbol: string, label: string) => rowHtml(escapeHtml(symbol), label)
+
+// data-nag: nell'editor il disegno lo rifà l'estensione NagSymbol, perché Tiptap scarta gli <svg>
+const nagRow = (code: number, symbol: string, label: string) => {
+  const glyph = NAG_GLYPHS[code]
+  if (!glyph) return row(symbol, label)
+  // Il significato è già scritto accanto: per i lettori di schermo il disegno non lo ripete
+  const { role: _role, 'aria-label': _label, ...attrs } = nagGlyphAttrs(glyph, '')
+  const html = Object.entries({ ...attrs, 'aria-hidden': 'true' }).map(([k, v]) => `${k}="${escapeHtml(v)}"`).join(' ')
+  return rowHtml(`<span data-type="nag-symbol" data-nag="${code}"><svg ${html}><path d="${glyph.d}"></path></svg></span>`, label)
+}
 
 /** Legenda dei simboli: solo quelli usati nel libro, nei gruppi della palette dei simboli */
 export function symbolsLegendHtml(title: string, used: UsedSymbols): string {
@@ -48,7 +60,7 @@ export function symbolsLegendHtml(title: string, used: UsedSymbols): string {
   const moves = [used.check && row('+', bt('book.nag.check')), used.mate && row('#', bt('book.nag.mate'))].filter(Boolean) as string[]
   if (moves.length) groups.push({ title: bt('book.nag.group.moves'), rows: moves })
   for (const g of NAG_GROUPS) {
-    const rows = g.items.filter((i) => used.nags.has(i.code)).map((i) => row(i.symbol, nagBookLabel(i.code)))
+    const rows = g.items.filter((i) => hasNag(used.nags, i)).map((i) => nagRow(i.code, i.symbol, nagBookLabel(i.code)))
     if (rows.length) groups.push({ title: nagBookGroupTitle(g.id), rows })
   }
   const body = groups.length
