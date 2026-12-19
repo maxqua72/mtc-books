@@ -337,6 +337,8 @@ export const enUi: Record<UiKey, string> = {
   'settings.theme.altHint': 'Dark interface, with the page always light.',
   'settings.theme.green': 'Green theme',
   'settings.theme.greenHint': 'Sage tones, like a tournament board.',
+  'settings.pieces': 'Board pieces',
+  'settings.piecesHint': 'Used on the large board. Diagrams in the book and the PDF do not change.',
   'settings.spellcheck': 'Spell check',
   'settings.spellcheckOn': 'On',
   'settings.spellcheckLanguages': 'Languages',

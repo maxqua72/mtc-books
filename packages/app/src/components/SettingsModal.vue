@@ -112,7 +112,8 @@
         </div>
 
         <div v-show="tab === 'theme'" id="settings-panel-theme" role="tabpanel" aria-labelledby="settings-tab-theme"
-          class="px-6 py-5 grid grid-cols-2 gap-3">
+          class="px-6 py-5 space-y-5">
+          <div class="grid grid-cols-2 gap-3">
           <label v-for="th in THEMES" :key="th.id"
             class="block rounded-lg border-2 p-3 cursor-pointer transition"
             :class="store.theme === th.id ? 'border-neutral-900' : 'border-neutral-200 hover:border-neutral-400'">
@@ -136,6 +137,27 @@
               </div>
             </div>
           </label>
+          </div>
+
+          <!-- Pezzi della scacchiera grande: i diagrammi del libro non cambiano -->
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-semibold text-neutral-900">{{ t('settings.pieces') }}</legend>
+            <p class="text-xs text-neutral-500">{{ t('settings.piecesHint') }}</p>
+            <div class="grid grid-cols-3 gap-3">
+              <label v-for="set in PIECE_SETS" :key="set.id" class="block rounded-lg border-2 p-3 cursor-pointer transition"
+                :class="pieceStore.pieces === set.id ? 'border-neutral-900' : 'border-neutral-200 hover:border-neutral-400'">
+                <span class="flex items-center gap-2 text-sm font-semibold text-neutral-900">
+                  <input type="radio" name="board-pieces" :value="set.id" :checked="pieceStore.pieces === set.id"
+                    @change="pieceStore.setPieces(set.id)" />
+                  {{ set.name }}
+                </span>
+                <!-- Anteprima: data-pieces sul riquadro mostra quella famiglia, qualunque sia la scelta -->
+                <span class="cg-wrap pc-preview" :data-pieces="set.id" aria-hidden="true">
+                  <span v-for="p in PREVIEW" :key="p"><component :is="'piece'" :class="p" /></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
         </div>
 
         <section v-show="tab === 'help'" id="settings-panel-help" role="tabpanel" aria-labelledby="settings-tab-help"
@@ -174,6 +196,7 @@ import { importLanguagePack, removeLanguagePack, setUiLanguage } from '../i18n/s
 import { downloadLanguagePack, fetchLanguageIndex, type RemoteLanguage } from '../i18n/remote'
 import { downloadBlob } from '../utils/download'
 import { THEMES, useThemeStore } from '../stores/themeStore'
+import { PIECE_SETS, usePieceStore } from '../stores/pieceStore'
 import { useSpellcheckStore } from '../stores/spellcheckStore'
 import { capabilities } from '../platform'
 import BaseModal from './BaseModal.vue'
@@ -185,6 +208,8 @@ const props = defineProps<{ isOpen: boolean }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const store = useThemeStore()
+const pieceStore = usePieceStore()
+const PREVIEW = ['knight white', 'king black', 'queen white', 'bishop black']
 const spellcheck = useSpellcheckStore()
 const bookStore = useChessBookStore()
 
@@ -298,5 +323,10 @@ async function onLanguage(event: Event, code: string) {
 .pv-toolbar { height: 14%; background: var(--t-toolbar-bg); border-bottom: 1px solid var(--t-surface-border); }
 .pv-desk { flex: 1; display: flex; justify-content: center; padding: 6% 12% 0; background: var(--t-desk-bg); }
 .pv-sheet { width: 100%; background: var(--t-sheet-bg); padding: 8% 10%; }
+/* Quattro case della scacchiera; il CSS di Chessground posiziona i pezzi in assoluto al 12,5%, qui riempiono la casa */
+.pc-preview { display: flex; width: 100%; height: auto; margin-top: 8px; border-radius: 4px; overflow: hidden; }
+.pc-preview > span { position: relative; flex: 1; aspect-ratio: 1; background: #b58863; }
+.pc-preview > span:nth-child(even) { background: #f0d9b5; }
+.pc-preview piece { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pv-sheet span { display: block; height: 4px; width: 55%; border-radius: 2px; background: var(--t-accent); }
 </style>

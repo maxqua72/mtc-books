@@ -338,6 +338,8 @@ export const itUi = {
   'settings.theme.altHint': 'Interfaccia scura, con il foglio sempre chiaro.',
   'settings.theme.green': 'Tema verde',
   'settings.theme.greenHint': 'Toni di salvia, come una scacchiera da torneo.',
+  'settings.pieces': 'Pezzi della scacchiera',
+  'settings.piecesHint': 'Valgono per la scacchiera grande. I diagrammi del libro e il PDF non cambiano.',
   'settings.spellcheck': 'Controllo ortografico',
   'settings.spellcheckOn': 'Attivo',
   'settings.spellcheckLanguages': 'Lingue',
