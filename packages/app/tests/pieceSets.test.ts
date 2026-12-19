@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 
 const dir = new URL('../src/assets/pieces/', import.meta.url)
 const ROLES = { pawn: 'P', knight: 'N', bishop: 'B', rook: 'R', queen: 'Q', king: 'K' }
-const store = readFileSync(new URL('../src/stores/pieceStore.ts', import.meta.url), 'utf8')
+const store = readFileSync(new URL('../src/stores/boardStore.ts', import.meta.url), 'utf8')
 const sets = readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
 
 for (const id of sets) {
@@ -20,6 +20,6 @@ for (const id of sets) {
         assert.ok(line?.includes(`:root[data-pieces='${id}']`) && line.includes(`piece.${role}.${color}`), `${role} ${color}`)
       }
     }
-    assert.ok(store.includes(`id: '${id}'`) && store.includes(`assets/pieces/${id}.css`), 'manca in pieceStore.ts')
+    assert.ok(store.includes(`id: '${id}'`) && store.includes(`assets/pieces/${id}.css`), 'manca in boardStore.ts')
   })
 }
