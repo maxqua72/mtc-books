@@ -10,7 +10,7 @@ A moves tree contains a game or a line with its variations. In the text it appea
 - **+ New tree from this position** in the console creates it after the active tree or after the cursor position.
 - [PGN import](./import-pgn) creates trees from existing games.
 
-Trees go in chapters and in [unnumbered sections](./struttura-libro#unnumbered-sections), not on the cover or in the contents.
+Trees go in chapters and in [unnumbered sections](./struttura-libro#unnumbered-sections), not on the cover or in the contents. They can also go in a [text box](./riquadri).
 
 ## Recording moves
 
@@ -25,12 +25,14 @@ Select a move and start typing: the text goes into its comment, added at the end
 With a move selected and editing on, the **Symbols** tab offers:
 
 - **Move quality**: `!`, `?`, `!!`, `??`, `!?`, `?!`, `□`.
-- **Position assessment**: `=`, `∞`, `+=`, `=+`, `+/-`, `-/+`, `+-`, `-+`, `+--`, `--+`.
-- **Other symbols**: `∆` with the idea, `∇` directed against, `N` novelty.
+- **Position assessment**: equal, unclear, and slight, clear or decisive advantage for White or Black.
+- **Other symbols**: with the idea, directed against, novelty, zugzwang, development advantage, initiative, attack, counterplay, compensation for the material, space advantage, file, diagonal, centre, kingside, queenside, bishop pair.
 
-In the first two groups each move has at most one symbol: the new one replaces the previous one. Hovering over the button shows its meaning.
+In the first two groups each move has at most one symbol: the new one replaces the previous one. The other symbols can be added together. Hovering over the button shows its meaning.
 
 ![The Symbols tab of the console](/screenshots/en/simboli.png)
+
+The symbols are the same in the editor, in the PDF and in the [key to symbols](./struttura-libro#generated-sections). An imported PGN may distinguish shades that share one symbol here, for example «crushing advantage» and «decisive advantage»: you see the same symbol, but when you export to PGN the original code is kept.
 
 ## Reordering and deleting
 

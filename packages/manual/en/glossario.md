@@ -24,6 +24,8 @@
 
 **PGN**: the standard format for saving chess games, with variations and comments.
 
+**Text box**: text highlighted with a coloured background, for example a reminder or a rule.
+
 **UCI engine**: a program that analyses positions, such as Stockfish. UCI is the language it uses to talk to the app.
 
 **Variation**: an alternative line to the main one.

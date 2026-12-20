@@ -10,7 +10,7 @@ Un albero di mosse contiene una partita o una linea con le sue varianti. Nel tes
 - **+ Nuovo albero da questa posizione** nella console lo crea dopo l'albero attivo o dopo il punto del cursore.
 - [L'importazione PGN](./import-pgn) crea alberi da partite esistenti.
 
-Gli alberi stanno nei capitoli e nelle [sezioni senza numero](./struttura-libro#sezioni-senza-numero), non in copertina o nell'indice.
+Gli alberi stanno nei capitoli e nelle [sezioni senza numero](./struttura-libro#sezioni-senza-numero), non in copertina o nell'indice. Possono stare anche in un [riquadro di testo](./riquadri).
 
 ## Registrare le mosse
 
@@ -25,12 +25,14 @@ Seleziona una mossa e inizia a scrivere: il testo finisce nel suo commento, aggi
 Con una mossa selezionata e le modifiche attive, la scheda **Simboli** offre:
 
 - **Qualità della mossa**: `!`, `?`, `!!`, `??`, `!?`, `?!`, `□`.
-- **Valutazione della posizione**: `=`, `∞`, `+=`, `=+`, `+/-`, `-/+`, `+-`, `-+`, `+--`, `--+`.
-- **Altri simboli**: `∆` con l'idea, `∇` contro l'idea, `N` novità teorica.
+- **Valutazione della posizione**: pari, poco chiara, e vantaggio leggero, netto o decisivo per il Bianco o per il Nero.
+- **Altri simboli**: con l'idea, contro l'idea, novità teorica, zugzwang, vantaggio di sviluppo, iniziativa, attacco, controgioco, compenso per il materiale, vantaggio di spazio, colonna, diagonale, centro, ala di re, ala di donna, coppia degli alfieri.
 
-Nei primi due gruppi ogni mossa ha al massimo un simbolo: quello nuovo sostituisce il precedente. Passando sul pulsante leggi il significato.
+Nei primi due gruppi ogni mossa ha al massimo un simbolo: quello nuovo sostituisce il precedente. Gli altri simboli si possono aggiungere insieme. Passando sul pulsante leggi il significato.
 
 ![La scheda Simboli della console](/screenshots/simboli.png)
+
+I simboli sono uguali nell'editor, nel PDF e nella [legenda dei simboli](./struttura-libro#sezioni-generate). Un PGN importato può distinguere sfumature che qui hanno un simbolo solo, per esempio «vantaggio schiacciante» e «vantaggio decisivo»: si vede lo stesso simbolo, ma esportando in PGN il codice resta quello originale.
 
 ## Riordinare ed eliminare
 
