@@ -2,7 +2,7 @@
 
 Open the settings with the gear icon in the header. They stay on this device: they do not go into the `.mtcbook` file and do not change the PDF.
 
-The window has three tabs: **Language** (interface language, more languages and spell check), **Appearance** (theme) and **Help** (welcome tour). It always opens on the **Language** tab.
+The window has three tabs: **Language** (interface language, more languages and spell check), **Appearance** (theme, board colours and pieces) and **Help** (welcome tour). It always opens on the **Language** tab.
 
 ![The Settings window](/screenshots/en/impostazioni.png)
 
@@ -50,6 +50,17 @@ The **On** checkbox turns it on.
 - **Classic theme**: white, neutral interface.
 - **Dark theme**: dark interface, with the page always light.
 - **Green theme**: sage tones, like a tournament board.
+
+## Board colours and pieces
+
+In the **Appearance** tab, below the themes, choose how the large board in the right column looks. The previews show the combinations with the pieces you chose.
+
+![The Appearance tab with the board colours and pieces](/screenshots/en/impostazioni-aspetto.png)
+
+- **Board colours**: **Wood** (default), **Terracotta**, **Cherry**, **Queen's Gambit**, **Green**, **Slate** or **Paper**. Used while you work on a moves tree. In the [free position](./scacchiera#free-position-and-linked-tree) the board stays green, or brown if you chose **Green**: this way you see at once whether the moves go into the book.
+- **Board pieces**: **Cburnett** (default), **MindTheCheck** or **MindTheCheck Staunton**.
+
+Diagrams in the book and the PDF do not change.
 
 ## Welcome tour
 

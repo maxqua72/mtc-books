@@ -22,4 +22,6 @@
 
 **Posizione libera**: la scacchiera non collegata a un albero; le mosse non entrano nel libro.
 
+**Riquadro**: un testo messo in evidenza con un fondo colorato, per esempio un promemoria o una regola.
+
 **Variante**: una linea alternativa a quella principale.

@@ -14,6 +14,7 @@
 | `Ctrl+Y` | Ripristina |
 | `Ctrl`+clic | Apre un link; su un riferimento va al diagramma o al titolo citato; sotto un esercizio va alla soluzione |
 | `Tab` / `Maiusc+Tab` | In una tabella: cella successiva / precedente; nell'ultima cella aggiunge una riga |
+| `Invio` in un paragrafo vuoto | In fondo a un riquadro: porta il cursore sotto il riquadro |
 
 ## Cerca e sostituisci
 

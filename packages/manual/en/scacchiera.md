@@ -13,6 +13,8 @@ The status bar above the console tells you where the moves go.
 
 **Unlink** detaches the board from the tree: the position stays, but moves are no longer recorded. A click in the text, outside trees and diagrams, also returns to the free position.
 
+The colour of the board also tells the two cases apart. You choose colours and pieces in the [settings](./impostazioni#board-colours-and-pieces).
+
 ## Navigating
 
 | Command | Key |

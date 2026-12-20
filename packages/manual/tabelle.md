@@ -17,7 +17,7 @@ Per passare alla cella successiva premi `Tab`, per tornare alla precedente `Maiu
 - Testo, anche formattato, ed elenchi puntati o numerati.
 - Diagrammi di cella.
 
-Titoli, blocchi di mosse e diagrammi normali non vanno nelle celle. Un blocco di mosse inserito o importato con il cursore in una cella finisce dopo la tabella.
+Titoli, blocchi di mosse, riquadri e diagrammi normali non vanno nelle celle. Un blocco di mosse inserito o importato con il cursore in una cella finisce dopo la tabella.
 
 ## Diagrammi nelle celle
 

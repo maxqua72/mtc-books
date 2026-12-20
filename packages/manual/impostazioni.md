@@ -2,7 +2,7 @@
 
 Apri le impostazioni con l'icona a ingranaggio nell'intestazione. Restano su questo dispositivo: non finiscono nel file `.mtcbook` e non cambiano il PDF.
 
-La finestra ha tre schede: **Lingua** (lingua dell'interfaccia, altre lingue e controllo ortografico), **Aspetto** (tema) e **Guida** (tour di benvenuto). Si apre sempre sulla scheda **Lingua**.
+La finestra ha tre schede: **Lingua** (lingua dell'interfaccia, altre lingue e controllo ortografico), **Aspetto** (tema, colori e pezzi della scacchiera) e **Guida** (tour di benvenuto). Si apre sempre sulla scheda **Lingua**.
 
 ![La finestra Impostazioni](/screenshots/impostazioni.png)
 
@@ -50,6 +50,17 @@ La casella **Attivo** accende il controllo.
 - **Tema classico**: interfaccia bianca e neutra.
 - **Tema scuro**: interfaccia scura, con il foglio sempre chiaro.
 - **Tema verde**: toni di salvia, come una scacchiera da torneo.
+
+## Colori e pezzi della scacchiera
+
+Nella scheda **Aspetto**, sotto i temi, scegli come appare la scacchiera grande della colonna destra. Le anteprime mostrano le combinazioni con i pezzi scelti.
+
+![La scheda Aspetto con i colori e i pezzi della scacchiera](/screenshots/impostazioni-aspetto.png)
+
+- **Colori della scacchiera**: **Legno** (predefinito), **Terracotta**, **Ciliegio**, **Queen's Gambit**, **Verde**, **Ardesia** o **Carta**. Valgono quando lavori su un albero di mosse. In [posizione libera](./scacchiera#posizione-libera-e-albero-collegato) la scacchiera resta verde, o marrone se hai scelto **Verde**: così vedi subito se le mosse entrano nel libro.
+- **Pezzi della scacchiera**: **Cburnett** (predefinito), **MindTheCheck** o **MindTheCheck Staunton**.
+
+I diagrammi del libro e il PDF non cambiano.
 
 ## Tour di benvenuto
 

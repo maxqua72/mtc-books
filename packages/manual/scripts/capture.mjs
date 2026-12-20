@@ -32,6 +32,7 @@ const TEXT = {
     dictatedEnd: 'Rocco corto', caption: 'La posizione finale: matto', exercise: 'Esercizio',
     task1: 'Trova la mossa migliore.', task2: 'Come continua il Bianco?', manualPage: 'Diagrammi', search: 'promozione',
     find: 'Bianco', replaceWith: 'Nero',
+    boxTitle: 'Ricorda', boxText: 'Chi è in vantaggio di sviluppo deve aprire il gioco prima che l’avversario completi lo schieramento.',
     solution: ': la Donna dà scacco in b8 e la Torre chiude con il matto in d8.',
   },
   en: {
@@ -44,6 +45,7 @@ const TEXT = {
     dictatedEnd: 'castles kingside', caption: 'The final position: mate', exercise: 'Exercise',
     task1: 'Find the best move.', task2: 'How does White continue?', manualPage: 'Diagrams', search: 'promotion',
     find: 'White', replaceWith: 'Black',
+    boxTitle: 'Remember', boxText: 'If you are ahead in development, open the position before your opponent finishes developing.',
     solution: ': the Queen checks on b8 and the Rook mates on d8.',
   },
 }[LANG]
@@ -254,7 +256,7 @@ try {
     await settle()
     await button(T('fen.editor')).click()
     await settle()
-    await resize(980)
+    await resize(1020)
     await shot('editor-scacchiera', right())
     await button(T('common.cancel')).click()
     await resize(900)
@@ -320,6 +322,12 @@ try {
     await page.getByRole('button', { name: new RegExp(`^${re(T('settings.title'))}`) }).click()
     await settle()
     await shot('impostazioni')
+    // Scheda «Aspetto» intera: temi, colori e pezzi della scacchiera
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('tab', { name: T('settings.tab.theme'), exact: true }).click()
+    await resize(2000)
+    await shot('impostazioni-aspetto', dialog)
+    await resize(900)
     await page.keyboard.press('Escape')
     await settle()
   })
@@ -454,6 +462,42 @@ try {
     await settle()
     const box = await table.boundingBox()
     await clip('tabella', { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 })
+  })
+
+  // Un riquadro dopo l'introduzione del capitolo, poi il menu «Riquadro» con il cursore dentro
+  await step('riquadro', async () => {
+    const intro = page.locator('.ProseMirror > p').first()
+    await intro.scrollIntoViewIfNeeded()
+    await intro.click()
+    const openMenu = async () => {
+      const more = page.getByRole('button', { name: T('toolbar.more'), exact: true })
+      if (await more.isVisible()) await more.click()
+      await page.getByRole('button', { name: T('box.menu'), exact: true }).click()
+      await settle()
+    }
+    await openMenu()
+    const menu = page.getByRole('menu')
+    await menu.getByRole('button', { name: T('box.look.bar'), exact: true }).click()
+    await menu.getByRole('button', { name: T('box.color.sage'), exact: true }).click()
+    await menu.getByRole('menuitem', { name: T('box.insert') }).click()
+    await page.keyboard.type(TEXT.boxTitle)
+    await page.keyboard.press('Enter')
+    await page.keyboard.type(TEXT.boxText)
+    const box = page.locator('.ProseMirror .text-box').first()
+    // Cursore altrove: il paragrafo in cui si scrive ha un segno che nel libro non c'è
+    await page.locator('.ProseMirror p').filter({ hasText: TEXT.keyPoint }).click()
+    await page.mouse.move(5, 5)
+    await intro.scrollIntoViewIfNeeded()
+    await settle()
+    const from = await intro.boundingBox()
+    const to = await box.boundingBox()
+    await clip('riquadro', { x: from.x - 16, y: from.y - 12, width: from.width + 32, height: to.y + to.height - from.y + 28 })
+    await box.locator('p').last().click()
+    await openMenu()
+    await page.mouse.move(5, 5)
+    await settle()
+    await shot('menu-riquadro', menu)
+    await page.keyboard.press('Escape')
   })
 
   // Prova del manuale nella finestra vera, con la CSP vera

@@ -10,6 +10,7 @@ Set the board to the position and click **Insert Diagram** in the console. When 
 |---|---|
 | Free position | After the paragraph with the cursor |
 | Free position, with the cursor in a table cell | In the cell, as a [cell diagram](./tabelle#diagrams-in-cells), without number or caption |
+| Cursor in a text box, or move of a tree inside a box | [In the box](./riquadri#diagrams-in-text-boxes), without number or caption |
 | Starting position of a tree with moves | Before the block |
 | Move with more to print after it | The block is split at that point |
 | Empty tree, or nothing to print after the move | After the block |

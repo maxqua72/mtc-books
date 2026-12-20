@@ -17,7 +17,7 @@ To move to the next cell press `Tab`, to go back to the previous one `Shift+Tab`
 - Text, also formatted, and bulleted or numbered lists.
 - Cell diagrams.
 
-Headings, moves blocks and normal diagrams do not go in cells. A moves block inserted or imported with the cursor in a cell ends up after the table.
+Headings, moves blocks, text boxes and normal diagrams do not go in cells. A moves block inserted or imported with the cursor in a cell ends up after the table.
 
 ## Diagrams in cells
 

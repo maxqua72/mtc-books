@@ -14,6 +14,7 @@
 | `Ctrl+Y` | Redo |
 | `Ctrl`+click | Opens a link; on a reference, goes to the cited diagram or heading; under an exercise, goes to the solution |
 | `Tab` / `Shift+Tab` | In a table: next / previous cell; in the last cell adds a row |
+| `Enter` in an empty paragraph | At the bottom of a text box: moves the cursor below the box |
 
 ## Find and replace
 

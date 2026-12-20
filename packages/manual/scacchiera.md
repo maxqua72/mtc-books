@@ -13,6 +13,8 @@ La barra di stato sopra la console dice dove finiscono le mosse.
 
 **Scollega** stacca la scacchiera dall'albero: la posizione resta, ma le mosse non vengono più registrate. Anche un clic nel testo, fuori da alberi e diagrammi, torna alla posizione libera.
 
+Anche il colore della scacchiera distingue i due casi. Colori e pezzi si scelgono nelle [impostazioni](./impostazioni#colori-e-pezzi-della-scacchiera).
+
 ## Navigare
 
 | Comando | Tasto |
