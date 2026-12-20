@@ -68,6 +68,9 @@ Lo store del libro delega a moduli in `stores/book/`:
 | `useCover.ts` | Copertina e quarta di copertina: modello, immagine, HTML per il PDF |
 | `useFileState.ts` | Sola lettura e confronto con l'ultima copia salvata su file |
 
+I simboli (NAG) sono in `utils/nags.ts` (tabella e codici equivalenti) e `utils/nagGlyphs.ts` (disegni SVG, gli stessi di
+Openings Repertoire). Il nodo Tiptap `extensions/NagSymbol.ts` serve solo a mostrarli nella legenda dentro l'editor.
+
 `chessTreeStore.ts` tiene gli alberi di mosse della sezione aperta: nodi, varianti, commenti, simboli (NAG),
 frecce, divisione e unione dei blocchi (`utils/treeOps.ts`). Un albero diviso in più blocchi è una «famiglia»
 di alberi collegati da `parentTreeId`.

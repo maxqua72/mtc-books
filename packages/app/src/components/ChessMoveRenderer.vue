@@ -12,7 +12,9 @@
           <span class="move-prefix">{{ getMovePrefix(nodes[0]) }}</span>
           <span class="move-san"><template v-for="(p, i) in sanParts(nodes[0].san)" :key="i"><span v-if="p.cls"
                 :class="p.cls" role="img" :aria-label="p.letter">{{ p.text }}</span><template v-else>{{ p.text }}</template></template></span>
-          <span v-if="nagText(nodes[0])" class="move-nag">{{ nagText(nodes[0]) }}</span>
+          <!-- Spazio non divisibile prima di un disegno: il simbolo non va a capo da solo -->
+          <span v-for="p in nagParts(nodes[0].nags)" :key="p.code" class="move-nag" style="white-space: nowrap;">{{ p.glyph
+            ? '\u00a0' : '' }}<NagSymbol :glyph="p.glyph" :text="p.text" :label="nagBookLabel(p.code)" /></span>
         </span>
 
         <!-- 2. Commento della mossa corrente -->
@@ -59,7 +61,8 @@ import { useChessBookStore } from '../stores/chessBookStore'
 import type { ChessMoveNode } from '../stores/chessTreeStore'
 import { computed, reactive, watch } from 'vue'
 import { sanitizeCommentHtml } from '../utils/sanitize'
-import { nagsToText } from '../utils/nags'
+import { nagBookLabel, nagParts } from '../utils/nags'
+import NagSymbol from './NagSymbol.vue'
 import { refreshDiagramRefs } from '../utils/diagramRefs'
 import { requestGoToDiagram, requestGoToHeading } from '../composables/useGoToDiagram'
 import { FIGURINES, findPieceLetters } from '../utils/figurines'
@@ -291,9 +294,6 @@ const sanParts = (san: string): SanPart[] => {
   }
   return parts.filter(p => p.text !== '')
 }
-
-// Simboli di valutazione (!, ?, +=, ...): tabella e testo in utils/nags.ts
-const nagText = (node: ChessMoveNode) => nagsToText(node.nags)
 </script>
 
 <style scoped>

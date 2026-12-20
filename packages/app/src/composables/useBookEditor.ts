@@ -23,6 +23,7 @@ import { bookTableExtensions } from '../extensions/BookTable'
 import { CellDiagram } from '../extensions/CellDiagram'
 import { SearchHighlight } from '../extensions/SearchHighlight'
 import { SectionRef, SolutionRef } from '../extensions/SectionRef'
+import { NagSymbol } from '../extensions/NagSymbol'
 import { isTreeClipMarker } from '../utils/treeClipboard'
 import { treeIdsInDoc } from '../utils/editorDoc'
 import { pasteTreeFromClipboard } from './useBlockInsertion'
@@ -89,6 +90,7 @@ export function useBookEditor() {
       SearchHighlight,
       SectionRef,
       SolutionRef,
+      NagSymbol,
     ],
     editorProps: {
       attributes: {
