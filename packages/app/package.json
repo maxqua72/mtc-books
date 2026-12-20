@@ -1,11 +1,12 @@
 {
   "name": "@mtc/app",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build && pnpm --filter @mtc/manual docs:build",
+    "build": "vue-tsc -b && vite build && pnpm --filter @mtc/manual docs:build && node ../../scripts/third-party-licenses.mjs",
     "preview": "vite preview",
     "typecheck": "vue-tsc -b",
     "test": "tsx --test tests/*.test.ts"
