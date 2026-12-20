@@ -21,6 +21,7 @@ import { Figurines } from '../extensions/Figurines'
 import { FloatAwareHighlight } from '../extensions/FloatAwareHighlight'
 import { bookTableExtensions } from '../extensions/BookTable'
 import { CellDiagram } from '../extensions/CellDiagram'
+import { textBoxExtensions } from '../extensions/TextBox'
 import { SearchHighlight } from '../extensions/SearchHighlight'
 import { SectionRef, SolutionRef } from '../extensions/SectionRef'
 import { NagSymbol } from '../extensions/NagSymbol'
@@ -86,6 +87,7 @@ export function useBookEditor() {
       Figurines,
       FloatAwareHighlight,
       ...bookTableExtensions,
+      ...textBoxExtensions,
       CellDiagram,
       SearchHighlight,
       SectionRef,

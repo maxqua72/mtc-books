@@ -52,7 +52,7 @@ Quando una modifica cambia ciò che l'utente vede, aggiorna anche la pagina del 
 
 ## Libro di esempio
 
-`esempi/dall-apertura-al-finale.mtcbook` è un libro completo, realizzato con l'app, che ne mostra quasi tutte le funzioni: copertina e quarta di copertina, indice, sezioni senza numero (prefazione, bibliografia), legenda dei simboli, indici delle partite e dei giocatori, diagrammi centrati, a margine e affiancati, alberi di mosse con varianti e commenti, riferimenti ai diagrammi. Le immagini di copertina sono dell'autore del progetto.
+`esempi/dall-apertura-al-finale.mtcbook` è un libro completo, realizzato con l'app, che ne mostra quasi tutte le funzioni: copertina e quarta di copertina, indice, sezioni senza numero (prefazione, bibliografia), legenda dei simboli, indici delle partite e dei giocatori, diagrammi centrati, a margine e affiancati, alberi di mosse con varianti e commenti, riquadri di testo, riferimenti ai diagrammi. Le immagini di copertina sono dell'autore del progetto.
 
 È la **matrice**: su git c'è solo questo file, a colonna unica e senza rilegatura. Si modifica aprendolo nell'app e salvandolo. I PDF non sono versionati: si rigenerano in locale con
 

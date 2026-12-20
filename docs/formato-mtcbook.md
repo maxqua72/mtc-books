@@ -71,10 +71,11 @@ Ogni voce di `sectionIndex` (`SectionIndexItem`):
 | Diagramma | `div[data-type="chess-diagram"]` | `data-id` (id stabile), `fen`, `size`, `data-align` (`center`/`left`/`right`), `data-flipped`, `data-shapes` (JSON di frecce e caselle), `data-diagram-style` (JSON dello stile proprio). La didascalia è il contenuto di `.diagram-caption` |
 | Blocco di mosse | `div[data-type="chess-tree-block"]` | `data-tree-id`: l'albero sta in `trees` |
 | Tabella | `table` | Celle con `data-background`, `data-border-color`, `data-border-width` |
-| Diagramma di cella | `div[data-type="cell-diagram"]` | `fen`, `data-flipped`, `data-turn` (`show`/`hide`), `data-shapes` |
+| Diagramma di cella | `div[data-type="cell-diagram"]` | `fen`, `data-flipped`, `data-turn` (`show`/`hide`), `data-shapes`; nei riquadri `data-size` (`small`, `medium`, `large`) |
 | Riferimento a un diagramma | `span[data-type="diagram-ref"]` | `data-target-id` = `data-id` del diagramma; il testo è il numero al momento del salvataggio |
 | Riferimento a un titolo (versione 3) | `span[data-type="section-ref"]` | `data-target-id` = `data-heading-id` del titolo; `data-format="full"` per numero e titolo (assente = solo numero); il testo è quello al momento del salvataggio |
 | «Soluzione di…» (versione 3) | `span[data-type="solution-ref"]` | `data-target-id` = `data-id` del diagramma dell'esercizio; il testo è «Soluzione 4.1» nella lingua del libro |
+| Riquadro (versione 4) | `div[data-type="text-box"]` | `data-look` (`frame`, `bar`, `double`, `plain`), `data-color` (`grey`, `sand`, `sage`, `terracotta`, `white`). Dentro: titolo facoltativo `p[data-type="text-box-title"]`, poi paragrafi, elenchi, alberi di mosse e diagrammi di cella |
 | Rientro | qualunque blocco | `data-indent` |
 
 L'HTML della scacchiera dentro il diagramma è rigenerato a ogni apertura dal FEN: non serve leggerlo.
@@ -109,8 +110,8 @@ Il file può arrivare da chiunque: all'apertura i dati passano da `utils/sanitiz
 
 `shared/src/book.ts`:
 
-- `BOOK_FORMAT_VERSION` è la versione più recente che l'app sa leggere (oggi 3).
-- `formatVersionFor` scrive nel file la versione **minima** necessaria: 3 se il libro contiene riferimenti a titoli
+- `BOOK_FORMAT_VERSION` è la versione più recente che l'app sa leggere (oggi 4).
+- `formatVersionFor` scrive nel file la versione **minima** necessaria: 4 se il libro contiene riquadri, 3 se il libro contiene riferimenti a titoli
   o «Soluzione di…» (anche nei commenti delle mosse), 2 se contiene tabelle o diagrammi con stile proprio,
   altrimenti 1. L'id dei titoli da solo non alza la versione: senza riferimenti una versione precedente può
   perderlo senza danni. Così i libri che non usano le novità restano apribili con le versioni precedenti dell'app.

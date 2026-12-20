@@ -68,6 +68,25 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
   const outerPageNumbers = () => layout.binding.value === 'duplex'
 
   /**
+   * Riquadri nella copia per il PDF: quelli più alti di un terzo della pagina si possono dividere (si misurano
+   * nell'editor, la copia non ha altezza); via il titolo vuoto e i paragrafi vuoti in fondo.
+   */
+  const prepareTextBoxes = (root: Element, clone: HTMLElement) => {
+    const { top, bottom } = layout.margins.value
+    const pageMm = parseFloat(layout.pageSize.value.height) - top - bottom
+    const limit = (pageMm / 3) * (96 / 25.4)
+    const originals = root.querySelectorAll<HTMLElement>('.text-box')
+    clone.querySelectorAll<HTMLElement>('.text-box').forEach((box, i) => {
+      if ((originals[i]?.offsetHeight ?? 0) > limit) box.classList.add('is-long')
+      const title = box.querySelector(':scope > .text-box-title')
+      if (title && !title.textContent?.trim()) title.remove()
+      while (box.childElementCount > 1 && box.lastElementChild?.tagName === 'P' && !box.lastElementChild.textContent?.trim()) {
+        box.lastElementChild.remove()
+      }
+    })
+  }
+
+  /**
    * HTML reale del DOM dell'editor (con i componenti Vue già espansi), ripulito dall'interfaccia di lavoro.
    * Il numero di capitolo non si imposta qui: lo applica pdf-core con `--chapter-index` sulla sezione.
    */
@@ -76,6 +95,7 @@ export function usePdfExport(editor: EditorRef, layout: PageLayout) {
     if (!root) return null
 
     const clone = root.cloneNode(true) as HTMLElement
+    prepareTextBoxes(root, clone)
     // Comandi dell'editor e riquadri di anteprima (PGN o diagramma da inserire): non fanno parte del libro
     clone.querySelectorAll('.block-header, .diagram-actions-menu, .pgn-insert-marker').forEach(el => el.remove())
     // Tabelle: via la selezione di celle e di nodi dell'editor (velo e contorno non vanno stampati)

@@ -142,9 +142,10 @@
                     @click="editor.chain().focus().indent().run()"><i class="fa-solid fa-indent"></i></button>
             </div>
 
-            <!-- 4. Tabella: testo e diagrammi in celle -->
+            <!-- 4. Tabella (testo e diagrammi in celle) e riquadro -->
             <div class="tb-group">
                 <TableMenu :editor="editor" />
+                <BoxMenu :editor="editor" />
             </div>
 
             <!-- 5. Scacchi: blocchi di mosse e riferimenti -->
@@ -274,6 +275,7 @@ import { useChessTreeStore } from '../stores/chessTreeStore'
 import { useChessBookStore } from '../stores/chessBookStore'
 import ToolbarMenu from './toolbar/ToolbarMenu.vue'
 import TableMenu from './toolbar/TableMenu.vue'
+import BoxMenu from './toolbar/BoxMenu.vue'
 import { vTooltip } from '../directives/tooltip'
 import { TOC_LEVELS } from '../extensions/CustomHeading'
 import { canSplitAt, findMergeableChild } from '../utils/treeOps'

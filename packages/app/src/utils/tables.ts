@@ -55,18 +55,19 @@ export const cellBorderCss = (width: CellBorderWidth | null, color: string | nul
 
 const CELL_ROLES = ['cell', 'header_cell']
 
-/** Profondità della cella di tabella che contiene la posizione, o null */
+/** Profondità della cella di tabella, o del riquadro, che contiene la posizione; null altrove */
 export const cellDepth = ($pos: ResolvedPos): number | null => {
   for (let d = $pos.depth; d > 0; d--) {
-    if (CELL_ROLES.includes($pos.node(d).type.spec.tableRole as string)) return d
+    const type = $pos.node(d).type
+    if (type.name === 'textBox' || CELL_ROLES.includes(type.spec.tableRole as string)) return d
   }
   return null
 }
 
 /**
- * Dove va un diagramma inserito con il cursore in `$pos`, se il cursore è in una cella: al posto del paragrafo
- * vuoto del cursore (che resta sotto per scrivere), altrimenti dopo il blocco della cella che contiene il cursore.
- * null se il cursore non è in una tabella.
+ * Dove va un diagramma inserito con il cursore in `$pos`, se il cursore è in una cella o in un riquadro: al posto del paragrafo
+ * vuoto del cursore (che resta sotto per scrivere), altrimenti dopo il blocco che contiene il cursore.
+ * null se il cursore non è in una tabella né in un riquadro.
  */
 export const cellInsertPos = ($pos: ResolvedPos): number | null => {
   const d = cellDepth($pos)

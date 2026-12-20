@@ -5,7 +5,9 @@ import { useChessBookStore } from '../stores/chessBookStore'
 import { useChessTreeStore } from '../stores/chessTreeStore'
 import { usePgnImportStore, type PgnPlacement } from '../stores/pgnImportStore'
 import { findTreeBlockPos } from '../utils/editorDoc'
-import { newDiagramNode } from '../utils/diagramDefaults'
+import { diagramAt, newDiagramNode } from '../utils/diagramDefaults'
+import { cellInsertPos } from '../utils/tables'
+import { boxAt } from '../utils/textBox'
 import { t } from '../i18n'
 
 type EditorRef = ShallowRef<Editor | undefined>
@@ -15,7 +17,7 @@ export function useTreePlacement(editor: EditorRef) {
   const treeStore = useChessTreeStore()
   const pgnStore = usePgnImportStore()
 
-  // Posizione (tra due blocchi di primo livello) in cui verrebbe inserito il nuovo blocco
+  // Posizione (tra due blocchi di primo livello, o di un riquadro) in cui verrebbe inserito il nuovo blocco
   const resolveInsertPos = (placement: PgnPlacement): number | null => {
     const ed = editor.value
     if (!ed) return null
@@ -24,6 +26,7 @@ export function useTreePlacement(editor: EditorRef) {
     if (placement === 'end') return doc.content.size
     if (placement === 'cursor') {
       const $to = selection.$to
+      if (boxAt($to)) return cellInsertPos($to)
       return $to.depth >= 1 ? $to.after(1) : selection.to   // mai dentro un paragrafo
     }
     const id = treeStore.activeTreeId
@@ -41,7 +44,9 @@ export function useTreePlacement(editor: EditorRef) {
     }
     const pos = resolveInsertPos('cursor')
     if (pos === null) return t('placement.cursor')
-    const before = ed.state.doc.resolve(pos).nodeBefore
+    const $pos = ed.state.doc.resolve(pos)
+    if (boxAt($pos)) return t('placement.inBox')
+    const before = $pos.nodeBefore
     if (!before) return t('placement.chapterStart')
     const text = before.textContent.trim()
     if (!text) return t('placement.afterElement')
@@ -92,16 +97,16 @@ export function useTreePlacement(editor: EditorRef) {
     if (!req || !ed) return
 
     if (req.insert) {
-      const size = ed.state.doc.content.size
-      const pos = req.pos ?? size
-      const atEnd = pos >= size
+      const { doc } = ed.state
+      const pos = Math.min(req.pos ?? doc.content.size, doc.content.size)
+      const atEnd = !doc.resolve(pos).nodeAfter
       // Con i diagrammi indicati nel PGN l'ordine è quello di stampa: blocco, diagramma, continuazione...
       const items = req.items ?? req.treeIds.map(id => ({ kind: 'tree' as const, id }))
       ed.chain().insertContentAt(pos, [
         ...items.map(it => it.kind === 'tree'
           ? { type: 'chessTreeBlock', attrs: { treeId: it.id } }
-          : newDiagramNode(store.metadata, it.fen, { shapes: it.shapes })),
-        // in fondo al documento serve un paragrafo per poter continuare a scrivere
+          : diagramAt(doc, pos, newDiagramNode(store.metadata, it.fen, { shapes: it.shapes }))),
+        // in fondo al documento o al riquadro serve un paragrafo per poter continuare a scrivere
         ...(atEnd ? [{ type: 'paragraph' }] : [])
       ]).run()
     }

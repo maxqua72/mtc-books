@@ -1,4 +1,5 @@
-// Diagramma in una cella di tabella: senza didascalia, senza numero, largo quanto la cella.
+// Diagramma in una cella di tabella o in un riquadro: senza didascalia e senza numero.
+// Nella cella è largo quanto la cella; nel riquadro ha una delle tre misure dei diagrammi del testo.
 // È un tipo di nodo diverso da chessDiagram: resta fuori da numerazione, indice dei diagrammi e riferimenti.
 import { Node, mergeAttributes } from '@tiptap/core'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'
@@ -10,7 +11,7 @@ import CellDiagramNode from '../components/CellDiagramNode.vue'
 
 export const CellDiagram = Node.create({
   name: 'cellDiagram',
-  // Solo nelle celle (vedi BookTable): fuori da una tabella questo nodo non è ammesso
+  // Solo nelle celle (BookTable) e nei riquadri (TextBox): altrove questo nodo non è ammesso
   group: 'cellBlock',
   atom: true,
   selectable: true,
@@ -29,6 +30,16 @@ export const CellDiagram = Node.create({
         default: false,
         parseHTML: element => element.getAttribute('data-flipped') === 'true',
         renderHTML: attributes => (attributes.flipped ? { 'data-flipped': 'true' } : {}),
+      },
+      // Misura nei riquadri (small, medium, large); null nelle celle, dove decide la larghezza della colonna
+      size: {
+        default: null,
+        parseHTML: element => {
+          const size = element.getAttribute('data-size')
+          if (size === 'small' || size === 'medium' || size === 'large') return size
+          return element.closest('[data-type="text-box"]') ? 'medium' : null
+        },
+        renderHTML: attributes => (attributes.size ? { 'data-size': attributes.size } : {}),
       },
       // Segno di chi muove (il colore lo dà il FEN): null = come lo stile del capitolo o del libro
       turnShow: {

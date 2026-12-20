@@ -18,7 +18,7 @@ function lineRects(el: HTMLElement): DOMRect[] {
   return [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0)
 }
 
-/** Il blocco di primo livello alla stessa altezza del clic; a parità, il più vicino in orizzontale */
+/** Il blocco (di primo livello o di un riquadro) alla stessa altezza del clic; a parità, il più vicino in orizzontale */
 function blockAt(blocks: HTMLElement[], x: number, y: number): HTMLElement | null {
   const rows = blocks.filter(el => {
     const r = el.getBoundingClientRect()
@@ -50,7 +50,9 @@ export function usePageClick(editor: EditorRef) {
     const ed = editor.value
     if (!ed) return
     const view = ed.view
-    const blocks = [...view.dom.children].filter((el): el is HTMLElement =>
+    const blocks = [...view.dom.children]
+      .flatMap(el => (el.classList.contains('text-box') ? [...el.children] : [el]))
+      .filter((el): el is HTMLElement =>
       el instanceof HTMLElement && !el.classList.contains('pgn-insert-marker'))
 
     // Sotto l'ultimo elemento (o documento vuoto): come prima, cursore in fondo

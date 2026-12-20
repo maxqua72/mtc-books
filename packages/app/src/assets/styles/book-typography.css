@@ -337,6 +337,54 @@ a.ref-link {
     margin-bottom: 0 !important;
 }
 
+/* --- Riquadri di testo (TextBox): fondo e bordo dipendono da colore (data-color) e aspetto (data-look).
+   Le tinte sono chiare: il testo resta leggibile anche in una stampa in bianco e nero.
+   .box-sample è il campione del menu «Riquadro» --- */
+:is(.text-box, .box-sample)[data-color="grey"]       { --box-bg: #eceae6; --box-edge: #8a8378; }
+:is(.text-box, .box-sample)[data-color="sand"]       { --box-bg: #f6ecda; --box-edge: #b08a4e; }
+:is(.text-box, .box-sample)[data-color="sage"]       { --box-bg: #e6ede2; --box-edge: #728a68; }
+:is(.text-box, .box-sample)[data-color="terracotta"] { --box-bg: #f5e5dc; --box-edge: #b06a4c; }
+:is(.text-box, .box-sample)[data-color="white"]      { --box-bg: #ffffff; --box-edge: #3a342c; }
+
+.text-box {
+    /* Sempre a tutta larghezza: dopo un diagramma a margine il riquadro parte sotto, non accanto */
+    clear: both;
+    box-sizing: border-box;
+    background-color: var(--box-bg);
+    padding: 3.5mm 4.5mm;
+    margin: 1mm 0 max(3mm, var(--paragraph-spacing, 4.5mm)) 0;
+    break-inside: avoid;
+    /* Diviso tra due pagine o colonne, ogni parte ha il suo bordo chiuso */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.text-box[data-look="frame"]  { border: 0.35mm solid var(--box-edge); }
+.text-box[data-look="bar"]    { border-left: 1.2mm solid var(--box-edge); }
+.text-box[data-look="double"] { border: 1mm double var(--box-edge); }
+
+.book-text-engine .text-box > p,
+.tiptap .text-box > p {
+    margin-bottom: 2mm !important;
+}
+.book-text-engine .text-box > .text-box-title,
+.tiptap .text-box > .text-box-title {
+    font-weight: bold;
+    margin-bottom: 1.5mm !important;
+    break-after: avoid;
+}
+.book-text-engine .text-box > :is(ul, ol),
+.tiptap .text-box > :is(ul, ol) {
+    margin-bottom: 1mm !important;
+}
+.book-text-engine .text-box > :last-child,
+.tiptap .text-box > :last-child {
+    margin-bottom: 0 !important;
+}
+.book-text-engine .text-box > .chess-tree-block-container:first-child,
+.tiptap .text-box > .chess-tree-block-container:first-child {
+    margin-top: 0 !important;
+}
+
 /* --- Diagramma di cella (CellDiagram): senza numero né didascalia, largo quanto la cella.
    La cella non può fare da contenitore per le unità cqi (è un elemento interno della tabella): lo fa il diagramma.
    La scacchiera è larga 10 caratteri (8 case e i due bordi), il pallino del tratto a sinistra circa 0,8 caratteri
@@ -352,7 +400,8 @@ a.ref-link {
 
 .book-text-engine .cell-diagram .diagram-card,
 .tiptap .cell-diagram .diagram-card {
-    --diagram-size: min(calc((100cqi - 14px) / 10.8), 6mm);
+    /* Il massimo: 6 mm nelle celle, la misura scelta nei riquadri (CellDiagramNode.vue) */
+    --diagram-size: min(calc((100cqi - 14px) / 10.8), var(--cell-diagram-max, 6mm));
     position: relative;
     display: flex;
     justify-content: center;
@@ -483,7 +532,7 @@ a.ref-link {
 .tiptap .cell-diagram.turn-right .diagram-card {
     /* Niente segno a sinistra: la scacchiera prende tutta la cella. A destra il segno sta quasi tutto
        nella casella vuota del glifo della cornice (0,95 della casa): bastano pochi px */
-    --diagram-size: min(calc((100cqi - 8px) / 10), 6mm);
+    --diagram-size: min(calc((100cqi - 8px) / 10), var(--cell-diagram-max, 6mm));
     padding: 0 !important;
 }
 .book-text-engine .cell-diagram.turn-right .turn-indicator,
