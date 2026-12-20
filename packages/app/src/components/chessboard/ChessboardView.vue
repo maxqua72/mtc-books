@@ -290,16 +290,16 @@ defineExpose({ redraw: remeasure, resync, getShapes, clearShapes, setPlacement, 
 }
 .chessboard-outer.own-last :deep(square.last-move) { background-color: var(--board-last); }
 
-/* Coordinate dentro la propria casa, chiare su quelle scure: sui colori scelti quelle di Chessground si perdono */
-.own-last :deep(coords) { opacity: 1; font-size: 10px; font-weight: 600; }
-.own-last :deep(coords.files) { left: 0; bottom: 0; align-items: flex-end; }
-.own-last :deep(coords.files coord) { flex-basis: 0; padding-right: 2px; text-align: right; line-height: 1.2; }
-.own-last :deep(coords.ranks) { left: 2px; top: 0; width: auto; }
-.own-last :deep(coords.ranks coord) { flex-basis: 0; transform: none; line-height: 1.3; }
-.own-last .board-target :deep(coords coord:nth-child(odd)),
-.own-last .board-target :deep(coords.black coord:nth-child(even)) { color: var(--board-light); }
-.own-last .board-target :deep(coords coord:nth-child(even)),
-.own-last .board-target :deep(coords.black coord:nth-child(odd)) { color: #4a443c; }
+/* Coordinate dentro la propria casa, chiare su quelle scure: quelle di Chessground si leggono poco e la H esce dal bordo */
+.board-target :deep(coords) { opacity: 1; font-size: 10px; font-weight: 600; }
+.board-target :deep(coords.files) { left: 0; bottom: 0; align-items: flex-end; }
+.board-target :deep(coords.files coord) { flex-basis: 0; padding-right: 2px; text-align: right; line-height: 1.2; }
+.board-target :deep(coords.ranks) { left: 2px; top: 0; width: auto; }
+.board-target :deep(coords.ranks coord) { flex-basis: 0; transform: none; line-height: 1.3; }
+.chessboard-outer .board-target :deep(coords coord:nth-child(odd)),
+.chessboard-outer .board-target :deep(coords.black coord:nth-child(even)) { color: var(--board-light); }
+.chessboard-outer .board-target :deep(coords coord:nth-child(even)),
+.chessboard-outer .board-target :deep(coords.black coord:nth-child(odd)) { color: #4a443c; }
 
 /* Il bordo sta nello stesso spazio: le case si stringono e il disegno segue il lato vero di Chessground */
 .framed .board-target {
