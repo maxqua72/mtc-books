@@ -76,7 +76,7 @@ frecce, divisione e unione dei blocchi (`utils/treeOps.ts`). Un albero diviso in
 di alberi collegati da `parentTreeId`.
 
 Gli altri store: `engineStore` (analisi del motore), `pdfStore` (stato dell'esportazione), `pgnImportStore`,
-`spellcheckStore`, `themeStore`, `noticeStore` (avviso in basso con azione facoltativa).
+`spellcheckStore`, `themeStore`, `boardStore` (colori e pezzi della scacchiera grande: `utils/boardThemes.ts` e `assets/pieces`), `noticeStore` (avviso in basso con azione facoltativa).
 
 ### Copia locale e salvataggio
 

@@ -11,7 +11,7 @@
           class="w-16 h-[72px] flex flex-col items-center justify-center rounded-md border border-neutral-300
                  hover:bg-neutral-100 hover:border-neutral-900 transition active:scale-95
                  focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900">
-          <!-- Stesse classi della scacchiera: il CSS di cburnett disegna il pezzo.
+          <!-- Stesse classi della scacchiera: il pezzo è della famiglia scelta nelle impostazioni.
                <piece> non è un tag HTML: con :is la stringa diventa un elemento nativo (niente avviso di componente non risolto) -->
           <span class="cg-wrap cburnett promo-cell">
             <component :is="'piece'" class="promo-piece" :class="[o.role, color]" />

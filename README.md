@@ -177,3 +177,7 @@ Lo script del server tiene le ultime tre versioni: `sudo ~/deploy-books.sh --lis
 3. Per il motore, scarica Stockfish da <https://stockfishchess.org/download/> e indicalo nel pannello **Motore**: non è incluso nell'app.
 
 Gli aggiornamenti arrivano da soli; la verifica manuale è in **Aiuto → Verifica aggiornamenti…**. Per disinstallare: **Impostazioni → App → App installate**. I file `.mtcbook` restano dove sono.
+
+## Licenze
+
+Il codice è sotto [Apache 2.0](LICENSE). I pezzi MindTheCheck e MindTheCheck Staunton (`packages/app/src/assets/pieces`) sono sotto [CC BY-SA 4.0](packages/app/src/assets/pieces/LICENSE.md).

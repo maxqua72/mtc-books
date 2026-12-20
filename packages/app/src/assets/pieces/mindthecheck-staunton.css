@@ -1,0 +1,14 @@
+/* Pezzi MindTheCheck Staunton, disegnati da noi. Valgono su tutte le scacchiere della pagina, e sempre dentro un elemento
+   con il proprio data-pieces (le anteprime del menu) */
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.pawn.white, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.pawn.white { background-image: url('./mindthecheck-staunton/wP.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.knight.white, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.knight.white { background-image: url('./mindthecheck-staunton/wN.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.bishop.white, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.bishop.white { background-image: url('./mindthecheck-staunton/wB.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.rook.white, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.rook.white { background-image: url('./mindthecheck-staunton/wR.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.queen.white, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.queen.white { background-image: url('./mindthecheck-staunton/wQ.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.king.white, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.king.white { background-image: url('./mindthecheck-staunton/wK.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.pawn.black, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.pawn.black { background-image: url('./mindthecheck-staunton/bP.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.knight.black, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.knight.black { background-image: url('./mindthecheck-staunton/bN.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.bishop.black, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.bishop.black { background-image: url('./mindthecheck-staunton/bB.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.rook.black, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.rook.black { background-image: url('./mindthecheck-staunton/bR.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.queen.black, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.queen.black { background-image: url('./mindthecheck-staunton/bQ.svg'); }
+:root[data-pieces='mindthecheck-staunton'] .cg-wrap:not([data-pieces]) piece.king.black, .cg-wrap[data-pieces='mindthecheck-staunton'] piece.king.black { background-image: url('./mindthecheck-staunton/bK.svg'); }

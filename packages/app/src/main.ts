@@ -10,6 +10,7 @@ import './assets/styles/tooltip.css'
 import './assets/styles/tour.css'
 import App from './App.vue'
 import { useThemeStore } from './stores/themeStore'
+import { useBoardStore } from './stores/boardStore'
 import { initLanguages } from './i18n/settings'
 
 
@@ -18,4 +19,4 @@ const pinia = createPinia()
 
 app.use(pinia)
 // Tema e lingua si leggono da IndexedDB prima del montaggio: così non si vede il passaggio da uno stile o una lingua all'altra
-Promise.all([useThemeStore(pinia).init(), initLanguages()]).finally(() => app.mount('#app'))
+Promise.all([useThemeStore(pinia).init(), useBoardStore(pinia).init(), initLanguages()]).finally(() => app.mount('#app'))

@@ -1,6 +1,6 @@
 <template>
   <div class="chessboard-outer flex items-center justify-center rounded-sm"
-    :class="{ linked, painting: editable && !!tool }">
+    :class="[look.classes, { painting: editable && !!tool }]" :style="look.style">
     <!-- Div bersaglio di Chessground centrato al pixel -->
     <div 
       ref="boardElement" 
@@ -10,20 +10,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { Chessground } from 'chessground'
 import type { Api } from 'chessground/api'
 import type { Color, Key, MouchEvent, Role } from 'chessground/types'
 import type { DrawShape } from 'chessground/draw'
 import { boardXSvg, cleanShapes, cycleMarkers, type BoardShape } from '../../utils/shapes'
 import type { EditorTool } from '../../utils/boardEditor'
+import { boardLook, visibleTheme } from '../../utils/boardThemes'
+import { useBoardStore } from '../../stores/boardStore'
 
 const props = defineProps<{
   fen: string
   turnColor: 'white' | 'black'
   orientation?: 'white' | 'black'
   dests: Map<Key, Key[]>
-  linked?: boolean   // modalità albero: scacchiera marrone
+  linked?: boolean   // modalità albero: scacchiera con i colori scelti nelle impostazioni
   shapes?: BoardShape[]   // frecce e marcatori della posizione mostrata
   autoShapes?: { orig: string; dest?: string; brush?: string }[]   // frecce temporanee, non disegnabili dall'utente
   editable?: boolean   // editor scacchiera: pezzi liberi, niente mosse né frecce
@@ -35,6 +37,9 @@ const emit = defineEmits<{
   (e: 'shapes', shapes: BoardShape[]): void   // l'utente ha disegnato o tolto una freccia/un cerchio
   (e: 'boardChange', placement: string): void  // editor scacchiera: i pezzi sono cambiati
 }>()
+
+const boardStore = useBoardStore()
+const look = computed(() => boardLook(visibleTheme(boardStore.colors, !!props.linked)))
 
 const boardElement = ref<HTMLElement | null>(null)
 let cgApi: Api | null = null
@@ -249,6 +254,7 @@ defineExpose({ redraw: remeasure, resync, getShapes, clearShapes, setPlacement, 
 <style scoped>
 /* 1. Il riquadro esterno ha la dimensione desiderata */
 .chessboard-outer {
+  position: relative;
   width: 402px;
   height: 402px;
 }
@@ -277,13 +283,42 @@ defineExpose({ redraw: remeasure, resync, getShapes, clearShapes, setPlacement, 
   cursor: crosshair;
 }
 
-/* Tema della scacchiera: verde in modalità libera, marrone in modalità albero */
+/* Colori: verde in modalità libera, quelli scelti in modalità albero (utils/boardThemes.ts) */
 .chessboard-outer :deep(cg-board) {
-  background-image: url('../../assets/themes/cb-theme-green.svg');
+  background-image: var(--board-squares);
   background-size: cover;
 }
-.chessboard-outer.linked :deep(cg-board) {
-  background-image: url('../../assets/themes/cb-theme-brown.svg');
+.chessboard-outer.own-last :deep(square.last-move) { background-color: var(--board-last); }
+
+/* Coordinate dentro la propria casa, chiare su quelle scure: quelle di Chessground si leggono poco e la H esce dal bordo */
+.board-target :deep(coords) { opacity: 1; font-size: 10px; font-weight: 600; }
+.board-target :deep(coords.files) { left: 0; bottom: 0; align-items: flex-end; }
+.board-target :deep(coords.files coord) { flex-basis: 0; padding-right: 2px; text-align: right; line-height: 1.2; }
+.board-target :deep(coords.ranks) { left: 2px; top: 0; width: auto; }
+.board-target :deep(coords.ranks coord) { flex-basis: 0; transform: none; line-height: 1.3; }
+.chessboard-outer .board-target :deep(coords coord:nth-child(odd)),
+.chessboard-outer .board-target :deep(coords.black coord:nth-child(even)) { color: var(--board-light); }
+.chessboard-outer .board-target :deep(coords coord:nth-child(even)),
+.chessboard-outer .board-target :deep(coords.black coord:nth-child(odd)) { color: #4a443c; }
+
+/* Il bordo sta nello stesso spazio: le case si stringono e il disegno segue il lato vero di Chessground */
+.framed .board-target {
+  position: absolute;
+  inset: var(--board-frame-in);
+  width: auto;
+  height: auto;
+}
+.framed :deep(cg-container) { outline: none; }
+.framed :deep(cg-container)::before {
+  content: '';
+  position: absolute;
+  inset: var(--board-frame-out);
+  background: var(--board-frame) 0 0 / 100% 100%;
+}
+
+/* Filo chiaro attorno ai pezzi neri, quando la casa scura è quasi nera */
+.halo :deep(piece.black) {
+  filter: drop-shadow(0 0 0.6px #f3e3c3) drop-shadow(0 0 0.6px #f3e3c3) drop-shadow(0 0 0.6px #f3e3c3);
 }
 
 </style>
