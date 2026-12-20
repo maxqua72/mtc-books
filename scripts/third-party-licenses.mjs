@@ -68,6 +68,7 @@ const list = [...packages].sort(([a], [b]) => a.localeCompare(b, 'en'))
 const text = [
   'MTC Books - third-party components',
   '',
+  'Copyright (C) 2026 Massimo Quagliani (MindTheCheck)',
   'MTC Books is free software under the GNU General Public License, version 3 or later (see LICENSE.txt).',
   'Source code: https://github.com/maxqua72/mtc-books',
   '',

@@ -38,7 +38,7 @@ function showAbout() {
         type: 'info',
         title: 'MTC Books',
         message: `MTC Books ${app.getVersion()}`,
-        detail: `Electron ${process.versions.electron}\nChromium ${process.versions.chrome}\nNode ${process.versions.node}\n\n${t('desktop.about.dataFolder')}\n${app.getPath('userData')}\n\nCopyright © 2026 MindTheCheck\nGNU GPL 3.0+ · https://github.com/maxqua72/mtc-books`,
+        detail: `Electron ${process.versions.electron}\nChromium ${process.versions.chrome}\nNode ${process.versions.node}\n\n${t('desktop.about.dataFolder')}\n${app.getPath('userData')}\n\nCopyright © 2026 Massimo Quagliani (MindTheCheck)\nGNU GPL 3.0+ · https://github.com/maxqua72/mtc-books`,
         buttons: [t('common.ok')],
     })
 }
