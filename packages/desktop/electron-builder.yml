@@ -7,6 +7,9 @@ files:
   - "!dist/**/*.map"
   - package.json
 extraResources:
+  # GPL e componenti di terzi, anche fuori dai file dell'app: li scrive la build dell'app (scripts/third-party-licenses.mjs)
+  - from: ../app/dist/licenses
+    to: licenses
   - from: ../app/dist
     to: renderer
   - from: resources/fonts

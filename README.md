@@ -180,4 +180,16 @@ Gli aggiornamenti arrivano da soli; la verifica manuale è in **Aiuto → Verifi
 
 ## Licenze
 
-Il codice è sotto [Apache 2.0](LICENSE). I pezzi MindTheCheck e MindTheCheck Staunton (`packages/app/src/assets/pieces`) sono sotto [CC BY-SA 4.0](packages/app/src/assets/pieces/LICENSE.md).
+Copyright © 2026 MindTheCheck. MTC Books è software libero: puoi usarlo, modificarlo e ridistribuirlo secondo la [GNU General Public License](LICENSE), versione 3 o, a tua scelta, successiva (`GPL-3.0-or-later`). È distribuito senza alcuna garanzia. La stessa licenza vale per l'app desktop e per la versione web.
+
+I libri scritti con MTC Books appartengono a chi li scrive: la licenza dell'app non li riguarda.
+
+Fanno eccezione, con una licenza propria:
+
+- i pezzi MindTheCheck e MindTheCheck Staunton (`packages/app/src/assets/pieces`): [CC BY-SA 4.0](packages/app/src/assets/pieces/LICENSE.md);
+- i caratteri (`packages/app/src/assets/fonts`): Lora ed EB Garamond sono sotto SIL Open Font License 1.1; Chess Merida, Chess Cases e The Good Companions sono freeware dei rispettivi autori, senza un testo di licenza;
+- i pacchetti di terzi, tra cui chessground e chessops (`GPL-3.0-or-later`).
+
+L'elenco completo, con i testi delle licenze, si genera a ogni build dell'app in `dist/licenses` (`scripts/third-party-licenses.mjs`): è nella versione web, in `licenses/THIRD-PARTY-LICENSES.txt`, e nell'installatore, nella cartella `resources/licenses`.
+
+Fino alla versione 1.1.0 il codice era pubblicato sotto Apache 2.0; chi lo ha ricevuto con quella licenza può continuare a usarlo così.

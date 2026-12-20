@@ -211,6 +211,8 @@ lingue, ultimo file) stanno nella cartella dati di Electron, mai nel `.mtcbook`.
 - `packages/manual/scripts/capture.mjs`: apre la vera app desktop con Playwright, crea un libro e fotografa le schermate.
 - `packages/manual/scripts/libro-esempio.mjs`: apre una copia di `esempi/dall-apertura-al-finale.mtcbook`
   ed esporta i tre PDF di prova in `esempi/pdf`.
+- `scripts/third-party-licenses.mjs`: a fine build dell'app scrive in `packages/app/dist/licenses` la GPL e l'elenco
+  dei componenti di terzi, distribuiti con la versione web e con l'installatore. Un carattere o un disegno nuovo si aggiunge lì a mano.
 - `regression/` (ignorata da git): libri e PDF di riferimento per confronti manuali.
 
 ## Test, CI e rilascio

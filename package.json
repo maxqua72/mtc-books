@@ -1,6 +1,7 @@
 {
     "name": "mtc-books",
     "private": true,
+    "license": "GPL-3.0-or-later",
     "version": "1.1.0",
     "packageManager": "pnpm@10.34.9",
     "engines": {

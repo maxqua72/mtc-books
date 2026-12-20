@@ -12,7 +12,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0-or-later",
   "dependencies": {
     "@mtc/pdf-core": "workspace:*",
     "@mtc/shared": "workspace:*",
