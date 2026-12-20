@@ -47,7 +47,7 @@
         </button>
 
         <div :class="divider"></div>
-        <button role="menuitem" :class="item" class="text-red-600" @mousedown.prevent @click="run(deleteTextBox); close()">
+        <button role="menuitem" :class="item" class="text-red-600" @mousedown.prevent @click="close(); deleteBox()">
           <i class="fa-solid fa-trash-can w-4 text-center"></i> {{ t('box.delete') }}
         </button>
       </template>
@@ -72,6 +72,7 @@ import ToolbarMenu from './ToolbarMenu.vue'
 import { useChessBookStore } from '../../stores/chessBookStore'
 import { isContentSection } from '../../utils/sectionOrder'
 import { newDiagramNode } from '../../utils/diagramDefaults'
+import { treeIdsInDoc } from '../../utils/editorDoc'
 import { vTooltip } from '../../directives/tooltip'
 import {
   BOX_COLORS, BOX_LOOKS, boxAt, changeBoxStyle, deleteTextBox, insertTextBox, paragraphBesideBox, setBoxStyle,
@@ -102,6 +103,12 @@ const run = (command: Command) => {
   if (!canEdit.value) return
   props.editor.view.focus()
   command(props.editor.state, props.editor.view.dispatch)
+}
+
+// Come per un albero da solo, le mosse non si eliminano senza conferma
+const deleteBox = () => {
+  if (box.value && treeIdsInDoc(box.value.node).length && !confirm(t('box.deleteConfirm'))) return
+  run(deleteTextBox)
 }
 
 // Dentro un riquadro cambia subito il suo aspetto; fuori prepara quello del prossimo

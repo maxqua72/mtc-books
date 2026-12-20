@@ -380,6 +380,10 @@ a.ref-link {
 .tiptap .text-box > :last-child {
     margin-bottom: 0 !important;
 }
+.book-text-engine .text-box > .chess-tree-block-container:first-child,
+.tiptap .text-box > .chess-tree-block-container:first-child {
+    margin-top: 0 !important;
+}
 
 /* --- Diagramma di cella (CellDiagram): senza numero né didascalia, largo quanto la cella.
    La cella non può fare da contenitore per le unità cqi (è un elemento interno della tabella): lo fa il diagramma.

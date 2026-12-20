@@ -12,8 +12,8 @@ import { resetHistory } from '../utils/editorHistory'
 import { NodeSelection } from '@tiptap/pm/state'
 import { isContentSection } from '../utils/sectionOrder'
 import { describeBlocks, diagramReplacesEmptyParagraph } from '../utils/diagramRows'
-import { newDiagramNode } from '../utils/diagramDefaults'
-import { cellInsertPos } from '../utils/tables'
+import { diagramAt, newDiagramNode } from '../utils/diagramDefaults'
+import { cellDepth, cellInsertPos } from '../utils/tables'
 import { t } from '../i18n'
 
 type EditorRef = ShallowRef<Editor | undefined>
@@ -24,11 +24,10 @@ const REPEAT_GUARD_MS = 600
 
 /** Dove finisce un diagramma inserito ora (stesse regole per l'inserimento e per l'anteprima) */
 export type DiagramTarget =
-  | { kind: 'free'; pos: number }                    // nessun albero attivo: dopo il blocco del cursore
+  | { kind: 'free'; pos: number }                    // nessun albero attivo: dopo il blocco del cursore (anche in una cella o in un riquadro)
   | { kind: 'before'; pos: number }                  // posizione iniziale di un albero con mosse: prima del blocco
   | { kind: 'split'; pos: number; treeId: string; nodeId: string }   // il blocco si divide dopo la mossa
   | { kind: 'after'; pos: number }                   // niente da stampare dopo la mossa: dopo il blocco
-  | { kind: 'cell'; pos: number }                    // cursore in una cella di tabella o in un riquadro: diagramma di cella
 
 /** Calcola la destinazione del diagramma; null se non si può inserire (nessun editor) */
 export function resolveDiagramTarget(ed: Editor): DiagramTarget | null {
@@ -40,7 +39,7 @@ export function resolveDiagramTarget(ed: Editor): DiagramTarget | null {
     const { selection, doc } = ed.state
     // Cursore in una cella o in un riquadro: il diagramma resta lì (senza numero né didascalia)
     const inCell = cellInsertPos(selection.$to)
-    if (inCell !== null) return { kind: 'cell', pos: inCell }
+    if (inCell !== null) return { kind: 'free', pos: inCell }
     if (selection instanceof NodeSelection || selection.$to.depth === 0) {
       return { kind: 'free', pos: selection.to }   // nodo selezionato (es. un diagramma): subito dopo
     }
@@ -55,7 +54,9 @@ export function resolveDiagramTarget(ed: Editor): DiagramTarget | null {
 
   const node = treeStore.currentNode
   if (tree.rootNodes.length > 0 && !node) return { kind: 'before', pos: block.pos }
-  if (node && canSplitAt(tree, node.id)) {
+  // In un riquadro l'albero non si divide: il diagramma (di cella) va sotto
+  const inBox = cellDepth(ed.state.doc.resolve(block.pos)) !== null
+  if (node && !inBox && canSplitAt(tree, node.id)) {
     return { kind: 'split', pos: block.pos + block.size, treeId: tree.id, nodeId: node.id }
   }
   return { kind: 'after', pos: block.pos + block.size }
@@ -257,19 +258,13 @@ export function useBlockInsertion(editor: EditorRef) {
         case 'split':
           splitAndInsert(ed, target.treeId, target.nodeId, diagram)
           return
-        case 'cell':
-          insertWithParagraph(ed, target.pos, [{
-            type: 'cellDiagram',
-            attrs: { fen: diagram.attrs.fen, flipped: diagram.attrs.flipped, shapes: diagram.attrs.shapes },
-          }])
-          return
         case 'before':
           // Posizione iniziale di un albero con mosse: il diagramma precede il blocco
-          ed.chain().focus().insertContentAt(target.pos, [diagram]).run()
+          ed.chain().focus().insertContentAt(target.pos, [diagramAt(ed.state.doc, target.pos, diagram)]).run()
           return
         default:
           // Modalità libera, oppure albero vuoto / niente da stampare dopo la mossa: albero intatto
-          insertWithParagraph(ed, target.pos, [diagram])
+          insertWithParagraph(ed, target.pos, [diagramAt(ed.state.doc, target.pos, diagram)])
       }
     } catch (error) {
       console.error('Errore durante l\'inserimento del diagramma:', error)

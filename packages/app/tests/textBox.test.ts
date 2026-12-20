@@ -5,6 +5,7 @@ import { Schema, type Node as PMNode } from '@tiptap/pm/model'
 import { EditorState, TextSelection, type Command } from '@tiptap/pm/state'
 import { formatVersionFor } from '@mtc/shared'
 import { cellInsertPos } from '../src/utils/tables'
+import { diagramAt, newDiagramNode } from '../src/utils/diagramDefaults'
 import {
   boxBackspace, boxDelete, boxEnter, changeBoxStyle, cleanBoxColor, cleanBoxLook, deleteTextBox, insertTextBox,
   paragraphBesideBox, setBoxStyle, toggleBoxTitle, unwrapTextBox, wrapRange,
@@ -20,9 +21,10 @@ const schema = new Schema({
     listItem: { content: 'paragraph block*' },
     chessDiagram: { group: 'block', atom: true },
     cellDiagram: { group: 'cellBlock', atom: true },
+    chessTreeBlock: { group: 'block', atom: true, selectable: false, attrs: { treeId: { default: null } } },
     textBox: {
       group: 'block', isolating: true, attrs: { look: { default: 'frame' }, color: { default: 'grey' } },
-      content: 'textBoxTitle? (paragraph | bulletList | orderedList | cellDiagram)+',
+      content: 'textBoxTitle? (paragraph | bulletList | orderedList | chessTreeBlock | cellDiagram)+',
     },
     textBoxTitle: { content: 'text*' },
     text: {},
@@ -140,6 +142,27 @@ test('un diagramma inserito dal riquadro resta nel riquadro', () => {
   const d = doc(box(title('T'), p('A')), p('B'))
   const pos = cellInsertPos(d.resolve(posOf(d, 'A')))!
   assert.equal(d.resolve(pos).parent.type.name, 'textBox')
+})
+
+test('alberi di mosse: si racchiudono, restano togliendo il riquadro, e togliendo l\'unico il riquadro resta valido', () => {
+  const tree = n.chessTreeBlock.create({ treeId: 't1' })
+  const d = doc(p('Uno'), tree, p('Due'))
+  const boxed = apply(at(d, 2, posOf(d, 'Due') + 2), insertTextBox(style))
+  assert.equal(shape(boxed.doc), 'doc(textBox(paragraph("Uno"), chessTreeBlock, paragraph("Due")), paragraph)')
+  assert.equal(shape(apply(boxed, unwrapTextBox(() => n.chessDiagram.create())).doc),
+    'doc(paragraph("Uno"), chessTreeBlock, paragraph("Due"), paragraph)')
+
+  const only = EditorState.create({ doc: doc(box(title('T'), tree), p()) })
+  const cut = only.apply(only.tr.delete(4, 5))
+  cut.doc.check()
+  assert.equal(cut.doc.child(0).lastChild!.type.name, 'paragraph')
+})
+
+test('diagrammi: di cella nei riquadri, numerati fuori', () => {
+  const d = doc(box(p('A')), p('B'))
+  const diagram = newDiagramNode({} as never, '8/8/8/8/8/8/8/8 w - - 0 1', { flipped: true })
+  assert.deepEqual(diagramAt(d, 4, diagram), { type: 'cellDiagram', attrs: { fen: diagram.attrs.fen, flipped: true, shapes: null } })
+  assert.equal(diagramAt(d, d.child(0).nodeSize, diagram), diagram)
 })
 
 test('stile: valori sconosciuti al predefinito, mai un riquadro invisibile', () => {

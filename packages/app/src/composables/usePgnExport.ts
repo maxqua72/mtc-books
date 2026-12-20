@@ -38,7 +38,10 @@ function blocksOf(html: string): DocBlock[] {
     el.textContent = refText(el.dataset.type ?? '', el.dataset.targetId ?? '', el.dataset.format === 'full')
   })
   const blocks: DocBlock[] = []
-  for (const el of Array.from(doc.body.children)) {
+  // Il contenuto di un riquadro conta come il resto del testo: può avere alberi di mosse
+  const elements = Array.from(doc.body.children)
+    .flatMap(el => (el.getAttribute('data-type') === 'text-box' ? Array.from(el.children) : [el]))
+  for (const el of elements) {
     const type = el.getAttribute('data-type')
     if (type === 'chess-tree-block') {
       const treeId = el.getAttribute('data-tree-id')

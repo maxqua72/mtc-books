@@ -75,7 +75,7 @@ Ogni voce di `sectionIndex` (`SectionIndexItem`):
 | Riferimento a un diagramma | `span[data-type="diagram-ref"]` | `data-target-id` = `data-id` del diagramma; il testo è il numero al momento del salvataggio |
 | Riferimento a un titolo (versione 3) | `span[data-type="section-ref"]` | `data-target-id` = `data-heading-id` del titolo; `data-format="full"` per numero e titolo (assente = solo numero); il testo è quello al momento del salvataggio |
 | «Soluzione di…» (versione 3) | `span[data-type="solution-ref"]` | `data-target-id` = `data-id` del diagramma dell'esercizio; il testo è «Soluzione 4.1» nella lingua del libro |
-| Riquadro (versione 4) | `div[data-type="text-box"]` | `data-look` (`frame`, `bar`, `double`, `plain`), `data-color` (`grey`, `sand`, `sage`, `terracotta`, `white`). Dentro: titolo facoltativo `p[data-type="text-box-title"]`, poi paragrafi, elenchi e diagrammi di cella |
+| Riquadro (versione 4) | `div[data-type="text-box"]` | `data-look` (`frame`, `bar`, `double`, `plain`), `data-color` (`grey`, `sand`, `sage`, `terracotta`, `white`). Dentro: titolo facoltativo `p[data-type="text-box-title"]`, poi paragrafi, elenchi, alberi di mosse e diagrammi di cella |
 | Rientro | qualunque blocco | `data-indent` |
 
 L'HTML della scacchiera dentro il diagramma è rigenerato a ogni apertura dal FEN: non serve leggerlo.

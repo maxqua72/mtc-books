@@ -1,5 +1,5 @@
-// Riquadro di testo con fondo colorato: titolo facoltativo, paragrafi, elenchi e diagrammi di cella.
-// Niente titoli del libro, alberi di mosse, diagrammi numerati o tabelle: complicherebbero indice e numerazione.
+// Riquadro di testo con fondo colorato: titolo facoltativo, paragrafi, elenchi, alberi di mosse e diagrammi di cella.
+// Niente titoli del libro, diagrammi numerati o tabelle: complicherebbero indice e numerazione.
 // I comandi sono in utils/textBox.ts, l'aspetto in book-typography.css (uguale nell'editor e nel PDF)
 import { Extension, Node, mergeAttributes } from '@tiptap/core'
 import type { Command } from '@tiptap/pm/state'
@@ -8,7 +8,7 @@ import { boxBackspace, boxDelete, boxEnter, cleanBoxColor, cleanBoxLook, DEFAULT
 const TextBox = Node.create({
   name: 'textBox',
   group: 'block',
-  content: 'textBoxTitle? (paragraph | bulletList | orderedList | cellDiagram)+',
+  content: 'textBoxTitle? (paragraph | bulletList | orderedList | chessTreeBlock | cellDiagram)+',
   defining: true,
   isolating: true,     // Invio e Cancella non spezzano il riquadro e non lo fondono con il testo attorno
   selectable: false,   // un clic non lo seleziona intero: si elimina dal menu «Riquadro»

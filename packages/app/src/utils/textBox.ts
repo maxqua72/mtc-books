@@ -41,7 +41,7 @@ export function changeBoxStyle(current: BoxStyle, change: Partial<BoxStyle>): Bo
 const BOX = 'textBox'
 const TITLE = 'textBoxTitle'
 /** Blocchi che un riquadro può racchiudere; i diagrammi di cella ci entrano solo con «Inserisci Diagramma» */
-const WRAPPABLE = ['paragraph', 'bulletList', 'orderedList']
+const WRAPPABLE = ['paragraph', 'bulletList', 'orderedList', 'chessTreeBlock']
 
 export interface BoxAt { node: PMNode; pos: number; depth: number }
 
@@ -86,7 +86,7 @@ const ensureParagraphAfter = (tr: Transaction, after: number) => {
 
 /**
  * Racchiude il testo selezionato in un riquadro. Senza testo selezionato (o se la selezione contiene titoli,
- * diagrammi, mosse o tabelle) ne inserisce uno vuoto dopo il blocco del cursore, con il cursore nel titolo.
+ * diagrammi o tabelle) ne inserisce uno vuoto dopo il blocco del cursore, con il cursore nel titolo.
  */
 export const insertTextBox = (style: BoxStyle): Command => (state, dispatch) => {
   const { $from, $to } = state.selection
