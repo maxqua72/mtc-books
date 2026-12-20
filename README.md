@@ -180,7 +180,7 @@ Gli aggiornamenti arrivano da soli; la verifica manuale è in **Aiuto → Verifi
 
 ## Licenze
 
-Copyright © 2026 Massimo Quagliani (MindTheCheck), che lo ha sviluppato. MTC Books è software libero: puoi usarlo, modificarlo e ridistribuirlo secondo la [GNU General Public License](LICENSE), versione 3 o, a tua scelta, successiva (`GPL-3.0-or-later`). È distribuito senza alcuna garanzia. La stessa licenza vale per l'app desktop e per la versione web.
+Copyright © 2026 Massimo Quagliani (MindTheCheck), che lo ha sviluppato; contatti: <mindthecheck@gmail.com>. MTC Books è software libero: puoi usarlo, modificarlo e ridistribuirlo secondo la [GNU General Public License](LICENSE), versione 3 o, a tua scelta, successiva (`GPL-3.0-or-later`). È distribuito senza alcuna garanzia. La stessa licenza vale per l'app desktop e per la versione web.
 
 I libri scritti con MTC Books appartengono a chi li scrive: la licenza dell'app non li riguarda.
 

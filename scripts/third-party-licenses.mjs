@@ -29,7 +29,8 @@ const ASSETS = `- Lora: Copyright 2011 The Lora Project Authors (https://github.
 - Chess Cases, by Matthieu Leschemelle: distributed as freeware.
 - The Good Companions (GC2004D), by David L. Brown: distributed as freeware.
   The three chess fonts come without a licence text: the GNU GPL of MTC Books does not apply to them.
-- MindTheCheck and MindTheCheck Staunton chess pieces, by MindTheCheck (https://www.mindthecheck.com):
+- MindTheCheck and MindTheCheck Staunton chess pieces, by Massimo Quagliani
+  (MindTheCheck, https://www.mindthecheck.com):
   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
 - Cburnett chess pieces, by Colin M.L. Burnett: included in chessground, see below.`
 

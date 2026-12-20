@@ -4,7 +4,10 @@
   "private": true,
   "license": "GPL-3.0-or-later",
   "description": "MTC Books, applicazione desktop",
-  "author": "Massimo Quagliani (MindTheCheck)",
+  "author": {
+    "name": "Massimo Quagliani (MindTheCheck)",
+    "email": "mindthecheck@gmail.com"
+  },
   "type": "module",
   "main": "dist/main.cjs",
   "scripts": {

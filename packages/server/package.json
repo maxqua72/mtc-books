@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],
-  "author": "Massimo Quagliani (MindTheCheck)",
+  "author": {
+    "name": "Massimo Quagliani (MindTheCheck)",
+    "email": "mindthecheck@gmail.com"
+  },
   "license": "GPL-3.0-or-later",
   "dependencies": {
     "@mtc/pdf-core": "workspace:*",
