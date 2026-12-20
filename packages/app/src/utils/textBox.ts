@@ -38,6 +38,9 @@ export function changeBoxStyle(current: BoxStyle, change: Partial<BoxStyle>): Bo
   return change.color ? { ...next, look: 'frame' } : { ...next, color: 'grey' }
 }
 
+/** Spazio tolto in larghezza da margini interni e bordo più largo (book-typography.css) */
+export const BOX_INSET_MM = 11
+
 const BOX = 'textBox'
 const TITLE = 'textBoxTitle'
 /** Blocchi che un riquadro può racchiudere; i diagrammi di cella ci entrano solo con «Inserisci Diagramma» */

@@ -26,9 +26,11 @@ import { t } from '../../i18n'
 type Align = 'left' | 'center' | 'right'
 
 const props = withDefaults(defineProps<{
-  /** cell = diagramma in una cella di tabella: niente dimensione, allineamento, fila e didascalia */
+  /** cell = diagramma in una cella di tabella o in un riquadro: niente allineamento, fila e didascalia */
   variant?: 'full' | 'cell'
   sizeLevel?: DiagramSizeLevel
+  /** Pulsanti della dimensione nella variant cell: nei riquadri sì, nelle tabelle no */
+  showSize?: boolean
   align?: Align
   showAlign?: boolean
   flipped: boolean
@@ -37,7 +39,7 @@ const props = withDefaults(defineProps<{
   pairState?: 'none' | 'available' | 'done'
   /** Segno di chi muove visibile (solo variant cell, per l'interruttore «Mostra chi muove») */
   turnShown?: boolean
-}>(), { variant: 'full', sizeLevel: 'medium', align: 'center', showAlign: false, captionActive: false, pairState: 'none', turnShown: true })
+}>(), { variant: 'full', sizeLevel: 'medium', showSize: false, align: 'center', showAlign: false, captionActive: false, pairState: 'none', turnShown: true })
 
 const emit = defineEmits<{
   (e: 'size', level: DiagramSizeLevel): void
@@ -94,8 +96,15 @@ const paragraphRow = (): MenuButton[] => [
   },
 ]
 
-// Diagramma di cella: tratto, inversione, scacchiera; paragrafi ed eliminazione
+const sizeRow = (): MenuButton[] => [
+  sizeBtn('small', t('diagram.sizeSmall'), 14, '<rect x="6" y="6" width="12" height="12" rx="1" />'),
+  sizeBtn('medium', t('diagram.sizeMedium'), 16, '<rect x="4" y="4" width="16" height="16" rx="2" />'),
+  sizeBtn('large', t('diagram.sizeLarge'), 18, '<rect x="2" y="2" width="20" height="20" rx="2" />'),
+]
+
+// Diagramma di cella: dimensione (solo nei riquadri); tratto, inversione, scacchiera; paragrafi ed eliminazione
 const cellGroups = (): MenuButton[][] => [
+  ...(props.showSize ? [sizeRow()] : []),
   [
     {
       id: 'turn', run: () => emit('turn'), active: props.turnShown,
@@ -111,11 +120,7 @@ const cellGroups = (): MenuButton[][] => [
 // Un array per riga della barra: i separatori si disegnano tra un gruppo e l'altro
 const groups = computed<MenuButton[][]>(() => props.variant === 'cell' ? cellGroups() : [
   // Riga 1: dimensione
-  [
-    sizeBtn('small', t('diagram.sizeSmall'), 14, '<rect x="6" y="6" width="12" height="12" rx="1" />'),
-    sizeBtn('medium', t('diagram.sizeMedium'), 16, '<rect x="4" y="4" width="16" height="16" rx="2" />'),
-    sizeBtn('large', t('diagram.sizeLarge'), 18, '<rect x="2" y="2" width="20" height="20" rx="2" />'),
-  ],
+  sizeRow(),
   // Riga 2: allineamento (assente a due colonne, dove il diagramma è sempre centrato)
   ...(props.showAlign ? [[
     alignBtn('left', t('diagram.alignLeft'),

@@ -2,6 +2,7 @@
 import type { BookMetadata } from '../stores/book/types'
 import type { Node as PMNode } from '@tiptap/pm/model'
 import type { BoardShape } from './shapes'
+import { normalizeSizeLevel } from './diagramSizes'
 import { cellDepth } from './tables'
 
 /** Nodo chessDiagram da inserire con insertContentAt */
@@ -20,10 +21,13 @@ export function newDiagramNode(meta: BookMetadata, fen: string, opts: { flipped?
 
 /**
  * Il diagramma adatto alla posizione `pos`: nelle celle e nei riquadri non ci sono diagrammi numerati,
- * quindi lì diventa un diagramma di cella
+ * quindi lì diventa un diagramma di cella. Nel riquadro conserva la misura, nella cella è automatica
  */
 export function diagramAt(doc: PMNode, pos: number, diagram: ReturnType<typeof newDiagramNode>) {
-  if (cellDepth(doc.resolve(pos)) === null) return diagram
+  const $pos = doc.resolve(pos)
+  const depth = cellDepth($pos)
+  if (depth === null) return diagram
   const { fen, flipped, shapes } = diagram.attrs
-  return { type: 'cellDiagram', attrs: { fen, flipped, shapes } }
+  const size = $pos.node(depth).type.name === 'textBox' ? normalizeSizeLevel(diagram.attrs.size) : null
+  return { type: 'cellDiagram', attrs: { fen, flipped, shapes, size } }
 }

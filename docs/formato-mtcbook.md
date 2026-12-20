@@ -71,7 +71,7 @@ Ogni voce di `sectionIndex` (`SectionIndexItem`):
 | Diagramma | `div[data-type="chess-diagram"]` | `data-id` (id stabile), `fen`, `size`, `data-align` (`center`/`left`/`right`), `data-flipped`, `data-shapes` (JSON di frecce e caselle), `data-diagram-style` (JSON dello stile proprio). La didascalia è il contenuto di `.diagram-caption` |
 | Blocco di mosse | `div[data-type="chess-tree-block"]` | `data-tree-id`: l'albero sta in `trees` |
 | Tabella | `table` | Celle con `data-background`, `data-border-color`, `data-border-width` |
-| Diagramma di cella | `div[data-type="cell-diagram"]` | `fen`, `data-flipped`, `data-turn` (`show`/`hide`), `data-shapes` |
+| Diagramma di cella | `div[data-type="cell-diagram"]` | `fen`, `data-flipped`, `data-turn` (`show`/`hide`), `data-shapes`; nei riquadri `data-size` (`small`, `medium`, `large`) |
 | Riferimento a un diagramma | `span[data-type="diagram-ref"]` | `data-target-id` = `data-id` del diagramma; il testo è il numero al momento del salvataggio |
 | Riferimento a un titolo (versione 3) | `span[data-type="section-ref"]` | `data-target-id` = `data-heading-id` del titolo; `data-format="full"` per numero e titolo (assente = solo numero); il testo è quello al momento del salvataggio |
 | «Soluzione di…» (versione 3) | `span[data-type="solution-ref"]` | `data-target-id` = `data-id` del diagramma dell'esercizio; il testo è «Soluzione 4.1» nella lingua del libro |

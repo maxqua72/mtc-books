@@ -161,7 +161,11 @@ test('alberi di mosse: si racchiudono, restano togliendo il riquadro, e togliend
 test('diagrammi: di cella nei riquadri, numerati fuori', () => {
   const d = doc(box(p('A')), p('B'))
   const diagram = newDiagramNode({} as never, '8/8/8/8/8/8/8/8 w - - 0 1', { flipped: true })
-  assert.deepEqual(diagramAt(d, 4, diagram), { type: 'cellDiagram', attrs: { fen: diagram.attrs.fen, flipped: true, shapes: null } })
+  const expected = { fen: diagram.attrs.fen, flipped: true, shapes: null }
+  assert.deepEqual(diagramAt(d, 4, diagram), { type: 'cellDiagram', attrs: { ...expected, size: 'medium' } })
+  // Misura predefinita scelta nelle Proprietà del libro
+  const large = newDiagramNode({ diagramDefaultSize: 'large' } as never, diagram.attrs.fen)
+  assert.equal((diagramAt(d, 4, large).attrs as { size: unknown }).size, 'large')
   assert.equal(diagramAt(d, d.child(0).nodeSize, diagram), diagram)
 })
 

@@ -400,7 +400,8 @@ a.ref-link {
 
 .book-text-engine .cell-diagram .diagram-card,
 .tiptap .cell-diagram .diagram-card {
-    --diagram-size: min(calc((100cqi - 14px) / 10.8), 6mm);
+    /* Il massimo: 6 mm nelle celle, la misura scelta nei riquadri (CellDiagramNode.vue) */
+    --diagram-size: min(calc((100cqi - 14px) / 10.8), var(--cell-diagram-max, 6mm));
     position: relative;
     display: flex;
     justify-content: center;
@@ -531,7 +532,7 @@ a.ref-link {
 .tiptap .cell-diagram.turn-right .diagram-card {
     /* Niente segno a sinistra: la scacchiera prende tutta la cella. A destra il segno sta quasi tutto
        nella casella vuota del glifo della cornice (0,95 della casa): bastano pochi px */
-    --diagram-size: min(calc((100cqi - 8px) / 10), 6mm);
+    --diagram-size: min(calc((100cqi - 8px) / 10), var(--cell-diagram-max, 6mm));
     padding: 0 !important;
 }
 .book-text-engine .cell-diagram.turn-right .turn-indicator,

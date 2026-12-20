@@ -121,9 +121,12 @@ const choose = (change: Partial<BoxStyle>) => {
 // Il campione del «solo fondo» in bianco sarebbe invisibile
 const sampleColor = (look: BoxLook) => (look === 'plain' && style.value.color === 'white' ? 'grey' : style.value.color)
 
-const toDiagram = (cell: PMNode) =>
-  props.editor.schema.nodeFromJSON(newDiagramNode(store.metadata, cell.attrs.fen,
-    { flipped: cell.attrs.flipped, shapes: cell.attrs.shapes }))
+// Fuori dal riquadro il diagramma conserva la misura (nei diagrammi del testo la media si salva come null)
+const toDiagram = ({ attrs }: PMNode) => {
+  const diagram = newDiagramNode(store.metadata, attrs.fen, { flipped: attrs.flipped, shapes: attrs.shapes })
+  diagram.attrs.size = attrs.size === 'medium' ? null : attrs.size
+  return props.editor.schema.nodeFromJSON(diagram)
+}
 </script>
 
 <style scoped>
