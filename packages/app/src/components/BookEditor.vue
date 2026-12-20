@@ -125,6 +125,7 @@ const onPickCoverImage = async (file: File) => {
 const hints = computed(() => ({
     '--hint-empty': JSON.stringify(t('editor.typeHere')),
     '--hint-cell': JSON.stringify(t('editor.typeHereCell')),
+    '--hint-box-title': JSON.stringify(t('box.titleHint')),
 }))
 
 const pageClasses = computed(() => ({
@@ -364,6 +365,21 @@ const { handlePageClick, handleCanvasClick } = usePageClick(editor)
 /* Celle selezionate (più celle insieme): velo sopra lo sfondo scelto, senza cambiarlo */
 .tiptap table.book-table .selectedCell {
     box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--t-accent, #3b82f6) 14%, transparent);
+}
+
+/* Titolo vuoto di un riquadro: segnaposto sempre visibile; nel PDF il titolo vuoto non c'è.
+   In ::after, come gli altri: ::before è la barra del blocco attivo */
+.ProseMirror p.text-box-title {
+    position: relative;
+}
+.ProseMirror p.text-box-title:has(> br:only-child)::after {
+    content: var(--hint-box-title);
+    position: absolute;
+    inset: 0 auto auto 0;
+    color: #8a8378;
+    font-weight: normal;
+    font-style: italic;
+    pointer-events: none;
 }
 
 /* Contenitore della tabella creato dall'editor */

@@ -505,3 +505,10 @@ table.book-table tr {
   page-break-inside: avoid !important;
   break-inside: avoid !important;
 }
+
+/* --- RIQUADRI (aspetto in book-typography.css) --- */
+/* Un riquadro resta intero; uno lungo (classe messa da usePdfExport.ts) prosegue nella pagina dopo,
+   altrimenti lascerebbe un grande vuoto */
+.text-box.is-long {
+  break-inside: auto;
+}

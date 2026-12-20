@@ -2,11 +2,12 @@
  * Versione del formato .mtcbook. Si aumenta solo per modifiche che una versione precedente dell'app
  * non saprebbe salvare senza perdere dati; i campi facoltativi nuovi non la cambiano.
  */
-export const BOOK_FORMAT_VERSION = 3
+export const BOOK_FORMAT_VERSION = 4
 
 /**
  * Versione da scrivere nel file: la più bassa che conserva tutti i contenuti, così gli altri libri restano
  * apribili anche con le versioni precedenti dell'app, che perderebbero salvando i contenuti che non conoscono.
+ * - 4: riquadri di testo;
  * - 3: riferimenti a capitoli e paragrafi, «Soluzione di…» (anche nei commenti delle mosse);
  * - 2: tabelle, stile proprio di un diagramma;
  * - 1: il resto.
@@ -14,6 +15,7 @@ export const BOOK_FORMAT_VERSION = 3
  * `sections`: JSON grezzo delle sezioni, con l'HTML del capitolo dentro.
  */
 export function formatVersionFor(sections: string[]): number {
+  if (sections.some(json => /data-type=\\?"text-box/.test(json))) return 4
   if (sections.some(json => /section-ref|solution-ref/.test(json))) return 3
   return sections.some(json => json.includes('<table') || json.includes('data-diagram-style')) ? 2 : 1
 }

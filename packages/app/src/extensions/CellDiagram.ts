@@ -1,4 +1,4 @@
-// Diagramma in una cella di tabella: senza didascalia, senza numero, largo quanto la cella.
+// Diagramma in una cella di tabella o in un riquadro: senza didascalia, senza numero, largo quanto la cella.
 // È un tipo di nodo diverso da chessDiagram: resta fuori da numerazione, indice dei diagrammi e riferimenti.
 import { Node, mergeAttributes } from '@tiptap/core'
 import { VueNodeViewRenderer } from '@tiptap/vue-3'
@@ -10,7 +10,7 @@ import CellDiagramNode from '../components/CellDiagramNode.vue'
 
 export const CellDiagram = Node.create({
   name: 'cellDiagram',
-  // Solo nelle celle (vedi BookTable): fuori da una tabella questo nodo non è ammesso
+  // Solo nelle celle (BookTable) e nei riquadri (TextBox): altrove questo nodo non è ammesso
   group: 'cellBlock',
   atom: true,
   selectable: true,

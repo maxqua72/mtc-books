@@ -35,7 +35,7 @@ stanno in `shared/src/ipc.ts`.
 |---|---|
 | `components/` | Componenti Vue: editor, barra degli strumenti, scacchiera e console, finestre |
 | `i18n/` | Lingua dell'interfaccia e del libro, `t()` e `bt()`, pacchetti lingua importati |
-| `extensions/` | Estensioni Tiptap: nodi del documento (diagrammi, alberi, tabelle, riferimenti) e plugin |
+| `extensions/` | Estensioni Tiptap: nodi del documento (diagrammi, alberi, tabelle, riquadri, riferimenti) e plugin |
 | `stores/` | Store Pinia; `stores/book/` contiene i moduli dello store del libro |
 | `composables/` | Logica riusabile dei componenti (editor, esportazione, import PGN, salvataggio) |
 | `utils/` | Funzioni pure, quasi tutte con test in `packages/app/tests` |

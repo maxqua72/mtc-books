@@ -1,9 +1,9 @@
-// Protegge diagrammi e blocchi di mosse da cancellazioni e digitazione accidentali con la tastiera
+// Protegge diagrammi, blocchi di mosse e riquadri da cancellazioni e digitazione accidentali con la tastiera
 import { Extension, type Editor } from '@tiptap/core'
 import { NodeSelection, Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state'
 import type { Node as PMNode } from '@tiptap/pm/model'
 
-const PROTECTED_NODES = ['chessDiagram', 'chessTreeBlock', 'cellDiagram']
+const PROTECTED_NODES = ['chessDiagram', 'chessTreeBlock', 'cellDiagram', 'textBox']
 const isProtected = (node?: PMNode | null) => !!node && PROTECTED_NODES.includes(node.type.name)
 
 /** La selezione contiene interamente un nodo protetto (selezionato o dentro un intervallo) */

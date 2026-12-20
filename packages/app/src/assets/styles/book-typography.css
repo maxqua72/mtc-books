@@ -111,8 +111,8 @@
 /* Dopo una coppia di diagrammi affiancati (uno a sinistra e uno a destra) il testo va sotto entrambi:
    accanto resterebbe solo la stretta fascia tra i due, una parola per riga. Serve per esempio
    a scrivere tra due file di diagrammi. Un solo diagramma a margine lascia scorrere il testo accanto */
-.chess-diagram-container[data-align="left"] + .chess-diagram-container[data-align="right"] + :is(p, ul, ol, blockquote, .chess-tree-block-container),
-.chess-diagram-container[data-align="right"] + .chess-diagram-container[data-align="left"] + :is(p, ul, ol, blockquote, .chess-tree-block-container) {
+.chess-diagram-container[data-align="left"] + .chess-diagram-container[data-align="right"] + :is(p, ul, ol, blockquote, .chess-tree-block-container, .text-box),
+.chess-diagram-container[data-align="right"] + .chess-diagram-container[data-align="left"] + :is(p, ul, ol, blockquote, .chess-tree-block-container, .text-box) {
     clear: both;
 }
 
@@ -334,6 +334,50 @@ a.ref-link {
 .book-text-engine table.book-table th > :last-child,
 .tiptap table.book-table td > :last-child,
 .tiptap table.book-table th > :last-child {
+    margin-bottom: 0 !important;
+}
+
+/* --- Riquadri di testo (TextBox): fondo e bordo dipendono da colore (data-color) e aspetto (data-look).
+   Le tinte sono chiare: il testo resta leggibile anche in una stampa in bianco e nero.
+   .box-sample è il campione del menu «Riquadro» --- */
+:is(.text-box, .box-sample)[data-color="grey"]       { --box-bg: #eceae6; --box-edge: #8a8378; }
+:is(.text-box, .box-sample)[data-color="sand"]       { --box-bg: #f6ecda; --box-edge: #b08a4e; }
+:is(.text-box, .box-sample)[data-color="sage"]       { --box-bg: #e6ede2; --box-edge: #728a68; }
+:is(.text-box, .box-sample)[data-color="terracotta"] { --box-bg: #f5e5dc; --box-edge: #b06a4c; }
+:is(.text-box, .box-sample)[data-color="white"]      { --box-bg: #ffffff; --box-edge: #3a342c; }
+
+.text-box {
+    /* flow-root: accanto a un diagramma a margine il fondo si ferma prima del diagramma */
+    display: flow-root;
+    box-sizing: border-box;
+    background-color: var(--box-bg);
+    padding: 3.5mm 4.5mm;
+    margin: 1mm 0 max(3mm, var(--paragraph-spacing, 4.5mm)) 0;
+    break-inside: avoid;
+    /* Diviso tra due pagine o colonne, ogni parte ha il suo bordo chiuso */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.text-box[data-look="frame"]  { border: 0.35mm solid var(--box-edge); }
+.text-box[data-look="bar"]    { border-left: 1.2mm solid var(--box-edge); }
+.text-box[data-look="double"] { border: 1mm double var(--box-edge); }
+
+.book-text-engine .text-box > p,
+.tiptap .text-box > p {
+    margin-bottom: 2mm !important;
+}
+.book-text-engine .text-box > .text-box-title,
+.tiptap .text-box > .text-box-title {
+    font-weight: bold;
+    margin-bottom: 1.5mm !important;
+    break-after: avoid;
+}
+.book-text-engine .text-box > :is(ul, ol),
+.tiptap .text-box > :is(ul, ol) {
+    margin-bottom: 1mm !important;
+}
+.book-text-engine .text-box > :last-child,
+.tiptap .text-box > :last-child {
     margin-bottom: 0 !important;
 }
 
